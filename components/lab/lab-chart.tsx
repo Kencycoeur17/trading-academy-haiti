@@ -8,14 +8,21 @@ import { ema, macd, rsi } from '@/lib/engine/indicators'
 export type ChartOptions = { type: 'candles' | 'line'; emas: number[]; showRsi: boolean; showMacd: boolean }
 export type Level = { price: number; label: string; color: 'gain' | 'loss' | 'gold' | 'primary' }
 
-function cssColor(name: string) {
-  if (typeof window === 'undefined') return '#888'
+// lightweight-charts only parses hex/rgb(a), so any theme color (oklch, color-mix, ...) is rasterised to rgba.
+function cssColor(name: string, alpha = 1) {
+  if (typeof window === 'undefined') return `rgba(136, 136, 136, ${alpha})`
   const probe = document.createElement('span')
   probe.style.color = `var(--${name})`
   document.body.appendChild(probe)
-  const c = getComputedStyle(probe).color
+  const computed = getComputedStyle(probe).color
   probe.remove()
-  return c
+  const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
+  if (!ctx) return `rgba(136, 136, 136, ${alpha})`
+  ctx.canvas.width = ctx.canvas.height = 1
+  ctx.fillStyle = computed
+  ctx.fillRect(0, 0, 1, 1)
+  const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data
+  return `rgba(${r}, ${g}, ${b}, ${((a / 255) * alpha).toFixed(3)})`
 }
 
 const EMA_COLORS: Record<number, string> = { 9: '#F5B942', 20: '#47D9AB', 50: '#60A5FA', 200: '#F77988' }
@@ -88,17 +95,19 @@ export function LabChart({ data, options, levels, height = 380 }: { data: Candle
   useEffect(() => {
     const s = series.current
     if (!s || data.length === 0) return
-    const gain = cssColor('gain')
-    const loss = cssColor('loss')
+    const gainVol = cssColor('gain', 0.35)
+    const lossVol = cssColor('loss', 0.35)
     const t = (x: Candle) => x.time as UTCTimestamp
     if (options.type === 'candles') s.main.setData(data.map((x) => ({ time: t(x), open: x.open, high: x.high, low: x.low, close: x.close })))
     else s.main.setData(data.map((x) => ({ time: t(x), value: x.close })))
-    s.volume.setData(data.map((x) => ({ time: t(x), value: x.volume, color: x.close >= x.open ? `color-mix(in srgb, ${gain} 35%, transparent)` : `color-mix(in srgb, ${loss} 35%, transparent)` })))
+    s.volume.setData(data.map((x) => ({ time: t(x), value: x.volume, color: x.close >= x.open ? gainVol : lossVol })))
     const closes = data.map((x) => x.close)
     const toLine = (vals: (number | null)[]) => vals.flatMap((v, i) => (v === null ? [] : [{ time: t(data[i]), value: v }]))
     for (const [p, ser] of s.emas) ser.setData(toLine(ema(closes, p)))
     if (s.rsi) s.rsi.setData(toLine(rsi(closes)))
     if (s.macd && s.signal && s.hist) {
+      const gain = cssColor('gain')
+      const loss = cssColor('loss')
       const m = macd(closes)
       s.macd.setData(toLine(m.line))
       s.signal.setData(toLine(m.signal))
