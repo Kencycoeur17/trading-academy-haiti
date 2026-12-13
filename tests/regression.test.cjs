@@ -1,0 +1,11 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const read=name=>fs.readFileSync(require('node:path').join(__dirname,'../public',name),'utf8');
+function context(){const store=new Map();const c=vm.createContext({document:{getElementById:()=>({})},localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)},console});c.window=c;vm.runInContext(read('content.js'),c);vm.runInContext(read('app.js').split('function network(){')[0],c);return expression=>vm.runInContext(expression,c);}
+test('8 levels, 24 questions, valid answer indices',()=>{const run=context();assert.equal(run('COURSES.length'),8);assert.equal(run('COURSES.reduce((n,c)=>n+c.questions.length,0)'),24);assert.equal(run('COURSES.every(c=>c.questions.every(q=>Array.isArray(q[1])&&Number.isInteger(q[2])&&q[2]>=0&&q[2]<q[1].length))'),true);});
+test('12 modules and 10,000 HTG initial balance',()=>{const run=context();assert.equal(run('tabs.length'),12);assert.equal(run('equity()'),10000);assert.equal(run('unlocked()'),false);run('state.done=[0,1,2,3,4,5,6]');assert.equal(run('unlocked()'),true);});
+test('reject invalid or unaffordable orders',()=>{const run=context();assert.equal(run('execute("buy",-1)'),false);assert.equal(run('execute("buy",NaN)'),false);assert.equal(run('execute("buy",10000)'),false);assert.equal(run('execute("sell",0)'),false);assert.equal(run('equity()'),10000);});
+test('buy/sell at same reference price incurs costs',()=>{const run=context();assert.equal(run('execute("buy",1000)'),true);assert.ok(Math.abs(run('state.lab.cash')-8999)<1e-8);assert.equal(run('execute("sell",0)'),true);assert.equal(run('state.lab.units'),0);assert.ok(run('state.lab.realized')<0);assert.ok(Math.abs(run('state.lab.cash-10000-state.lab.realized'))<1e-8);assert.equal(run('state.lab.ledger.length'),2);});
+test('manifest and offline assets exist',()=>{const m=JSON.parse(read('manifest.webmanifest'));assert.equal(m.lang,'ht');assert.equal(m.display,'standalone');for(const icon of m.icons)assert.ok(read(icon.src).length>0);const sw=read('sw.js');for(const file of ['index.html','style.css','app.js','content.js','manifest.webmanifest','icon-192.png','icon-512.png']){assert.ok(sw.includes('./'+file));assert.ok(read(file).length>0);}});
