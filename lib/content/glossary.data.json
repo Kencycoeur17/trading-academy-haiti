@@ -1,0 +1,272 @@
+[
+ {
+  "en": "Capital",
+  "fr": "Capital",
+  "ht": "Kapital",
+  "definition": "Resous ki rezève pou yon aktivite."
+ },
+ {
+  "en": "Budget",
+  "fr": "Budget",
+  "ht": "Bidjè",
+  "definition": "Plan revni ak depans."
+ },
+ {
+  "en": "Savings",
+  "fr": "Épargne",
+  "ht": "Ekonomi",
+  "definition": "Lajan mete sou kote."
+ },
+ {
+  "en": "Debt",
+  "fr": "Dette",
+  "ht": "Dèt",
+  "definition": "Lajan ou dwe ranbouse."
+ },
+ {
+  "en": "Inflation",
+  "fr": "Inflation",
+  "ht": "Enflasyon",
+  "definition": "Ogmantasyon jeneral pri."
+ },
+ {
+  "en": "Trading",
+  "fr": "Trading",
+  "ht": "Komès sou mache",
+  "definition": "Achte ak vann byen sou mache."
+ },
+ {
+  "en": "Market",
+  "fr": "Marché",
+  "ht": "Mache",
+  "definition": "Kote oswa sistèm echanj."
+ },
+ {
+  "en": "Supply",
+  "fr": "Offre",
+  "ht": "Òf",
+  "definition": "Kantite byen ki disponib pou vann."
+ },
+ {
+  "en": "Demand",
+  "fr": "Demande",
+  "ht": "Demann",
+  "definition": "Kantite byen moun vle achte."
+ },
+ {
+  "en": "Liquidity",
+  "fr": "Liquidité",
+  "ht": "Likidite",
+  "definition": "Fasilite pou fè echanj."
+ },
+ {
+  "en": "Volatility",
+  "fr": "Volatilité",
+  "ht": "Volatilite",
+  "definition": "Anplitid varyasyon pri."
+ },
+ {
+  "en": "Volume",
+  "fr": "Volume",
+  "ht": "Volim",
+  "definition": "Kantite byen ki chanje men."
+ },
+ {
+  "en": "Spread",
+  "fr": "Écart de prix",
+  "ht": "Ekart pri",
+  "definition": "Diferans ant pri acha ak vant."
+ },
+ {
+  "en": "Fees",
+  "fr": "Frais",
+  "ht": "Frè",
+  "definition": "Depans pou tranzaksyon."
+ },
+ {
+  "en": "Spot",
+  "fr": "Comptant",
+  "ht": "Acha dirèk",
+  "definition": "Echanj san levye nan lab la."
+ },
+ {
+  "en": "Market order",
+  "fr": "Ordre au marché",
+  "ht": "Lòd mache",
+  "definition": "Chèche egzekite imedyatman nan pri disponib."
+ },
+ {
+  "en": "Limit order",
+  "fr": "Ordre limite",
+  "ht": "Lòd limit",
+  "definition": "Lòd ki gen yon limit pri."
+ },
+ {
+  "en": "Blockchain",
+  "fr": "Chaîne de blocs",
+  "ht": "Blokchenn",
+  "definition": "Rejis dijital pataje."
+ },
+ {
+  "en": "Wallet",
+  "fr": "Portefeuille",
+  "ht": "Pòtfolyo dijital",
+  "definition": "Jere kle aksè nan byen dijital."
+ },
+ {
+  "en": "Stablecoin",
+  "fr": "Jeton stable",
+  "ht": "Kripto ki vize estabilite",
+  "definition": "Ka pèdi valè oswa parite."
+ },
+ {
+  "en": "Exchange",
+  "fr": "Plateforme d’échange",
+  "ht": "Platfòm echanj",
+  "definition": "Sèvis ki fasilite echanj."
+ },
+ {
+  "en": "OHLC",
+  "fr": "Ouverture, haut, bas, clôture",
+  "ht": "Ouvèti, wo, ba, fèmti",
+  "definition": "Kat pri yon chandèl."
+ },
+ {
+  "en": "Candlestick",
+  "fr": "Chandelier",
+  "ht": "Chandèl",
+  "definition": "Grafik OHLC."
+ },
+ {
+  "en": "Timeframe",
+  "fr": "Unité de temps",
+  "ht": "Dire chandèl",
+  "definition": "Peryòd chak chandèl kouvri."
+ },
+ {
+  "en": "Bull market",
+  "fr": "Marché haussier",
+  "ht": "Mache k ap monte",
+  "definition": "Tandans jeneral monte."
+ },
+ {
+  "en": "Bear market",
+  "fr": "Marché baissier",
+  "ht": "Mache k ap desann",
+  "definition": "Tandans jeneral desann."
+ },
+ {
+  "en": "Support",
+  "fr": "Support",
+  "ht": "Sipò",
+  "definition": "Zòn kote pri konn reyaji anba."
+ },
+ {
+  "en": "Resistance",
+  "fr": "Résistance",
+  "ht": "Rezistans",
+  "definition": "Zòn kote pri konn reyaji anwo."
+ },
+ {
+  "en": "EMA",
+  "fr": "Moyenne mobile exponentielle",
+  "ht": "Mwayèn mobil eksponansyèl",
+  "definition": "Mwayèn ki bay plis pwa a pri resan."
+ },
+ {
+  "en": "RSI",
+  "fr": "Indice de force relative",
+  "ht": "Endis fòs relatif",
+  "definition": "Endikatè momantòm."
+ },
+ {
+  "en": "MACD",
+  "fr": "Convergence/divergence des moyennes",
+  "ht": "Konparezon mwayèn",
+  "definition": "Endikatè ki itilize diferans EMA."
+ },
+ {
+  "en": "Fibonacci",
+  "fr": "Retracement Fibonacci",
+  "ht": "Nivo Fibonacci",
+  "definition": "Nivo teyorik nan mouvman pri."
+ },
+ {
+  "en": "Breakout",
+  "fr": "Cassure",
+  "ht": "Depasman",
+  "definition": "Pri depase yon zòn."
+ },
+ {
+  "en": "Pullback",
+  "fr": "Repli",
+  "ht": "Retou tanporè",
+  "definition": "Retou kont mouvman an."
+ },
+ {
+  "en": "Retest",
+  "fr": "Nouveau test",
+  "ht": "Tès ankò",
+  "definition": "Pri retounen teste yon zòn."
+ },
+ {
+  "en": "Stop Loss",
+  "fr": "Stop de protection",
+  "ht": "Limit pèt",
+  "definition": "Lòd pou eseye limite pèt."
+ },
+ {
+  "en": "Take Profit",
+  "fr": "Prise de profit",
+  "ht": "Objektif sòti",
+  "definition": "Lòd sòti nan pri vize."
+ },
+ {
+  "en": "Slippage",
+  "fr": "Glissement",
+  "ht": "Glisman pri",
+  "definition": "Diferans ant pri espere ak egzekite."
+ },
+ {
+  "en": "Drawdown",
+  "fr": "Baisse depuis un sommet",
+  "ht": "Bès kapital",
+  "definition": "Pèt depi pik kapital."
+ },
+ {
+  "en": "Leverage",
+  "fr": "Effet de levier",
+  "ht": "Levye",
+  "definition": "Ekspozisyon ogmante ak risk likidasyon."
+ },
+ {
+  "en": "FOMO",
+  "fr": "Peur de manquer",
+  "ht": "Pè rate",
+  "definition": "Pè rate yon okazyon."
+ },
+ {
+  "en": "FUD",
+  "fr": "Peur, incertitude, doute",
+  "ht": "Laperèz ak dout",
+  "definition": "Emosyon ki ka enfliyanse desizyon."
+ },
+ {
+  "en": "Phishing",
+  "fr": "Hameçonnage",
+  "ht": "Pèlen dijital",
+  "definition": "Tantativ vòl enfòmasyon."
+ },
+ {
+  "en": "Paper Trading",
+  "fr": "Trading simulé",
+  "ht": "Trading fiktif",
+  "definition": "Pratik ak kapital fiktif."
+ },
+ {
+  "en": "Backtesting",
+  "fr": "Test historique",
+  "ht": "Tès istorik",
+  "definition": "Teste règ sou done pase."
+ }
+]

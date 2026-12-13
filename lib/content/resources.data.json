@@ -1,0 +1,44 @@
+[
+ {
+  "name": "TradingView",
+  "description": "Grafik ak simulation",
+  "url": "https://www.tradingview.com/",
+  "platforms": "Web / Android / iOS",
+  "note": "Gen opsyon gratis; kont ak kondisyon ka aplike."
+ },
+ {
+  "name": "Binance Academy",
+  "description": "Kou sou blockchain ak kripto",
+  "url": "https://academy.binance.com/",
+  "platforms": "Web",
+  "note": "Resous lekti; pa bezwen depo."
+ },
+ {
+  "name": "CoinGecko",
+  "description": "Obsèvasyon mache kripto",
+  "url": "https://www.coingecko.com/",
+  "platforms": "Web / Android / iOS",
+  "note": "Done mache, pa siyal."
+ },
+ {
+  "name": "CoinMarketCap",
+  "description": "Obsèvasyon pri ak volim",
+  "url": "https://coinmarketcap.com/",
+  "platforms": "Web / Android / iOS",
+  "note": "Done ak edikasyon."
+ },
+ {
+  "name": "Investopedia",
+  "description": "Atik finans an anglè",
+  "url": "https://www.investopedia.com/",
+  "platforms": "Web",
+  "note": "Anpil resous lekti gratis."
+ },
+ {
+  "name": "MetaTrader 5",
+  "description": "Enfòmasyon sou kont demo",
+  "url": "https://www.metatrader5.com/",
+  "platforms": "Web / Android / iOS",
+  "note": "Kondisyon laj ak founisè aplike; pa louvri kont reyèl."
+ }
+]

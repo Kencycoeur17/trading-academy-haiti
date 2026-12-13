@@ -1,0 +1,157 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@custom-variant dark (&:is(.dark *));
+
+/* Light theme — White #F4F7FC base, Midnight Navy text, deepened emerald for AA contrast */
+:root {
+  --background: #f4f7fc;
+  --foreground: #0b1423;
+  --card: #ffffff;
+  --card-foreground: #0b1423;
+  --popover: #ffffff;
+  --popover-foreground: #0b1423;
+  --primary: #0b8a66;
+  --primary-foreground: #ffffff;
+  --secondary: #e6ecf5;
+  --secondary-foreground: #0b1423;
+  --muted: #e6ecf5;
+  --muted-foreground: #4b5a70;
+  --accent: #e6ecf5;
+  --accent-foreground: #0b1423;
+  --destructive: #c43a4b;
+  --destructive-foreground: #ffffff;
+  --gain: #0b8a66;
+  --loss: #c43a4b;
+  --gold: #a86f00;
+  --border: #d6dfeb;
+  --input: #d6dfeb;
+  --ring: #0b8a66;
+  --chart-1: #0b8a66;
+  --chart-2: #c43a4b;
+  --chart-3: #a86f00;
+  --chart-4: #4b5a70;
+  --chart-5: #0b1423;
+  --radius: 0.75rem;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #0b1423;
+  --sidebar-primary: #0b8a66;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e6ecf5;
+  --sidebar-accent-foreground: #0b1423;
+  --sidebar-border: #d6dfeb;
+  --sidebar-ring: #0b8a66;
+}
+
+/* Dark theme — Midnight Navy #0B1423 / Dark Surface #131F31 / Emerald #47D9AB / Risk Red #F77988 / Gold #F5B942 */
+.dark {
+  --background: #0b1423;
+  --foreground: #f4f7fc;
+  --card: #131f31;
+  --card-foreground: #f4f7fc;
+  --popover: #131f31;
+  --popover-foreground: #f4f7fc;
+  --primary: #47d9ab;
+  --primary-foreground: #0b1423;
+  --secondary: #1b2a40;
+  --secondary-foreground: #f4f7fc;
+  --muted: #1b2a40;
+  --muted-foreground: #94a3b8;
+  --accent: #1b2a40;
+  --accent-foreground: #f4f7fc;
+  --destructive: #f77988;
+  --destructive-foreground: #0b1423;
+  --gain: #47d9ab;
+  --loss: #f77988;
+  --gold: #f5b942;
+  --border: #22334b;
+  --input: #22334b;
+  --ring: #47d9ab;
+  --chart-1: #47d9ab;
+  --chart-2: #f77988;
+  --chart-3: #f5b942;
+  --chart-4: #94a3b8;
+  --chart-5: #f4f7fc;
+  --sidebar: #0e1828;
+  --sidebar-foreground: #f4f7fc;
+  --sidebar-primary: #47d9ab;
+  --sidebar-primary-foreground: #0b1423;
+  --sidebar-accent: #1b2a40;
+  --sidebar-accent-foreground: #f4f7fc;
+  --sidebar-border: #1b2a40;
+  --sidebar-ring: #47d9ab;
+}
+
+@theme inline {
+  --font-sans: var(--font-geist), 'Geist Fallback', system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), 'Geist Mono Fallback', ui-monospace, monospace;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-gain: var(--gain);
+  --color-loss: var(--loss);
+  --color-gold: var(--gold);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  aside,
+  header,
+  nav,
+  .no-print {
+    display: none !important;
+  }
+}

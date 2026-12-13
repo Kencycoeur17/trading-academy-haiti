@@ -1,0 +1,402 @@
+[
+ {
+  "level": 0,
+  "title": "Lajan, bidjè ak ekonomi",
+  "fr": "Éducation financière",
+  "en": "Financial literacy",
+  "goal": "Konprann kapital, bidjè, ekonomi, dèt, enflasyon ak risk.",
+  "theory": [
+   "Lajan se yon mwayen pou echanj. Revni se sa ki antre, depans se sa ki soti. Yon bidjè ede w planifye yo. Ekonomi se lajan ou mete sou kote.",
+   "Kapital se resous ou mete apa pou yon aktivite. Pa itilize lajan manje, lekòl, lwaye oswa lajan prete pou fè trading. Dèt gen obligasyon ak risk.",
+   "Enflasyon vle di pri jeneral yo monte; menm kantite lajan achte mwens. Benefis nèt = revni − depans − frè. Pwobabilite pa garanti yon rezilta."
+  ],
+  "demo": "Ou gen 10 000 G. Ou depanse 7 000 G pou bezwen, mete 2 000 G sou kote. Rès la se 1 000 G.",
+  "exercise": "Sou papye: revni 8 000 G; depans 5 500 G; ekonomi 1 000 G. Kalkile rès la.",
+  "correction": "8 000 − 5 500 − 1 000 = 1 500 G.",
+  "questions": [
+   {
+    "id": "L0-Q0",
+    "prompt": "Ki sa bidjè ye?",
+    "options": [
+     "Plan revni ak depans",
+     "Yon dèt",
+     "Yon pyès kripto"
+    ],
+    "answer": 0,
+    "explanation": "Bidjè ede kontwole sa ki antre ak sa ki soti."
+   },
+   {
+    "id": "L0-Q1",
+    "prompt": "Si ou achte 100 G, vann 120 G, frè 5 G, benefis nèt?",
+    "options": [
+     "20 G",
+     "15 G",
+     "25 G"
+    ],
+    "answer": 1,
+    "explanation": "120 − 100 − 5 = 15 G."
+   },
+   {
+    "id": "L0-Q2",
+    "prompt": "Ki lajan ou dwe pwoteje an premye?",
+    "options": [
+     "Lajan manje ak lekòl",
+     "Lajan fiktif sèlman",
+     "Lajan ou prete pou trading"
+    ],
+    "answer": 0,
+    "explanation": "Bezwen esansyèl yo priyoritè."
+   }
+  ]
+ },
+ {
+  "level": 1,
+  "title": "Baz trading ak mache",
+  "fr": "Marchés financiers",
+  "en": "Markets and trading",
+  "goal": "Distenge trading, envestisman, kalite mache, frè ak lòd.",
+  "theory": [
+   "Trading se achte ak vann byen sou mache. Envestisman anjeneral gen yon orizon pi long. Ni youn ni lòt pa garanti pwofi. Forex se lajan; aksyon se pati konpayi; endis swiv yon gwoup byen; matyè premyè se byen tankou lò.",
+   "Òf ak demann enfliyanse pri. Likidite se fasilite pou fè echanj; volatilite se anplitid chanjman pri; volim se kantite tranzaksyon. Spread se diferans ant pri acha ak vant.",
+   "Market order chèche egzekite kounye a, men pri a ka chanje. Limit order fikse yon pri limit, men li ka pa egzekite. Frè ak slippage ka fè benefis tounen pèt."
+  ],
+  "demo": "Nan yon mache fiktif, achte 100 G, vann 110 G, frè total 4 G: benefis nèt 6 G.",
+  "exercise": "Achte 200 G, vann 190 G, frè total 3 G. Kalkile rezilta.",
+  "correction": "190 − 200 − 3 = −13 G.",
+  "questions": [
+   {
+    "id": "L1-Q0",
+    "prompt": "Spread se...?",
+    "options": [
+     "Diferans pri acha ak vant",
+     "Yon pwofi garanti",
+     "Yon wallet"
+    ],
+    "answer": 0,
+    "explanation": "Spread se yon diferans pri ki ka reprezante yon depans."
+   },
+   {
+    "id": "L1-Q1",
+    "prompt": "Limit order garanti egzekisyon?",
+    "options": [
+     "Wi",
+     "Non",
+     "Toujou nan kripto"
+    ],
+    "answer": 1,
+    "explanation": "Yon limit ka pa janm jwenn yon kontrepati."
+   },
+   {
+    "id": "L1-Q2",
+    "prompt": "200 G achte, 190 G vann, 3 G frè:",
+    "options": [
+     "−13 G",
+     "−10 G",
+     "+7 G"
+    ],
+    "answer": 0,
+    "explanation": "Frè ogmante pèt la."
+   }
+  ]
+ },
+ {
+  "level": 2,
+  "title": "Kriptomonè ak blockchain",
+  "fr": "Cryptomonnaies",
+  "en": "Cryptocurrency",
+  "goal": "Konprann rezo, wallet, exchange, stablecoin ak sekirite.",
+  "theory": [
+   "Blockchain se yon rejis dijital pataje. Bitcoin ak Ethereum se egzanp sistèm dijital. Altcoin se yon non jeneral pou lòt kriptomonè.",
+   "USDT ak USDC se stablecoins ki vize swiv dola ameriken. Yo ka pèdi parite; gen risk emetè, likidite ak rezo. Yon exchange se platfòm echanj, yon wallet jere kle ki bay aksè ak byen.",
+   "Seed phrase ak kle prive dwe rete sekrè. Verifye rezo, adrès, lyen ofisyèl ak 2FA. Pa itilize wallet oswa kont reyèl nan fòmasyon sa a."
+  ],
+  "demo": "Yon menm senbòl token ka egziste sou plizyè rezo. Voye sou move rezo ka lakòz pèt.",
+  "exercise": "Ekri twa siy yon fo sit kripto ak twa fason pou pwoteje kont.",
+  "correction": "Egzanp: domèn ki pa bon, demann seed phrase, pwomès garanti; verifye domèn, 2FA, pa pataje kle.",
+  "questions": [
+   {
+    "id": "L2-Q0",
+    "prompt": "Yon stablecoin garanti toujou 1 USD?",
+    "options": [
+     "Wi",
+     "Non",
+     "Wi si li popilè"
+    ],
+    "answer": 1,
+    "explanation": "Parite ka chanje."
+   },
+   {
+    "id": "L2-Q1",
+    "prompt": "Seed phrase dwe...?",
+    "options": [
+     "Rete sekrè",
+     "Pataje ak mentor",
+     "Voye sou WhatsApp"
+    ],
+    "answer": 0,
+    "explanation": "Mo sekrè yo bay kontwòl wallet la."
+   },
+   {
+    "id": "L2-Q2",
+    "prompt": "Exchange se...?",
+    "options": [
+     "Yon kalite chandèl",
+     "Yon platfòm echanj",
+     "Yon garanti leta"
+    ],
+    "answer": 1,
+    "explanation": "Exchange fasilite echanj, men li gen risk."
+   }
+  ]
+ },
+ {
+  "level": 3,
+  "title": "Grafik ak chandèl",
+  "fr": "Analyse des graphiques",
+  "en": "Charts and candlesticks",
+  "goal": "Li OHLC, timeframe, tandans, sipò ak rezistans.",
+  "theory": [
+   "OHLC = Open (ouvèti), High (pi wo), Low (pi ba), Close (fèmti). Kò chandèl la montre diferans ouvèti ak fèmti. Mèch yo montre ekstrèm yo.",
+   "Timeframe se dire yon chandèl: 1 minit, 1 èdtan, 1 jou. Tandans ka monte, desann oswa lateral.",
+   "Sipò ak rezistans se zòn kote pri a konn reyaji; yo pa baryè garanti. Yon sèl chandèl pa sifi pou konnen lavni."
+  ],
+  "demo": "O=100, H=120, L=90, C=110 G. Kò a monte 10 G, mèch anwo 10 G, anba 10 G.",
+  "exercise": "Desine yon chandèl O=110, H=115, L=85, C=95 G.",
+  "correction": "Kò desandan 110 rive 95; mèch anwo rive 115, anba rive 85.",
+  "questions": [
+   {
+    "id": "L3-Q0",
+    "prompt": "C nan OHLC vle di?",
+    "options": [
+     "Capital",
+     "Close",
+     "Coin"
+    ],
+    "answer": 1,
+    "explanation": "Close se pri fèmti."
+   },
+   {
+    "id": "L3-Q1",
+    "prompt": "Timeframe se...?",
+    "options": [
+     "Dire chak chandèl",
+     "Kantite frè",
+     "Yon adrès wallet"
+    ],
+    "answer": 0,
+    "explanation": "Dire a depann de grafik la."
+   },
+   {
+    "id": "L3-Q2",
+    "prompt": "Sipò garanti pri a pap desann?",
+    "options": [
+     "Wi",
+     "Non",
+     "Sèlman sou BTC"
+    ],
+    "answer": 1,
+    "explanation": "Pri ka kraze sipò."
+   }
+  ]
+ },
+ {
+  "level": 4,
+  "title": "Analiz ak endikatè",
+  "fr": "Analyse technique et fondamentale",
+  "en": "Technical and fundamental analysis",
+  "goal": "Konprann Price Action, EMA, RSI, MACD, Fibonacci ak limit yo.",
+  "theory": [
+   "Price Action analize konpòtman pri. EMA se mwayèn mobil ki bay done resan plis pwa; RSI mezire momantòm sou echèl 0–100; MACD itilize diferans mwayèn mobil. Yo pa siyal garanti.",
+   "Fibonacci retracement trase nivo teyorik nan yon mouvman. Breakout se depasman yon zòn; pullback se retou tanporè; retest se tès yon ansyen zòn. Fo breakout posib.",
+   "Analiz fondamantal egzamine enfòmasyon sou yon byen, aktivite ekonomik, risk ak nouvèl. Konpare plizyè sous epi evite konfonn korelasyon ak koz."
+  ],
+  "demo": "Pri depase 110 G, epi li fèmen anba 110 G. Sa ka yon fo breakout, pa yon prediksyon.",
+  "exercise": "Sou twa grafik fiktif, make yon zòn sipò, yon rezistans ak yon fo depasman.",
+  "correction": "Zòn yo depann de done yo; yon fo depasman retounen nan ansyen zòn nan. Pa gen nivo inivèsèl.",
+  "questions": [
+   {
+    "id": "L4-Q0",
+    "prompt": "RSI mezire sitou...?",
+    "options": [
+     "Momantòm",
+     "Frè rezo",
+     "Revni pèsonèl"
+    ],
+    "answer": 0,
+    "explanation": "RSI se yon endikatè momantòm."
+   },
+   {
+    "id": "L4-Q1",
+    "prompt": "EMA bay plis pwa a...?",
+    "options": [
+     "Done pi ansyen",
+     "Done resan",
+     "Nouvèl sèlman"
+    ],
+    "answer": 1,
+    "explanation": "EMA bay pri resan plis pwa."
+   },
+   {
+    "id": "L4-Q2",
+    "prompt": "Èske yon endikatè garanti lavni?",
+    "options": [
+     "Wi",
+     "Non",
+     "Wi ak de endikatè"
+    ],
+    "answer": 1,
+    "explanation": "Tout endikatè gen limit."
+   }
+  ]
+ },
+ {
+  "level": 5,
+  "title": "Jesyon risk ak kapital",
+  "fr": "Gestion du risque",
+  "en": "Risk management",
+  "goal": "Kalkile risk, gwosè pozisyon, ratio, drawdown ak frè.",
+  "theory": [
+   "Stop Loss eseye limite pèt men li pa garanti pri egzekisyon. Take Profit se yon lòd sòti nan pri vize. Slippage ka chanje rezilta.",
+   "Risk planifye = kapital × pousantaj risk. Gwosè pozisyon teyorik = risk / distans stop an desimal. Frè ak spread dwe antre nan kalkil. Pa itilize levye.",
+   "Drawdown mezire bès depi pik kapital. Yon pèt 50% mande yon ogmantasyon 100% pou retounen nan nivo anvan. Levier ka lakòz likidasyon."
+  ],
+  "demo": "10 000 G × 1% = 100 G. Avèk stop 5%, pozisyon san frè = 2 000 G. Frè ak spread redui gwosè sa.",
+  "exercise": "Kapital 8 000 G, risk 1%, stop 4%. Kalkile risk ak pozisyon teyorik san frè.",
+  "correction": "Risk 80 G; pozisyon 80 / 0,04 = 2 000 G.",
+  "questions": [
+   {
+    "id": "L5-Q0",
+    "prompt": "Risk 1% sou 10 000 G?",
+    "options": [
+     "10 G",
+     "100 G",
+     "1 000 G"
+    ],
+    "answer": 1,
+    "explanation": "10 000 × 0,01 = 100."
+   },
+   {
+    "id": "L5-Q1",
+    "prompt": "Stop Loss garanti pèt egzak?",
+    "options": [
+     "Wi",
+     "Non",
+     "Wi san frè"
+    ],
+    "answer": 1,
+    "explanation": "Slippage ak gap ka agrave pèt."
+   },
+   {
+    "id": "L5-Q2",
+    "prompt": "Pèt 50% bezwen konbyen ogmantasyon pou retounen?",
+    "options": [
+     "50%",
+     "25%",
+     "100%"
+    ],
+    "answer": 2,
+    "explanation": "50 rive 100 mande double."
+   }
+  ]
+ },
+ {
+  "level": 6,
+  "title": "Sikoloji ak sekirite",
+  "fr": "Psychologie et sécurité",
+  "en": "Psychology and security",
+  "goal": "Rekonèt FOMO, FUD, prejije, Ponzi, phishing ak manipilasyon.",
+  "theory": [
+   "FOMO se pè rate yon okazyon. FUD se laperèz, ensètitid ak dout. Overtrading se fè twòp tranzaksyon. Pèt ka pouse w fè revenge trading.",
+   "Biais de confirmation se chèche sèlman enfòmasyon ki dakò ak sa ou kwè. Kenbe yon jounal, pran poz, respekte règ egzèsis yo.",
+   "Ponzi, pump and dump, fo mentor ak robot mirak souvan sèvi ak pwomès garanti. Pa bay modpas, kòd 2FA oswa kle. Verifye sous ofisyèl."
+  ],
+  "demo": "Yon moun pwomèt 20% pwofi chak jou san risk. Sa se yon siy danje, pa yon opòtinite pou teste ak lajan.",
+  "exercise": "Ekri yon repons pou yon moun k ap mande w peye pou siyal garanti.",
+  "correction": "Refize voye lajan; verifye sous; pa pataje enfòmasyon pèsonèl; pale ak yon granmoun ou fè konfyans si sa nesesè.",
+  "questions": [
+   {
+    "id": "L6-Q0",
+    "prompt": "FOMO se...?",
+    "options": [
+     "Pè rate yon okazyon",
+     "Yon kalite wallet",
+     "Yon lòd limit"
+    ],
+    "answer": 0,
+    "explanation": "FOMO ka pouse desizyon prese."
+   },
+   {
+    "id": "L6-Q1",
+    "prompt": "Ki siy danje?",
+    "options": [
+     "Pwomès pwofi garanti",
+     "Eksplikasyon risk",
+     "Egzèsis fiktif"
+    ],
+    "answer": 0,
+    "explanation": "Pa gen pwofi garanti."
+   },
+   {
+    "id": "L6-Q2",
+    "prompt": "Kisa pou fè ak yon lyen sispèk?",
+    "options": [
+     "Klike rapid",
+     "Verifye domèn ofisyèl",
+     "Bay kòd 2FA"
+    ],
+    "answer": 1,
+    "explanation": "Pa antre enfòmasyon sou lyen sispèk."
+   }
+  ]
+ },
+ {
+  "level": 7,
+  "title": "Simulation ak evalyasyon",
+  "fr": "Simulation et backtesting",
+  "en": "Paper trading and backtesting",
+  "goal": "Pratike, analize rezilta, ekri jounal ak evalye disiplin.",
+  "theory": [
+   "Paper trading sèvi ak lajan fiktif. Backtesting teste yon règ sou done pase. Done pase pa garanti lavni; simulation ka pa byen reprezante likidite, latans ak emosyon.",
+   "Ekri objektif, risk planifye, rezon, rezilta, frè ak leson pou chak egzèsis. Evalye disiplin, pa sèlman pwofi.",
+   "Teste plizyè kondisyon: mache monte, desann, lateral. Evite chwazi sèlman done favorab. Pa pase nan lajan reyèl sou baz yon bon rezilta fiktif."
+  ],
+  "demo": "Yon egzèsis fini ak pèt 50 G men elèv la respekte règ li. Sa ka yon bon leson disiplin.",
+  "exercise": "Fè twa egzèsis nan Trading Lab, note risk ak sa ou aprann. Konpare rezilta yo.",
+  "correction": "Verifye si tout règ te respekte, frè te konte epi rezon yo klè. Pwofi fiktif pa yon kritè ase.",
+  "questions": [
+   {
+    "id": "L7-Q0",
+    "prompt": "Paper trading itilize...?",
+    "options": [
+     "Lajan reyèl",
+     "Lajan fiktif",
+     "Kredi bank"
+    ],
+    "answer": 1,
+    "explanation": "Simulation pa mande depo."
+   },
+   {
+    "id": "L7-Q1",
+    "prompt": "Backtesting garanti lavni?",
+    "options": [
+     "Wi",
+     "Non",
+     "Si gen 3 tès"
+    ],
+    "answer": 1,
+    "explanation": "Done pase pa garanti lavni."
+   },
+   {
+    "id": "L7-Q2",
+    "prompt": "Pi bon objektif fòmasyon?",
+    "options": [
+     "Vin rich vit",
+     "Disiplin ak konpreyansyon",
+     "Pran levye"
+    ],
+    "answer": 1,
+    "explanation": "Aprann ak pwoteje kapital."
+   }
+  ]
+ }
+]
