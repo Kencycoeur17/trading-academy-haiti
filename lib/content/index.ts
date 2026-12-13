@@ -33,7 +33,7 @@ export type Term = { en: string; fr: string; ht: string; definition: string; exa
 
 export type Resource = { name: string; description: string; url: string; platforms: string; note: string; kind: 'Edikasyon' | 'Done mache' | 'Platfòm ak kont demo' }
 
-export const COURSES = (coursesData as Omit<Course, 'questions'>[] & { questions: Question[] }[]).map((c) => ({
+export const COURSES = (coursesData as unknown as (Omit<Course, "questions"> & { questions: Question[] })[]).map((c) => ({
   ...c,
   questions: c.questions.map((q) => ({ ...q, topic: `level-${c.level}` })),
 })) as Course[]
