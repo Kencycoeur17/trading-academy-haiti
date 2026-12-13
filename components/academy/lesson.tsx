@@ -1,0 +1,211 @@
+'use client'
+
+import Link from 'next/link'
+import { useEffect, useRef, useState } from 'react'
+import { Bookmark, ChevronLeft, ChevronRight, Share2 } from 'lucide-react'
+import { toast } from 'sonner'
+import { Button } from '@/components/ui/button'
+import { Textarea } from '@/components/ui/textarea'
+import { PageHeader } from '@/components/page-header'
+import { QuizRunner, newId } from '@/components/quiz/quiz-runner'
+import { COURSES, passed } from '@/lib/content'
+import { logActivity, update, useAppState } from '@/lib/store/store'
+
+export function Lesson({ level }: { level: number }) {
+  const c = COURSES[level]
+  const s = useAppState()
+  const [showCorrection, setShowCorrection] = useState(false)
+  const [note, setNote] = useState('')
+  const started = useRef(Date.now())
+  const done = s.progress.done.includes(level)
+  const bookmarked = s.progress.bookmarks.includes(level)
+  const notes = s.notes.filter((n) => n.level === level)
+
+  useEffect(() => {
+    update((d) => {
+      d.progress.lastLesson = level
+    })
+    started.current = Date.now()
+    return () => {
+      const minutes = Math.min(60, Math.round((Date.now() - started.current) / 60000))
+      if (minutes > 0)
+        update((d) => {
+          d.progress.studyMinutes += minutes
+          logActivity(d, { kind: 'lesson', label: `Leson nivo ${level}: ${c.title}`, minutes })
+        })
+    }
+  }, [level, c.title])
+
+  const summary = `Trading Academy Haïti — Nivo ${c.level}: ${c.title}\n\nObjektif: ${c.goal}\n\n${c.theory.map((t) => `• ${t}`).join('\n')}\n\nAprann san riske kòb ou.`
+  const share = async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: c.title, text: summary })
+      } catch {}
+      return
+    }
+    window.open(`https://wa.me/?text=${encodeURIComponent(summary)}`, '_blank', 'noopener,noreferrer')
+  }
+
+  return (
+    <article className="flex flex-col gap-6">
+      <Link href="/app/academy" className="flex w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+        <ChevronLeft className="size-4" /> Tout nivo yo
+      </Link>
+      <PageHeader
+        eyebrow={`Nivo ${c.level} · ~${10 + c.theory.length * 3} min`}
+        title={c.title}
+        description={c.goal}
+        actions={
+          <>
+            <Button
+              variant="outline"
+              size="sm"
+              aria-pressed={bookmarked}
+              onClick={() =>
+                update((d) => {
+                  d.progress.bookmarks = bookmarked ? d.progress.bookmarks.filter((b) => b !== level) : [...d.progress.bookmarks, level]
+                })
+              }
+            >
+              <Bookmark className={bookmarked ? 'size-4 fill-gold text-gold' : 'size-4'} /> {bookmarked ? 'Make' : 'Make leson an'}
+            </Button>
+            <Button variant="outline" size="sm" onClick={share}>
+              <Share2 className="size-4" /> Pataje rezime a
+            </Button>
+          </>
+        }
+      />
+
+      <dl className="grid gap-3 rounded-xl border border-border bg-card p-4 text-sm sm:grid-cols-2">
+        <div>
+          <dt className="text-xs text-muted-foreground">Français</dt>
+          <dd className="font-medium">{c.fr}</dd>
+        </div>
+        <div>
+          <dt className="text-xs text-muted-foreground">English</dt>
+          <dd className="font-medium">{c.en}</dd>
+        </div>
+      </dl>
+
+      <section className="flex flex-col gap-3" aria-labelledby="theory">
+        <h2 id="theory" className="text-lg font-medium">
+          Eksplikasyon
+        </h2>
+        <ul className="flex flex-col gap-3">
+          {c.theory.map((t, i) => (
+            <li key={i} className="flex gap-3 rounded-xl border border-border bg-card p-4 leading-relaxed">
+              <span className="font-mono text-sm text-primary">{i + 1}.</span>
+              <span className="text-pretty">{t}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="flex flex-col gap-2 rounded-xl border border-primary/40 bg-primary/10 p-4" aria-labelledby="demo">
+        <h2 id="demo" className="font-medium">
+          Egzanp pratik
+        </h2>
+        <p className="text-pretty leading-relaxed">{c.demo}</p>
+      </section>
+
+      <section className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4" aria-labelledby="ex">
+        <h2 id="ex" className="font-medium">
+          Egzèsis (ka fèt sou papye, san entènèt)
+        </h2>
+        <p className="text-pretty leading-relaxed">{c.exercise}</p>
+        <Button variant="outline" className="w-fit" onClick={() => setShowCorrection((v) => !v)} aria-expanded={showCorrection}>
+          {showCorrection ? 'Kache koreksyon an' : 'Wè koreksyon an'}
+        </Button>
+        {showCorrection && <p className="rounded-lg bg-muted p-3 text-sm leading-relaxed">{c.correction}</p>}
+      </section>
+
+      <section className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4" aria-labelledby="quiz">
+        <div className="flex items-center justify-between">
+          <h2 id="quiz" className="font-medium">
+            Quiz validasyon
+          </h2>
+          {done && <span className="text-sm text-gain">Nivo valide</span>}
+        </div>
+        <QuizRunner
+          questions={c.questions}
+          thresholdPct={s.settings.passThresholdPct}
+          onFinish={(r) => {
+            const ok = passed(r.score, r.total, s.settings.passThresholdPct)
+            update((d) => {
+              d.progress.attempts.push({ id: newId(), kind: 'level', level, score: r.score, total: r.total, wrong: r.wrong, date: new Date().toISOString() })
+              if (ok && !d.progress.done.includes(level)) d.progress.done.push(level)
+              logActivity(d, { kind: 'quiz', label: `Quiz nivo ${level}: ${r.score}/${r.total}` })
+            })
+            if (ok) toast.success(`Nivo ${level} valide!`)
+          }}
+        />
+      </section>
+
+      <section className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4" aria-labelledby="notes">
+        <h2 id="notes" className="font-medium">
+          Nòt pèsonèl
+        </h2>
+        <form
+          className="flex flex-col gap-2"
+          onSubmit={(e) => {
+            e.preventDefault()
+            const text = note.trim().slice(0, 1000)
+            if (!text) return
+            update((d) => {
+              d.notes.push({ id: newId(), level, text })
+            })
+            setNote('')
+          }}
+        >
+          <label htmlFor="note" className="sr-only">
+            Nouvo nòt
+          </label>
+          <Textarea id="note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={1000} placeholder="Ekri sa ou konprann ak pwòp mo pa w..." />
+          <Button type="submit" variant="outline" className="w-fit" disabled={!note.trim()}>
+            Sove nòt la
+          </Button>
+        </form>
+        {notes.length > 0 && (
+          <ul className="flex flex-col gap-2">
+            {notes.map((n) => (
+              <li key={n.id} className="flex items-start justify-between gap-3 rounded-lg bg-muted p-3 text-sm leading-relaxed">
+                <span className="whitespace-pre-wrap">{n.text}</span>
+                <button
+                  type="button"
+                  className="shrink-0 text-xs text-muted-foreground hover:text-loss"
+                  onClick={() =>
+                    update((d) => {
+                      d.notes = d.notes.filter((x) => x.id !== n.id)
+                    })
+                  }
+                >
+                  Efase
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <nav className="flex justify-between gap-3" aria-label="Navigasyon leson">
+        {level > 0 ? (
+          <Button asChild variant="ghost">
+            <Link href={`/app/academy/${level - 1}`}>
+              <ChevronLeft className="size-4" /> Nivo {level - 1}
+            </Link>
+          </Button>
+        ) : (
+          <span />
+        )}
+        {level < COURSES.length - 1 && (
+          <Button asChild variant="ghost">
+            <Link href={`/app/academy/${level + 1}`}>
+              Nivo {level + 1} <ChevronRight className="size-4" />
+            </Link>
+          </Button>
+        )}
+      </nav>
+    </article>
+  )
+}
