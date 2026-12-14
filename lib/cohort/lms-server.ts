@@ -36,25 +36,35 @@ export async function adminMutation(f:FormData){
   const course=id(f)
   await sql().begin(async tx=>{const [r]=await tx<{draft:LmsCourse}[]>`SELECT draft FROM academy_private.lms_courses WHERE id=${course} FOR UPDATE`;if(!r||!validCourse(r.draft))throw Error('invalid course');await tx`UPDATE academy_private.lms_courses SET published=draft,version=version+1,published_at=now(),updated_at=now(),archived_at=NULL WHERE id=${course}`})
  }else if(action==='course-archive'){await sql()`UPDATE academy_private.lms_courses SET archived_at=now() WHERE id=${id(f)} AND source_key IS NULL`}
- else if(action==='group-create'){
+ else if(action==='group-create'||action==='group-edit'){
  const name=get(f,'name'),description=get(f,'description'),start=get(f,'start'),end=get(f,'end')
  if(name.length<3||name.length>80||description.length>500||!validDate(start)||!validDate(end)||end<start)throw Error('invalid group')
- await sql()`INSERT INTO academy_private.lms_groups(id,name,description,starts_on,ends_on) VALUES(${randomUUID()},${name},${description},${start},${end})`
+ if(action==='group-edit')await sql()`UPDATE academy_private.lms_groups SET name=${name},description=${description},starts_on=${start},ends_on=${end} WHERE id=${id(f)}`;else await sql()`INSERT INTO academy_private.lms_groups(id,name,description,starts_on,ends_on) VALUES(${randomUUID()},${name},${description},${start},${end})`
  }else if(action==='group-status'){
  const status=get(f,'status');if(!['planned','active','closed'].includes(status))throw Error('status');await sql()`UPDATE academy_private.lms_groups SET status=${status} WHERE id=${id(f)}`
  }else if(action==='assign'){
  const student=id(f,'student'),group=get(f,'group')
  if(!group){await sql()`DELETE FROM academy_private.lms_members WHERE student_id=${student}`}
  else{if(!validUuid(group))throw Error('group');const rows=await sql()`INSERT INTO academy_private.lms_members(student_id,group_id) SELECT s.id,g.id FROM academy_private.academy_students s CROSS JOIN academy_private.lms_groups g WHERE s.id=${student} AND s.active AND g.id=${group} AND g.status<>'closed' ON CONFLICT(student_id) DO UPDATE SET group_id=EXCLUDED.group_id,assigned_at=now() RETURNING student_id`;if(!rows.length)throw Error('inactive')}
- }else if(action==='event-create'){
+ }else if(action==='event-create'||action==='event-edit'){
  const title=get(f,'title'),description=get(f,'description'),kind=get(f,'kind'),start=get(f,'start'),end=get(f,'end'),group=get(f,'group')
  if(title.length<3||title.length>100||description.length>600||!['lesson','workshop','exam','meeting'].includes(kind)||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(start)||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(end)||end<=start||(group&&!validUuid(group)))throw Error('event')
- await sql()`INSERT INTO academy_private.lms_events(id,group_id,title,description,kind,starts_at,ends_at) VALUES(${randomUUID()},${group||null},${title},${description},${kind},${start}::timestamp AT TIME ZONE 'America/Port-au-Prince',${end}::timestamp AT TIME ZONE 'America/Port-au-Prince')`
+ if(action==='event-edit')await sql()`UPDATE academy_private.lms_events SET title=${title},description=${description},kind=${kind},starts_at=${start}::timestamp AT TIME ZONE 'America/Port-au-Prince',ends_at=${end}::timestamp AT TIME ZONE 'America/Port-au-Prince',updated_at=now() WHERE id=${id(f)} AND canceled_at IS NULL`;else await sql()`INSERT INTO academy_private.lms_events(id,group_id,title,description,kind,starts_at,ends_at) VALUES(${randomUUID()},${group||null},${title},${description},${kind},${start}::timestamp AT TIME ZONE 'America/Port-au-Prince',${end}::timestamp AT TIME ZONE 'America/Port-au-Prince')`
  }else if(action==='event-cancel'){await sql()`UPDATE academy_private.lms_events SET canceled_at=now() WHERE id=${id(f)} AND canceled_at IS NULL`}
+ else if(action==='attendance'){
+ const event=id(f),student=id(f,'student'),status=get(f,'status');if(!['present','absent','excused'].includes(status))throw Error('status')
+ const rows=await sql()`INSERT INTO academy_private.lms_attendance(event_id,student_id,status) SELECT e.id,s.id,${status} FROM academy_private.lms_events e CROSS JOIN academy_private.academy_students s WHERE e.id=${event} AND s.id=${student} AND e.canceled_at IS NULL AND e.starts_at<=now() AND (e.group_id IS NULL OR EXISTS(SELECT 1 FROM academy_private.lms_members m WHERE m.student_id=s.id AND m.group_id=e.group_id)) ON CONFLICT(event_id,student_id) DO UPDATE SET status=EXCLUDED.status,updated_at=now() RETURNING student_id`;if(!rows.length)throw Error('attendance')
+ }else if(action==='message-send'){
+ const title=get(f,'title'),body=get(f,'body'),priority=get(f,'priority'),group=get(f,'group'),student=get(f,'student')
+ if(title.length<3||title.length>100||body.length<3||body.length>600||!['normal','important'].includes(priority)||(group&&student)||(group&&!validUuid(group))||(student&&!validUuid(student)))throw Error('message')
+ await sql()`INSERT INTO academy_private.lms_messages(id,title,body,priority,group_id,student_id) VALUES(${randomUUID()},${title},${body},${priority},${group||null},${student||null})`
+ }else if(action==='message-archive'){await sql()`UPDATE academy_private.lms_messages SET archived_at=now() WHERE id=${id(f)}`}
+ else if(action==='exam-reset'){const rows=await sql()`UPDATE academy_private.lms_exams SET status='failed',review_note='Tantativ fèmen pa admin.',reviewed_at=now() WHERE id=${id(f)} AND status='started' RETURNING id`;if(!rows.length)throw Error('exam')}
  else if(['approve','reject','revoke'].includes(action)){
  const exam=id(f),note=get(f,'note');if(note.length<10||note.length>600)throw Error('review note')
+ const practical=Number(get(f,'practical'));if(action==='approve'&&(get(f,'identity')!=='on'||get(f,'practical')===''||!Number.isInteger(practical)||practical<80||practical>100))throw Error('practical')
  const next=action==='approve'?'approved':action==='reject'?'rejected':'revoked'
- const rows=await sql()`UPDATE academy_private.lms_exams e SET status=${next},reviewed_at=now(),review_note=${note},certificate_id=CASE WHEN ${action}='approve' THEN ${randomUUID()} ELSE e.certificate_id END,certificate_alias=CASE WHEN ${action}='approve' THEN s.alias ELSE e.certificate_alias END FROM academy_private.academy_students s WHERE e.id=${exam} AND e.student_id=s.id AND ((${action}='revoke' AND e.status='approved') OR (${action}<>'revoke' AND e.status='pending' AND e.score*100>=80*e.total AND s.active)) RETURNING e.id`
+ const rows=await sql()`UPDATE academy_private.lms_exams e SET status=${next},reviewed_at=now(),review_note=${note},practical_score=CASE WHEN ${action}='approve' THEN ${action==='approve'?practical:0}::smallint ELSE e.practical_score END,identity_verified=CASE WHEN ${action}='approve' THEN true ELSE e.identity_verified END,certificate_id=CASE WHEN ${action}='approve' THEN ${randomUUID()} ELSE e.certificate_id END,certificate_alias=CASE WHEN ${action}='approve' THEN s.alias ELSE e.certificate_alias END FROM academy_private.academy_students s WHERE e.id=${exam} AND e.student_id=s.id AND ((${action}='revoke' AND e.status='approved') OR (${action}<>'revoke' AND e.status='pending' AND e.score*100>=80*e.total AND s.active)) RETURNING e.id`
  if(!rows.length)throw Error('not eligible')
  }else throw Error('action')
 }
@@ -66,7 +76,7 @@ export async function startExam(){const s=await currentSession();if(s?.role!=='s
 }
 export async function submitExam(exam:string,answers:unknown){const s=await currentSession();if(s?.role!=='student'||!s.student_id||!validUuid(exam))throw Error('forbidden')
  return sql().begin(async tx=>{const [r]=await tx<{questions:LmsQuestion[]}[]>`SELECT questions FROM academy_private.lms_exams WHERE id=${exam} AND student_id=${s.student_id} AND status='started' FOR UPDATE`;if(!r)throw Error('exam');const result=grade(r.questions,answers);if(!result)throw Error('answers')
- await tx`UPDATE academy_private.lms_exams SET score=${result.score},status=${result.passed?'pending':'failed'},submitted_at=now() WHERE id=${exam}`;return result})
+ await tx`UPDATE academy_private.lms_exams SET answers=${tx.json(answers as number[])},score=${result.score},status=${result.passed?'pending':'failed'},submitted_at=now() WHERE id=${exam}`;return result})
 }
 export async function practice(course:string,version:number,answers:unknown){const s=await currentSession();if(s?.role!=='student'||!s.student_id||!validUuid(course)||!Number.isInteger(version))throw Error('forbidden')
  return sql().begin(async tx=>{const [r]=await tx<{content:LmsCourse}[]>`SELECT published content FROM academy_private.lms_courses WHERE id=${course} AND version=${version} AND archived_at IS NULL FOR SHARE`;if(!r||!validCourse(r.content))throw Error('course changed');const result=grade(r.content.questions,answers);if(!result)throw Error('answers')
@@ -82,8 +92,9 @@ export async function inbox(){
  ) n ORDER BY at DESC LIMIT 100`
  else rows=await sql()<Omit<Notice,'unread'>[]>`SELECT * FROM (
  SELECT 'announcement:'||id item,title,body,created_at::text at,'/app/espace-eleve' href FROM academy_private.academy_announcements WHERE archived_at IS NULL
+ UNION ALL SELECT 'message:'||id,CASE WHEN priority='important' THEN 'Enpòtan: '||title ELSE title END,body,created_at::text,'/app/lms?tab=notifications' FROM academy_private.lms_messages msg WHERE archived_at IS NULL AND (student_id=${owner} OR (student_id IS NULL AND (group_id IS NULL OR EXISTS(SELECT 1 FROM academy_private.lms_members m WHERE m.group_id=msg.group_id AND m.student_id=${owner}))))
  UNION ALL SELECT 'course:'||id||':'||version,published->>'title','Nouvo kou oswa vèsyon disponib.',published_at::text,'/app/kou-plus' FROM academy_private.lms_courses WHERE published IS NOT NULL AND archived_at IS NULL
- UNION ALL SELECT 'event:'||e.id||':'||(e.canceled_at IS NOT NULL)::text,e.title,CASE WHEN e.canceled_at IS NULL THEN 'Nouvo aktivite nan kalandriye.' ELSE 'Aktivite anile.' END,COALESCE(e.canceled_at,e.created_at)::text,'/app/lms?tab=calendar' FROM academy_private.lms_events e WHERE e.group_id IS NULL OR EXISTS(SELECT 1 FROM academy_private.lms_members m WHERE m.group_id=e.group_id AND m.student_id=${owner})
+ UNION ALL SELECT 'event:'||e.id||':'||extract(epoch from COALESCE(e.canceled_at,e.updated_at))::text,e.title,CASE WHEN e.canceled_at IS NULL THEN 'Nouvo aktivite nan kalandriye.' ELSE 'Aktivite anile.' END,COALESCE(e.canceled_at,e.updated_at)::text,'/app/lms?tab=calendar' FROM academy_private.lms_events e WHERE e.group_id IS NULL OR EXISTS(SELECT 1 FROM academy_private.lms_members m WHERE m.group_id=e.group_id AND m.student_id=${owner})
  UNION ALL SELECT 'level:'||level,'Nivo valide','Ou valide yon nivo prensipal. Kontinye ak pwochen leson an.',completed_at::text,'/app/espace-eleve' FROM academy_private.academy_progress WHERE student_id=${owner}
  UNION ALL SELECT 'group:'||m.group_id||':'||extract(epoch from m.assigned_at)::text,'Pwomosyon mwen','Ou afekte nan '||g.name,m.assigned_at::text,'/app/lms' FROM academy_private.lms_members m JOIN academy_private.lms_groups g ON g.id=m.group_id WHERE m.student_id=${owner}
  UNION ALL SELECT 'result:'||id||':'||status,'Rezilta egzamen',CASE status WHEN 'approved' THEN 'Sètifika w disponib.' WHEN 'pending' THEN 'An atant validasyon admin.' WHEN 'failed' THEN 'Revize epi eseye ankò.' WHEN 'revoked' THEN 'Sètifika retire.' ELSE 'Admin mande yon lòt evalyasyon.' END,COALESCE(reviewed_at,submitted_at)::text,'/app/lms?tab=exam' FROM academy_private.lms_exams WHERE student_id=${owner} AND status<>'started'
@@ -91,4 +102,9 @@ export async function inbox(){
  const reads=await sql()<{item:string}[]>`SELECT item FROM academy_private.lms_reads WHERE owner=${owner}`
  const seen=new Set(reads.map(r=>r.item));return rows.map(r=>({...r,unread:!seen.has(r.item)}))
 }
-export async function markInbox(){const s=await currentSession();if(!s)throw Error('forbidden');const owner=s.role==='admin'?'admin':s.student_id!;const items=(await inbox()).filter(r=>r.unread).map(r=>({owner,item:r.item}));if(items.length)await sql()`INSERT INTO academy_private.lms_reads ${sql()(items,'owner','item')} ON CONFLICT DO NOTHING`}
+export async function markInbox(item?:string){const s=await currentSession();if(!s)throw Error('forbidden');const owner=s.role==='admin'?'admin':s.student_id!;const items=(await inbox()).filter(r=>r.unread&&(!item||r.item===item)).map(r=>({owner,item:r.item}));if(items.length)await sql()`INSERT INTO academy_private.lms_reads ${sql()(items,'owner','item')} ON CONFLICT DO NOTHING`}
+
+export async function adminMessages(){await requireAdmin();return sql()<{id:string;title:string;body:string;priority:string;group_id:string|null;student_id:string|null;created_at:string;archived_at:string|null}[]>`SELECT id,title,body,priority,group_id,student_id,created_at::text,archived_at::text FROM academy_private.lms_messages ORDER BY created_at DESC LIMIT 100`}
+export async function attendance(){await requireAdmin();return sql()<{event_id:string;student_id:string;status:string}[]>`SELECT event_id,student_id,status FROM academy_private.lms_attendance`}
+export async function examReview(exam:string){await requireAdmin();if(!validUuid(exam))return null;const [r]=await sql()<{questions:LmsQuestion[];answers:number[]|null;practical_score:number|null;identity_verified:boolean}[]>`SELECT questions,answers,practical_score,identity_verified FROM academy_private.lms_exams WHERE id=${exam}`;return r??null}
+export async function myAttendance(){const s=await currentSession();if(s?.role!=='student')return [];return sql()<{title:string;starts_at:string;status:string}[]>`SELECT e.title,e.starts_at::text,a.status FROM academy_private.lms_attendance a JOIN academy_private.lms_events e ON e.id=a.event_id WHERE a.student_id=${s.student_id} ORDER BY e.starts_at DESC LIMIT 100`}

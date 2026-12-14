@@ -37,5 +37,5 @@ export function Assessment({id,questions,version}:{id:string;questions:{prompt:s
  <Button disabled={pending||answers.some(a=>a<0)}>{pending?'N ap korije…':'Soumèt repons yo'}</Button>{state.error&&<p role="alert" className="text-destructive text-sm">{state.error}</p>}</form>
 }
 export function StartExam(){const [state,form,pending]=useActionState(lmsStart,{});return <form action={form} className="space-y-2"><Button disabled={pending}>Kòmanse gwo egzamen</Button>{state.error&&<p role="alert" className="text-sm">{state.error}</p>}</form>}
-export function ReadInbox(){const [state,form,pending]=useActionState(lmsRead,{});return <form action={form}><Button size="sm" variant="outline" disabled={pending}>Make tout kòm li</Button>{state.error&&<p role="alert" className="text-sm">{state.error}</p>}</form>}
+export function ReadInbox({item}:{item?:string}={}){const [state,form,pending]=useActionState(lmsRead,{});return <form action={form}>{item&&<input type="hidden" name="item" value={item}/>}<Button size="sm" variant="outline" disabled={pending}>{item?'Make kòm li':'Make tout kòm li'}</Button>{state.error&&<p role="alert" className="text-sm">{state.error}</p>}</form>}
 export function PrintCertificate(){return <Button type="button" onClick={()=>window.print()} className="no-print">Enprime / Sove PDF</Button>}
