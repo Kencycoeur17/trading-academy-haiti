@@ -66,8 +66,11 @@ export async function adminMutation(f:FormData){
  else if(['approve','reject','revoke'].includes(action)){
  const exam=id(f),note=get(f,'note');if(note.length<10||note.length>600)throw Error('review note')
  const practical=Number(get(f,'practical'));if(action==='approve'&&(get(f,'identity')!=='on'||get(f,'practical')===''||!Number.isInteger(practical)||practical<80||practical>100))throw Error('practical')
- const next=action==='approve'?'approved':action==='reject'?'rejected':'revoked'
- const rows=await sql()`UPDATE academy_private.lms_exams e SET status=${next},reviewed_at=now(),review_note=${note},practical_score=CASE WHEN ${action}='approve' THEN ${action==='approve'?practical:0}::smallint ELSE e.practical_score END,identity_verified=CASE WHEN ${action}='approve' THEN true ELSE e.identity_verified END,certificate_id=CASE WHEN ${action}='approve' THEN ${randomUUID()} ELSE e.certificate_id END,certificate_alias=CASE WHEN ${action}='approve' THEN s.alias ELSE e.certificate_alias END FROM academy_private.academy_students s WHERE e.id=${exam} AND e.student_id=s.id AND ((${action}='revoke' AND e.status='approved') OR (${action}<>'revoke' AND e.status='pending' AND e.score*100>=80*e.total AND s.active)) RETURNING e.id`
+ const rows=action==='approve'
+ ?await sql()`UPDATE academy_private.lms_exams e SET status='approved',reviewed_at=now(),review_note=${note},practical_score=${practical}::smallint,identity_verified=true,certificate_id=${randomUUID()}::uuid,certificate_alias=s.alias FROM academy_private.academy_students s WHERE e.id=${exam} AND e.student_id=s.id AND e.status='pending' AND e.score*100>=80*e.total AND s.active RETURNING e.id`
+ :action==='reject'
+ ?await sql()`UPDATE academy_private.lms_exams e SET status='rejected',reviewed_at=now(),review_note=${note} WHERE e.id=${exam} AND e.status='pending' RETURNING e.id`
+ :await sql()`UPDATE academy_private.lms_exams SET status='revoked',reviewed_at=now(),review_note=${note} WHERE id=${exam} AND status='approved' RETURNING id`
  if(!rows.length)throw Error('not eligible')
  }else throw Error('action')
 }
