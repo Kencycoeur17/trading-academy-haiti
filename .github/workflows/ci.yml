@@ -41,7 +41,7 @@ jobs:
           PGPASSWORD: academy_ci_only
         run: |
           psql -h 127.0.0.1 -U postgres -d academy_ci -v ON_ERROR_STOP=1 -c "CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role;"
-          for f in schema.sql lms-schema.sql lms-seed.sql lms-completion.sql; do
+          for f in schema.sql lms-schema.sql lms-seed.sql lms-completion.sql lms-push.sql; do
             psql -h 127.0.0.1 -U postgres -d academy_ci -v ON_ERROR_STOP=1 -f docs/cohort/$f
           done
           psql -h 127.0.0.1 -U postgres -d academy_ci -v ON_ERROR_STOP=1 -c "ALTER ROLE academy_runtime LOGIN PASSWORD 'isolated_ci_runtime_only';"

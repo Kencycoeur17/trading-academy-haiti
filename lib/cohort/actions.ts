@@ -1,5 +1,6 @@
 'use server'
 
+import {queuePush} from './push-server'
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 import { closeStudent, createStudent, currentSession, configured, adminConfigured, pinConfigured, login, logout, recordQuiz, registerStudent, registrationConfigured, rotateStudentCode, setFeatureConsent, requestPinRecovery, closeRecovery, setRegistrationOpen, reopenStudent, publishAnnouncement, archiveAnnouncement } from './server'
@@ -40,6 +41,7 @@ export async function register(_: FormState,data:FormData):Promise<FormState> {
     if (result.status==='limited') return {error:'Nou rive nan limit enskripsyon pou jodi a. Eseye demen.'}
     if (result.status!=='created') return unavailable
     revalidatePath('/academy-portal')
+    queuePush({role:'admin'})
     return {code:result.code}
   } catch { return unavailable }
 }
@@ -106,6 +108,7 @@ export async function recoverPin(_:FormState,data:FormData):Promise<FormState> {
     if(data.get('accept')!=='on'||String(data.get('website')??'')!=='') return {error:'Konfime demann lan.'}
     const reference=await requestPinRecovery(String(data.get('alias')??''))
     if(!reference) return {error:'Demann lan pa disponib. Verifye psedonim ou oswa kontakte animatè a.'}
+    queuePush({role:'admin'})
     return {reference}
   } catch {return unavailable}
 }
@@ -133,6 +136,7 @@ export async function manageAnnouncement(_:FormState,data:FormData):Promise<Form
       const title=String(data.get('title')??'').trim(),body=String(data.get('body')??'').trim()
       if(!validNotice(title,body))return {error:'Tit: 3–100 karaktè; mesaj: 3–600 karaktè.'}
       await publishAnnouncement(title,body)
+      queuePush({role:'student'})
     }else if(data.get('action')==='archive'){
       const id=String(data.get('id')??'')
       if(!uuid.test(id)||!await archiveAnnouncement(id))return {error:'Anons sa a pa disponib.'}

@@ -6,7 +6,6 @@ import { Sidebar } from './sidebar'
 import { MobileNav } from './mobile-nav'
 import { AppHeader } from './app-header'
 import { MigrationNotice } from './migration-notice'
-import { ServiceWorker } from './service-worker'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 
@@ -51,7 +50,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </main>
       </div>
       <MobileNav />
-      <ServiceWorker />
     </div>
   )
 }

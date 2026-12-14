@@ -111,6 +111,12 @@ export async function currentSession() {
   return row ?? null
 }
 
+export async function pushSessionHash(){
+ const s=await currentSession();if(!s)return null
+ const token=(await cookies()).get(SESSION)?.value
+ if(!token||!validCode(token))return null
+ return s.role==='admin'?adminHash(token):hash(token)
+}
 export async function login(role: Role, code: string) {
   if (!configured()) return false
   if (role === 'admin') {
