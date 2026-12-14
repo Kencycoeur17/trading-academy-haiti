@@ -41,14 +41,14 @@ export default async function StudentSpace() {
   const featured = selectFeatured(candidates.map(x=>({publicAlias:x.alias,completedLevels:x.levels,featureOptIn:true,isMinor:false})))
   const next = COURSES.find(c=>!levels.includes(c.level))
   const percent = Math.round(levels.length / COURSES.length * 100)
-  return <div className="mx-auto max-w-6xl space-y-6">
+  return <div className="academy-student mx-auto w-full min-w-0 max-w-6xl space-y-6">
     <header className="flex flex-wrap items-center justify-between gap-3">
       <div><p className="text-sm text-primary">Espas elèv</p><h1 className="break-all text-3xl font-semibold">Bonjou, {user.alias}</h1></div>
       <div className="flex flex-wrap gap-2"><LiveBell role="student" initial={unread}/><form action={signOut}><Button variant="outline">Dekonekte</Button></form></div>
     </header>
-    <section className="flex flex-wrap gap-2 rounded-2xl border border-primary/30 bg-card p-4"><Button asChild><Link href="/app/lms">Sant aprantisaj</Link></Button><Button asChild variant="outline"><Link href="/app/lms?tab=notifications">Notifikasyon ({unread??'—'})</Link></Button><Button asChild variant="outline"><Link href="/app/lms?tab=exam">Egzamen & sètifika</Link></Button><Button asChild variant="outline"><Link href="/app/lms?tab=calendar">Kalandriye kolektif</Link></Button></section>
+    <section className="grid grid-cols-1 gap-2 rounded-2xl border border-primary/30 bg-card p-3 min-[380px]:grid-cols-2 lg:flex lg:flex-wrap"><Button asChild><Link href="/app/lms">Sant aprantisaj</Link></Button><Button asChild variant="outline"><Link href="/app/lms?tab=notifications">Notifikasyon ({unread??'—'})</Link></Button><Button asChild variant="outline"><Link href="/app/lms?tab=exam">Egzamen & sètifika</Link></Button><Button asChild variant="outline"><Link href="/app/lms?tab=calendar">Kalandriye kolektif</Link></Button></section>
     {notices.length>0&&<section className="space-y-3 rounded-2xl border border-primary/30 bg-card p-5"><h2 className="font-semibold text-primary">Anons akademi an</h2>{notices.map(n=><article key={n.id} className="border-t pt-3"><h3 className="font-medium break-words">{n.title}</h3><p className="text-sm whitespace-pre-wrap break-words">{n.body}</p></article>)}</section>}
-    <section className="grid grid-cols-2 gap-3 md:grid-cols-4" aria-label="Rezime pwogrè">
+    <section className="grid grid-cols-2 gap-2 md:grid-cols-4" aria-label="Rezime pwogrè">
       {[{label:'Nivo valide',value:levels.length+'/'+COURSES.length,icon:GraduationCap},{label:'Pwogrè',value:percent+'%',icon:BookOpen},{label:'Zetwal',value:levels.length+'/'+COURSES.length,icon:Star},{label:'Nivo kap vini',value:next ? String(next.level) : 'Fini',icon:CalendarDays}].map(({label,value,icon:Icon})=><div key={label} className="min-w-0 rounded-2xl border bg-card p-4"><Icon className="mb-2 size-5 text-primary" aria-hidden="true"/><p className="text-xs text-muted-foreground sm:text-sm">{label}</p><p className="mt-1 text-2xl font-semibold tabular-nums">{value}</p></div>)}
     </section>
     <section className="space-y-4 rounded-2xl border border-primary/30 bg-primary/5 p-5 sm:p-6">
