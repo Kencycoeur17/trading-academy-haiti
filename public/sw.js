@@ -18,4 +18,4 @@ self.addEventListener('fetch',event=>{
 });
 
 self.addEventListener('push',event=>{event.waitUntil(self.registration.showNotification('Trading Academy Haïti',{body:'Ou gen yon nouvo notifikasyon. Louvri akademi an.',icon:'/icon-192.png',tag:'academy-notice',data:{path:'/app/espace-eleve'}}))});
-self.addEventListener('notificationclick',event=>{event.notification.close();event.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(async clients=>{const existing=clients.find(c=>new URL(c.url).origin===self.location.origin);if(existing)return existing.focus();return self.clients.openWindow('/')}))});
+self.addEventListener('notificationclick',event=>{event.notification.close();event.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(async clients=>{const existing=clients.find(c=>new URL(c.url).origin===self.location.origin);if(existing){await existing.navigate('/notifications');return existing.focus()}return self.clients.openWindow('/notifications')}))});

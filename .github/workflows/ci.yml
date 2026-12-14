@@ -56,6 +56,7 @@ jobs:
           "$RUNNER_TEMP/academy-browser/node_modules/.bin/playwright" install --with-deps chromium
           export PLAYWRIGHT_ENTRY="$RUNNER_TEMP/academy-browser/package.json"
           pnpm start > "$RUNNER_TEMP/academy-server.log" 2>&1 &
-          trap 'kill $! 2>/dev/null || true' EXIT
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
           for i in $(seq 1 30); do curl -fsS http://localhost:3000/ >/dev/null && break; sleep 1; done
           node scripts/e2e-lms.mjs

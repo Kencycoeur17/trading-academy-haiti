@@ -16,6 +16,6 @@ export function PushSettings(){
  if(!state)return null
  return <section className="space-y-3 rounded-xl border bg-card p-4"><h2 className="font-semibold">Alèt push sou aparèy</h2><p className="text-sm text-muted-foreground">Alèt jeneral sèlman, san non, nòt ni PIN. Opsyonèl. Apre dekoneksyon oswa ekspirasyon sesyon an, aktive ankò. Jiska 50 aparèy aktif pa anviwònman pou pilòt la.</p>
  {state.admin&&<Button size="sm" variant="outline" disabled={busy} onClick={()=>run(async()=>{await request(state.enabled?'disable':'enable');setMessage('Paramèt anrejistre.')})}>{state.enabled?'Dezaktive push akademi an':'Aktive sèvis push akademi an'}</Button>}
- {state.enabled&&(supported?<Button disabled={busy} size="sm" variant="outline" onClick={()=>run(state.registered?unsubscribe:subscribe)}>{state.registered?'Retire aparèy sa a':'Aktive alèt sou aparèy sa a'}</Button>:<p className="text-sm">Navigatè sa a pa sipòte push. Sou iPhone, ajoute sit la sou ekran akèy epi ouvri app la.</p>)}
+ {(state.enabled||state.registered)&&(supported?<Button disabled={busy} size="sm" variant="outline" onClick={()=>run(state.registered?unsubscribe:subscribe)}>{state.registered?'Retire aparèy sa a':'Aktive alèt sou aparèy sa a'}</Button>:<p className="text-sm">Navigatè sa a pa sipòte push. Sou iPhone, ajoute sit la sou ekran akèy epi ouvri app la.</p>)}
  {message&&<p role="status" className="text-sm">{message}</p>}</section>
 }
