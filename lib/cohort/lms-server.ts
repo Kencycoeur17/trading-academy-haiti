@@ -2,6 +2,7 @@ import {randomUUID} from 'node:crypto'
 import {sql,currentSession} from './server'
 import {grade,validCourse,validUuid,validDate,publicQuestions,type LmsCourse,type LmsQuestion} from './lms-model'
 import {makeExam} from './lms-exam'
+import {coreCourse} from './legacy-courses'
 export type CourseRow={id:string;source_key:string|null;draft:LmsCourse;published:LmsCourse|null;version:number;updated_at:string;archived_at:string|null}
 export type Group={id:string;name:string;description:string;starts_on:string;ends_on:string;status:string;members:number}
 export type Event={id:string;group_id:string|null;group_name:string|null;title:string;description:string;kind:string;starts_at:string;ends_at:string;canceled_at:string|null}
@@ -19,10 +20,11 @@ export async function examList(){await requireAdmin();return sql()<Exam[]>`SELEC
 export async function myLms(){const s=await currentSession();if(s?.role!=='student'||!s.student_id)return null;const student=s.student_id
  const [group]=await sql()<{name:string;status:string;starts_on:string;ends_on:string}[]>`SELECT g.name,g.status,g.starts_on::text,g.ends_on::text FROM academy_private.lms_members m JOIN academy_private.lms_groups g ON g.id=m.group_id WHERE m.student_id=${student}`
  const exams=await sql()<Exam[]>`SELECT e.id,e.student_id,a.alias,e.status,e.score,e.total,e.started_at::text,e.submitted_at::text,e.reviewed_at::text,e.review_note,e.certificate_id,e.certificate_alias FROM academy_private.lms_exams e JOIN academy_private.academy_students a ON a.id=e.student_id WHERE e.student_id=${student} ORDER BY e.started_at DESC LIMIT 20`
- const [attempt]=await sql()<{id:string;questions:LmsQuestion[]}[]>`SELECT id,questions FROM academy_private.lms_exams WHERE student_id=${student} AND status='started'`
+ await sql()`UPDATE academy_private.lms_exams SET status='failed',review_note='Tan egzamen an fini.',reviewed_at=now() WHERE student_id=${student} AND status='started' AND expires_at<=now()`
+ const [attempt]=await sql()<{id:string;questions:LmsQuestion[];expires_at:string|null}[]>`SELECT id,questions,expires_at::text FROM academy_private.lms_exams WHERE student_id=${student} AND status='started'`
  const practices=await sql()<{title:string;version:number;attempts:number;best_percent:number;last_percent:number}[]>`SELECT COALESCE(c.published->>'title',c.draft->>'title') AS title,p.version,p.attempts,p.best_percent,p.last_percent FROM academy_private.lms_practice p JOIN academy_private.lms_courses c ON c.id=p.course_id WHERE p.student_id=${student} ORDER BY p.updated_at DESC LIMIT 100`
  const [levels]=await sql()<{n:number}[]>`SELECT count(*)::int n FROM academy_private.academy_progress WHERE student_id=${student}`
- return {group,exams,practices,attempt:attempt?{id:attempt.id,questions:publicQuestions(attempt.questions)}:null,eligible:levels?.n===8,events:await calendar(student)}
+ return {group,exams,practices,attempt:attempt?{id:attempt.id,questions:publicQuestions(attempt.questions),expiresAt:attempt.expires_at}:null,eligible:levels?.n===8,events:await calendar(student)}
 }
 export async function adminMutation(f:FormData){
  await requireAdmin();if(get(f,'confirm')!=='on')throw Error('confirm')
@@ -34,7 +36,8 @@ export async function adminMutation(f:FormData){
   else {if(content.questions.length<3)throw Error('three questions');await sql()`INSERT INTO academy_private.lms_courses(id,draft) VALUES(${randomUUID()},${sql().json(content)})`}
  }else if(action==='course-publish'){
   const course=id(f)
-  await sql().begin(async tx=>{const [r]=await tx<{draft:LmsCourse}[]>`SELECT draft FROM academy_private.lms_courses WHERE id=${course} FOR UPDATE`;if(!r||!validCourse(r.draft))throw Error('invalid course');await tx`UPDATE academy_private.lms_courses SET published=draft,version=version+1,published_at=now(),updated_at=now(),archived_at=NULL WHERE id=${course}`})
+  await sql().begin(async tx=>{const [r]=await tx<{draft:LmsCourse}[]>`SELECT draft FROM academy_private.lms_courses WHERE id=${course} FOR UPDATE`;if(!r||!validCourse(r.draft))throw Error('invalid course');await tx`UPDATE academy_private.lms_courses SET published=draft,version=version+1,published_at=now(),updated_at=now(),archived_at=NULL WHERE id=${course}`;await tx`INSERT INTO academy_private.lms_course_versions(course_id,version,content,published_at) SELECT id,version,published,published_at FROM academy_private.lms_courses WHERE id=${course}`})
+ }else if(action==='course-restore'){const course=id(f),version=Number(get(f,'version'));if(!Number.isInteger(version)||version<1)throw Error('version');const rows=await sql()`UPDATE academy_private.lms_courses c SET draft=v.content,updated_at=now() FROM academy_private.lms_course_versions v WHERE c.id=${course} AND v.course_id=c.id AND v.version=${version} RETURNING c.id`;if(!rows.length)throw Error('version')
  }else if(action==='course-archive'){await sql()`UPDATE academy_private.lms_courses SET archived_at=now() WHERE id=${id(f)} AND source_key IS NULL`}
  else if(action==='group-create'||action==='group-edit'){
  const name=get(f,'name'),description=get(f,'description'),start=get(f,'start'),end=get(f,'end')
@@ -69,13 +72,14 @@ export async function adminMutation(f:FormData){
  }else throw Error('action')
 }
 export async function startExam(){const s=await currentSession();if(s?.role!=='student'||!s.student_id)throw Error('forbidden');const student=s.student_id
+ const courses=await Promise.all(Array.from({length:8},(_,i)=>coreCourse(i).then(r=>r.course)))
  await sql().begin(async tx=>{const [active]=await tx`SELECT id FROM academy_private.academy_students WHERE id=${student} AND active FOR UPDATE`;if(!active)throw Error('inactive')
  const [p]=await tx<{n:number}[]>`SELECT count(*)::int n FROM academy_private.academy_progress WHERE student_id=${student}`;if(p?.n!==8)throw Error('levels')
  const [previous]=await tx`SELECT id FROM academy_private.lms_exams WHERE student_id=${student} AND (status IN ('started','pending','approved') OR started_at>now()-interval '24 hours') LIMIT 1`;if(previous)throw Error('attempt')
- const questions=makeExam();await tx`INSERT INTO academy_private.lms_exams(id,student_id,questions,total) VALUES(${randomUUID()},${student},${tx.json(questions)},${questions.length})`})
+ const questions=makeExam(courses);await tx`INSERT INTO academy_private.lms_exams(id,student_id,questions,total,expires_at) VALUES(${randomUUID()},${student},${tx.json(questions)},${questions.length},now()+interval '90 minutes')`})
 }
 export async function submitExam(exam:string,answers:unknown){const s=await currentSession();if(s?.role!=='student'||!s.student_id||!validUuid(exam))throw Error('forbidden')
- return sql().begin(async tx=>{const [r]=await tx<{questions:LmsQuestion[]}[]>`SELECT questions FROM academy_private.lms_exams WHERE id=${exam} AND student_id=${s.student_id} AND status='started' FOR UPDATE`;if(!r)throw Error('exam');const result=grade(r.questions,answers);if(!result)throw Error('answers')
+ return sql().begin(async tx=>{const [r]=await tx<{questions:LmsQuestion[];expired:boolean}[]>`SELECT questions,COALESCE(expires_at<=now(),false) expired FROM academy_private.lms_exams WHERE id=${exam} AND student_id=${s.student_id} AND status='started' FOR UPDATE`;if(!r)throw Error('exam');if(r.expired){await tx`UPDATE academy_private.lms_exams SET status='failed',review_note='Tan egzamen an fini.',reviewed_at=now() WHERE id=${exam}`;return null}const result=grade(r.questions,answers);if(!result)throw Error('answers')
  await tx`UPDATE academy_private.lms_exams SET answers=${tx.json(answers as number[])},score=${result.score},status=${result.passed?'pending':'failed'},submitted_at=now() WHERE id=${exam}`;return result})
 }
 export async function practice(course:string,version:number,answers:unknown){const s=await currentSession();if(s?.role!=='student'||!s.student_id||!validUuid(course)||!Number.isInteger(version))throw Error('forbidden')
@@ -108,3 +112,5 @@ export async function adminMessages(){await requireAdmin();return sql()<{id:stri
 export async function attendance(){await requireAdmin();return sql()<{event_id:string;student_id:string;status:string}[]>`SELECT event_id,student_id,status FROM academy_private.lms_attendance`}
 export async function examReview(exam:string){await requireAdmin();if(!validUuid(exam))return null;const [r]=await sql()<{questions:LmsQuestion[];answers:number[]|null;practical_score:number|null;identity_verified:boolean}[]>`SELECT questions,answers,practical_score,identity_verified FROM academy_private.lms_exams WHERE id=${exam}`;return r??null}
 export async function myAttendance(){const s=await currentSession();if(s?.role!=='student')return [];return sql()<{title:string;starts_at:string;status:string}[]>`SELECT e.title,e.starts_at::text,a.status FROM academy_private.lms_attendance a JOIN academy_private.lms_events e ON e.id=a.event_id WHERE a.student_id=${s.student_id} ORDER BY e.starts_at DESC LIMIT 100`}
+
+export async function revisionList(){await requireAdmin();return sql()<{course_id:string;version:number;published_at:string}[]>`SELECT course_id,version,published_at::text FROM academy_private.lms_course_versions ORDER BY version DESC LIMIT 500`}

@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import {Bell,BookOpen,CalendarDays,GraduationCap,Users} from 'lucide-react'
 import {AdminForm,CourseEditor,Field,Select,ReadInbox} from './lms-forms'
-import {adminCourses,adminGroups,members,calendar,examList,inbox,adminMessages,attendance,examReview,type Notice,type Event} from '@/lib/cohort/lms-server'
+import {adminCourses,adminGroups,members,calendar,examList,inbox,adminMessages,attendance,examReview,revisionList,type Notice,type Event} from '@/lib/cohort/lms-server'
 import type {AdminStudent} from '@/lib/cohort/admin-reports'
 import type {ReactNode} from 'react'
 const date=(v:string)=>new Intl.DateTimeFormat('fr-HT',{dateStyle:'medium',timeStyle:'short',timeZone:'America/Port-au-Prince'}).format(new Date(v))
@@ -13,8 +13,8 @@ export function EventList({events,admin=false}:{events:Event[];admin?:boolean}){
 export async function LmsAdminPanel({tab,students}:{tab:string;students:AdminStudent[]}){
  try{
  if(tab==='editor'){
- const courses=await adminCourses()
- return <><Panel title="Kreyasyon kou & quiz" description="Kreye leson an kreyòl, 2–40 kesyon ak 3–4 repons. Bouyon separe ak vèsyon piblik."><details className="space-y-4"><summary className="cursor-pointer font-semibold text-primary">+ Nouvo kou</summary><CourseEditor/></details></Panel><Panel title="Bibliyotèk editab" description="Tout kou istorik ak nouvo kou. Nivo obligatwa yo rete sou menm chemen validasyon.">{courses.length?courses.map(c=><details key={c.id} className="space-y-4 rounded-xl border p-4"><summary className="cursor-pointer font-medium">{c.draft.title} · {c.archived_at?'Achive':c.published?'Pibliye v'+c.version:'Bouyon'}</summary><CourseEditor id={c.id} initial={c.draft} minimum={c.source_key?.startsWith('level-')?8:c.source_key?2:3}/><div className="grid gap-3 sm:grid-cols-2"><AdminForm action="course-publish" id={c.id} label="Pibliye bouyon ki sove" confirm="Mwen sove bouyon an epi verifye leson ak repons yo."/>{!c.source_key&&<AdminForm action="course-archive" id={c.id} label="Achive kou"/>}</div></details>):<p>Pa gen kou editab.</p>}</Panel></>
+ const [courses,revisions]=await Promise.all([adminCourses(),revisionList()])
+ return <><Panel title="Kreyasyon kou & quiz" description="Kreye leson an kreyòl, 2–40 kesyon ak 3–4 repons. Bouyon separe ak vèsyon piblik."><details className="space-y-4"><summary className="cursor-pointer font-semibold text-primary">+ Nouvo kou</summary><CourseEditor/></details></Panel><Panel title="Bibliyotèk editab" description="Tout kou istorik ak nouvo kou. Nivo obligatwa yo rete sou menm chemen validasyon.">{courses.length?courses.map(c=><details key={c.id} className="space-y-4 rounded-xl border p-4"><summary className="cursor-pointer font-medium">{c.draft.title} · {c.archived_at?'Achive':c.published?'Pibliye v'+c.version:'Bouyon'}</summary><CourseEditor id={c.id} initial={c.draft} minimum={c.source_key?.startsWith('level-')?8:c.source_key?2:3}/><div className="grid gap-3 sm:grid-cols-2"><AdminForm action="course-publish" id={c.id} label="Pibliye bouyon ki sove" confirm="Mwen sove bouyon an epi verifye leson ak repons yo."/>{!c.source_key&&<AdminForm action="course-archive" id={c.id} label="Achive kou"/>}</div><details className="space-y-2 border-t pt-3"><summary className="cursor-pointer text-sm">Istwa vèsyon</summary>{revisions.filter(v=>v.course_id===c.id).map(v=><AdminForm key={v.version} action="course-restore" id={c.id} label={'Retabli v'+v.version+' kòm bouyon'}><input type="hidden" name="version" value={v.version}/><p className="text-xs">{date(v.published_at)} · v{v.version}</p></AdminForm>)}</details></details>):<p>Pa gen kou editab.</p>}</Panel></>
  }
  if(tab==='groups'){
  const [groups,assignments]=await Promise.all([adminGroups(),members()])

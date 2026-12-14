@@ -17,18 +17,21 @@ type Mode = 'practice' | 'final' | 'mistakes'
 
 const LABELS: Record<Attempt['kind'], string> = { level: 'Nivo', final: 'Egzamen pratik', practice: 'Pratik o aza', mistakes: 'Revizyon erè', placement: 'Tès nivo', security: 'Anti-arnaksyon' }
 
-export function QuizHub() {
+export function QuizHub({bank=QUESTION_BANK}:{bank?:Question[]}) {
   const s = useAppState()
   const params = useSearchParams()
   const router = useRouter()
   const initial = (params.get('mode') as Mode | null) ?? null
   const [session, setSession] = useState<{ mode: Mode; questions: Question[]; key: string } | null>(null)
 
+  const [count,setCount]=useState(10)
+  const [topic,setTopic]=useState('all')
+  const filtered=bank.filter(q=>topic==='all'||q.topic===topic)
   const wrongIds = [...new Set(s.progress.attempts.flatMap((a) => a.wrong))]
-  const mistakes = wrongIds.map(findQuestion).filter((q): q is Question => Boolean(q))
+  const mistakes = wrongIds.map(id=>bank.find(q=>q.id===id)??findQuestion(id)).filter((q): q is Question => Boolean(q))
 
   const start = (mode: Mode) => {
-    const questions = mode === 'final' ? shuffle(FINAL_EXAM) : mode === 'mistakes' ? shuffle(mistakes).slice(0, 15) : shuffle(QUESTION_BANK).slice(0, 10)
+    const questions = mode === 'final' ? shuffle(FINAL_EXAM) : mode === 'mistakes' ? shuffle(mistakes).slice(0, 15) : shuffle(filtered).slice(0,count)
     if (questions.length === 0) return toast('Pa gen erè pou revize. Bravo!')
     setSession({ mode, questions, key: newId() })
     router.replace('/app/quiz')
@@ -42,7 +45,7 @@ export function QuizHub() {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader eyebrow="Trading Quiz" title="Kesyonè" description={`${QUESTION_BANK.length} kesyon nan bank lan. Sèy validasyon: ${s.settings.passThresholdPct}%.`} />
+      <PageHeader eyebrow="Trading Quiz" title="Kesyonè" description={`${bank.length} kesyon nan bank lan. Sèy validasyon: ${s.settings.passThresholdPct}%.`} />
 
       {session ? (
         <section className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5">
@@ -70,8 +73,8 @@ export function QuizHub() {
           />
         </section>
       ) : (
-        <div className="grid gap-4 md:grid-cols-3">
-          <ModeCard title="Pratik o aza" text="10 kesyon chwazi o aza nan tout bank lan." action="Kòmanse" onClick={() => start('practice')} />
+        <div className="grid gap-4 md:grid-cols-3"><div className="grid gap-2 rounded-xl border p-4 sm:grid-cols-2 md:col-span-3"><label className="text-sm">Sijè<select value={topic} onChange={e=>setTopic(e.target.value)} className="block w-full rounded-lg border bg-background p-2"><option value="all">Tout sijè</option>{Array.from(new Set(bank.map(q=>q.topic??'general'))).map(t=><option key={t} value={t}>{t.startsWith('level-')?'Nivo '+t.slice(6):t}</option>)}</select></label><label className="text-sm">Kantite kesyon<select value={count} onChange={e=>setCount(Number(e.target.value))} className="block w-full rounded-lg border bg-background p-2">{[5,10,20,30].map(n=><option key={n} value={n}>{n}</option>)}</select></label></div>
+          <ModeCard title="Pratik o aza" text={Math.min(count,filtered.length)+" kesyon chwazi o aza nan sijè a."} action="Kòmanse" onClick={() => start('practice')} />
           <ModeCard title="Revizyon erè" text={`${mistakes.length} kesyon ou te rate. Repons kòrèk yo retire yo nan lis la.`} action="Revize" onClick={() => start('mistakes')} disabled={mistakes.length === 0} />
           <ModeCard title="Egzamen pratik" text={`${FINAL_EXAM.length} kesyon, youn pa nivo. Egzèsis lokal, pa sètifika.`} action="Pratike" onClick={() => start('final')} />
         </div>

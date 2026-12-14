@@ -2,8 +2,8 @@ import {randomInt} from 'node:crypto'
 import {type LmsQuestion} from './lms-model'
 import {COURSES} from '@/lib/content'
 function shuffle<T>(input:T[]){const a=[...input];for(let i=a.length-1;i>0;i--){const j=randomInt(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
-export function makeExam():LmsQuestion[]{
- const fixed=COURSES.flatMap(c=>shuffle(c.questions).slice(0,2).map(q=>({prompt:q.prompt,options:[...q.options],answer:q.answer,explanation:q.explanation})))
+export function makeExam(courses:typeof COURSES=COURSES):LmsQuestion[]{
+ const fixed=courses.flatMap(c=>shuffle(c.questions).slice(0,2).map(q=>({prompt:q.prompt,options:[...q.options],answer:q.answer,explanation:q.explanation})))
  const numbers:LmsQuestion[]=[]
  const make=(prompt:string,n:number,wrong:number[],explanation:string)=>{const options=[n,...wrong];if(new Set(options).size!==4)throw Error('duplicate options');numbers.push({prompt,options:options.map(String),answer:0,explanation})}
  for(let i=0;i<4;i++){

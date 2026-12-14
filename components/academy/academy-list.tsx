@@ -5,17 +5,17 @@ import { useMemo, useState } from 'react'
 import { Bookmark, CheckCircle2, Search } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { PageHeader } from '@/components/page-header'
-import { COURSES } from '@/lib/content'
+import { COURSES,type Course } from '@/lib/content'
 import { useAppState } from '@/lib/store/store'
 
-export function AcademyList() {
+export function AcademyList({courses=COURSES}:{courses?:Course[]}) {
   const s = useAppState()
   const [q, setQ] = useState('')
   const list = useMemo(() => {
     const t = q.trim().toLowerCase()
-    if (!t) return COURSES
-    return COURSES.filter((c) => [c.title, c.fr, c.en, c.goal, ...c.theory].join(' ').toLowerCase().includes(t))
-  }, [q])
+    if (!t) return courses
+    return courses.filter((c) => [c.title, c.fr, c.en, c.goal, ...c.theory].join(' ').toLowerCase().includes(t))
+  }, [q,courses])
 
   return (
     <div className="flex flex-col gap-6">
