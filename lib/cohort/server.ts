@@ -27,7 +27,7 @@ function adminHash(token:string) { const key=process.env.ACADEMY_ADMIN_KEY; retu
 export function registrationConfigured() {
   return configured() && pinConfigured() && registrationEnabled(process.env.ACADEMY_REGISTRATION_OPEN)
 }
-function sql() {
+export function sql() {
   if (!configured()) throw new Error('Academy cohort is not configured')
   return (connection ??= postgres(process.env.ACADEMY_DATABASE_URL!, { max: 2, prepare: false, ssl: 'require', connect_timeout: 5, idle_timeout: 15 }))
 }
