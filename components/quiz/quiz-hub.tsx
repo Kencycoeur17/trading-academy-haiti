@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { toast } from 'sonner'
@@ -37,9 +37,8 @@ export function QuizHub({bank=QUESTION_BANK}:{bank?:Question[]}) {
     router.replace('/app/quiz')
   }
 
-  if (!session && initial && ['practice', 'final', 'mistakes'].includes(initial)) {
-    queueMicrotask(() => start(initial))
-  }
+  const startedMode=useRef<string|null>(null)
+  useEffect(()=>{if(!initial){startedMode.current=null;return}if(!session&&['practice','final','mistakes'].includes(initial)&&startedMode.current!==initial){startedMode.current=initial;start(initial)}},[initial,session])
 
   const history = [...s.progress.attempts].reverse().slice(0, 15)
 

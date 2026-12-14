@@ -1,10 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { COURSES } from '@/lib/content'
-import {coreCourse} from '@/lib/cohort/legacy-courses'
-import { Lesson } from '@/components/academy/lesson'
-
-export const dynamic='force-dynamic'
+import {PublicLesson} from '@/components/academy/public-catalog'
 export function generateStaticParams() {
   return COURSES.map((c) => ({ level: String(c.level) }))
 }
@@ -19,6 +16,5 @@ export default async function LessonPage({ params }: { params: Promise<{ level: 
   const { level } = await params
   const n = Number(level)
   if (!Number.isInteger(n) || !COURSES[n]) notFound()
-  const published=await coreCourse(n).catch(()=>null)
-  return <Lesson level={n} course={published?.course} />
+  return <PublicLesson level={n} />
 }

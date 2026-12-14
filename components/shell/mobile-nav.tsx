@@ -24,6 +24,7 @@ export function MobileNav() {
               <li key={item.href}>
                 <Link
                   href={item.href}
+                  prefetch={false}
                   aria-current={active ? 'page' : undefined}
                   className={cn('flex h-16 flex-col items-center justify-center gap-1 text-xs', active ? 'font-medium text-primary' : 'text-muted-foreground')}
                 >
@@ -61,6 +62,7 @@ export function MobileNav() {
                     <Link
                       key={item.href}
                       href={item.href}
+                  prefetch={false}
                       onClick={() => setOpen(false)}
                       className={cn(
                         'flex min-h-20 flex-col items-center justify-center gap-2 rounded-xl border p-2 text-center text-xs',
