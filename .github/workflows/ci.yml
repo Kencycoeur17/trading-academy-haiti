@@ -5,9 +5,20 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
       - name: Verify Node.js
         run: node --version
-      - name: Syntax and regression tests
-        run: npm test
+      - name: Install pnpm
+        run: npm install --global pnpm@10
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Unit tests
+        run: pnpm test
+      - name: TypeScript
+        run: pnpm typecheck
+      - name: Production build
+        run: pnpm build
