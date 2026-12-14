@@ -1,6 +1,7 @@
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto'
 import { cookies } from 'next/headers'
 import postgres from 'postgres'
+import { generatePin, normalizePin, pinHash, STUDENT_ATTEMPTS_PER_MINUTE } from './pin'
 
 const SESSION = '__Host-academy-session'
 const info = { admin: 8 * 3600, student: 14 * 86400 } as const
@@ -9,6 +10,10 @@ let connection: ReturnType<typeof postgres> | undefined
 const hash = (value: string) => createHash('sha256').update(value).digest('hex')
 const access = () => randomBytes(24).toString('base64url')
 const validCode = (value: string) => /^[A-Za-z0-9_-]{32}$/.test(value)
+
+export function pinConfigured() {
+  return /^[A-Za-z0-9_-]{43,128}$/.test(process.env.ACADEMY_PIN_PEPPER ?? '')
+}
 
 export function configured() {
   return Boolean(process.env.ACADEMY_DATABASE_URL && /^[A-Za-z0-9_-]{43,128}$/.test(process.env.ACADEMY_ADMIN_KEY ?? ''))
@@ -34,14 +39,32 @@ export async function login(role: Role, code: string) {
   if (!configured()) return false
   if (role === 'admin') {
     if (!/^[A-Za-z0-9_-]{43,128}$/.test(code) || !timingSafeEqual(Buffer.from(hash(code)), Buffer.from(hash(process.env.ACADEMY_ADMIN_KEY!)))) return false
-  } else if (!validCode(code)) return false
+  }
+  let studentHash: string | undefined
+  if (role === 'student') {
+    const pin = normalizePin(code)
+    if (pin && pinConfigured()) studentHash = pinHash(pin, process.env.ACADEMY_PIN_PEPPER!)
+    else if (validCode(code)) studentHash = hash(code)
+    else return false
+    // Shared, persistent limiter: no per-instance memory or untrusted proxy header.
+    const [attempt] = await sql()<{attempts:number}[]>`
+      INSERT INTO academy_login_limits (bucket, window_start, attempts)
+      VALUES ('student', date_trunc('minute', now()), 1)
+      ON CONFLICT (bucket) DO UPDATE SET
+        attempts = CASE WHEN academy_login_limits.window_start = EXCLUDED.window_start
+          THEN LEAST(academy_login_limits.attempts + 1, ${STUDENT_ATTEMPTS_PER_MINUTE + 1}) ELSE 1 END,
+        window_start = EXCLUDED.window_start
+      RETURNING attempts
+    `
+    if (!attempt || attempt.attempts > STUDENT_ATTEMPTS_PER_MINUTE) return false
+  }
   const jar = await cookies()
   const oldToken = jar.get(SESSION)?.value
   const token = access()
   const loggedIn = await sql().begin(async tx => {
     let id: string | null = null
     if (role === 'student') {
-      const [student] = await tx<{id:string}[]>`SELECT id FROM academy_students WHERE access_hash = ${hash(code)} AND active FOR UPDATE`
+      const [student] = await tx<{id:string}[]>`SELECT id FROM academy_students WHERE access_hash = ${studentHash!} AND active FOR UPDATE`
       if (!student) return false
       id = student.id
     }
@@ -65,16 +88,22 @@ export async function logout() {
 export async function createStudent(raw: string, adult: boolean) {
   const alias = raw.normalize('NFKC').trim()
   if (!/^[\p{L}\p{N}][\p{L}\p{N} ._'-]{1,31}$/u.test(alias)) return null
-  const code = access()
-  await sql()`INSERT INTO academy_students (id, alias, access_hash, adult_confirmed)
-    VALUES (${randomUUID()},${alias},${hash(code)},${adult})`
-  return code
+  if (!pinConfigured()) throw new Error('PIN secret not configured')
+  for (let i=0; i<5; i++) {
+    const code = generatePin()
+    const rows = await sql()`INSERT INTO academy_students (id, alias, access_hash, adult_confirmed)
+      VALUES (${randomUUID()},${alias},${pinHash(code, process.env.ACADEMY_PIN_PEPPER!)},${adult})
+      ON CONFLICT (access_hash) DO NOTHING RETURNING id`
+    if (rows.length) return code
+  }
+  throw new Error('PIN allocation failed')
 }
 
 export async function rotateStudentCode(id: string) {
-  const code = access()
+  if (!pinConfigured()) throw new Error('PIN secret not configured')
+  const code = generatePin()
   return await sql().begin(async tx=>{
-    const rows=await tx`UPDATE academy_students SET access_hash=${hash(code)} WHERE id=${id} AND active RETURNING id`
+    const rows=await tx`UPDATE academy_students SET access_hash=${pinHash(code, process.env.ACADEMY_PIN_PEPPER!)} WHERE id=${id} AND active RETURNING id`
     if (!rows.length) return null
     await tx`DELETE FROM academy_sessions WHERE student_id=${id}`
     return code

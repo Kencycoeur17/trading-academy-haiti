@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { BookOpen, CalendarDays, FlaskConical, GraduationCap, LockKeyhole, Star } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Recognition } from '@/components/cohort/recognition'
 import { SignInForm } from '@/components/cohort/forms'
@@ -14,22 +15,37 @@ export const dynamic = 'force-dynamic'
 export default async function StudentSpace() {
   const ready = configured()
   const user = await currentSession().catch(()=>null)
-  if (user?.role !== 'student' || !user.student_id) return <div className="max-w-xl space-y-4">
-    <h1 className="text-3xl font-semibold">Espas elèv</h1>
-    <p>Sèvi ak kòd akademi an ba ou a pou sove nivo ou valide yo sou kont ou.</p>
-    {ready ? <SignInForm/> : <p className="rounded-xl border p-4">Espas la poko aktive. Ou ka toujou aprann kòm envite.</p>}
-    <Button asChild variant="outline"><Link href="/app/academy/0">Kontinye kòm envite</Link></Button>
+  if (user?.role !== 'student' || !user.student_id) return <div className="mx-auto max-w-lg space-y-5 py-6 sm:py-12">
+    <section className="space-y-5 rounded-2xl border bg-card p-5 sm:p-8">
+      <div className="flex size-12 items-center justify-center rounded-xl bg-primary/10 text-primary"><LockKeyhole aria-hidden="true" /></div>
+      <div><p className="text-sm font-medium text-primary">Trading Academy Haïti</p><h1 className="mt-1 text-3xl font-semibold">Espas elèv</h1><p className="mt-2 text-muted-foreground">Konekte ak PIN prive w pou jwenn nivo, zetwal ak pwogrè ou.</p></div>
+      {ready ? <SignInForm/> : <p className="rounded-xl border p-4">Espas la poko aktive. Ou ka toujou aprann kòm envite.</p>}
+      <p className="text-sm text-muted-foreground">Ou pa bezwen imel ni nimewo telefòn. Si w bliye PIN ou, pale ak animatè a.</p>
+      <Button asChild variant="outline" className="w-full"><Link href="/app/academy/0">Kontinye kòm envite</Link></Button>
+    </section>
   </div>
 
   const result = await Promise.all([studentLevels(user.student_id),featuredStudents()]).catch(()=>null)
   if (!result) return <p role="alert">Nou pa ka chaje pwogrè w la. Eseye pita.</p>
   const [levels,candidates] = result
   const featured = selectFeatured(candidates.map(x=>({publicAlias:x.alias,completedLevels:x.levels,featureOptIn:true,isMinor:false})))
-  return <div className="space-y-6">
+  const next = COURSES.find(c=>!levels.includes(c.level))
+  const percent = Math.round(levels.length / COURSES.length * 100)
+  return <div className="mx-auto max-w-6xl space-y-6">
     <header className="flex flex-wrap items-center justify-between gap-3">
       <div><p className="text-sm text-primary">Espas elèv</p><h1 className="break-all text-3xl font-semibold">Bonjou, {user.alias}</h1></div>
       <form action={signOut}><Button variant="outline">Dekonekte</Button></form>
     </header>
+    <section className="grid grid-cols-2 gap-3 md:grid-cols-4" aria-label="Rezime pwogrè">
+      {[{label:'Nivo valide',value:levels.length+'/'+COURSES.length,icon:GraduationCap},{label:'Pwogrè',value:percent+'%',icon:BookOpen},{label:'Zetwal',value:levels.length+'/'+COURSES.length,icon:Star},{label:'Nivo kap vini',value:next ? String(next.level) : 'Fini',icon:CalendarDays}].map(({label,value,icon:Icon})=><div key={label} className="min-w-0 rounded-2xl border bg-card p-4"><Icon className="mb-2 size-5 text-primary" aria-hidden="true"/><p className="text-xs text-muted-foreground sm:text-sm">{label}</p><p className="mt-1 text-2xl font-semibold tabular-nums">{value}</p></div>)}
+    </section>
+    <section className="space-y-4 rounded-2xl border border-primary/30 bg-primary/5 p-5 sm:p-6">
+      <p className="text-sm font-medium text-primary">{next ? 'Pwochen etap ou' : 'Tout nivo valide'}</p>
+      <h2 className="text-xl font-semibold">{next ? next.title : 'Felisitasyon pou travay ou!'}</h2>
+      <p className="text-sm text-muted-foreground">{next ? next.goal : 'Kontinye revize ak pratike san risk reyèl.'}</p>
+      <div className="flex flex-wrap gap-2">{next && <><Button asChild><Link href={`/app/academy/${next.level}`}>Kontinye leson an</Link></Button><Button asChild variant="outline"><Link href={`/app/espace-eleve/${next.level}`}>Pran quiz la</Link></Button></>}<Button asChild variant="outline"><Link href="/app/calendar"><CalendarDays className="size-4"/> Kalandriye</Link></Button><Button asChild variant="outline"><Link href="/app/lab"><FlaskConical className="size-4"/> Trading Lab</Link></Button></div>
+      <p className="text-xs text-muted-foreground">Kalandriye ak laboratwa rete sou aparèy sa a. Se nivo valide sou sèvè a ki antre nan kont ou.</p>
+    </section>
     <Recognition completedLevels={levels} featured={featured}/>
     {user.adult_confirmed && normalizePublicAlias(user.alias ?? '') && <form action={featureConsent} className="space-y-3 rounded-xl border p-4">
       <label className="flex gap-2 text-sm"><input type="checkbox" name="allow" defaultChecked={user.feature_opt_in ?? false}/> Mwen dakò lòt elèv ki konekte ka wè psedonim mwen ak zetwal mwen.</label>

@@ -21,4 +21,9 @@ CREATE TABLE IF NOT EXISTS academy_progress (
   completed_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (student_id, level)
 );
+CREATE TABLE IF NOT EXISTS academy_login_limits (
+  bucket text PRIMARY KEY,
+  window_start timestamptz NOT NULL,
+  attempts integer NOT NULL CHECK (attempts > 0)
+);
 COMMIT;

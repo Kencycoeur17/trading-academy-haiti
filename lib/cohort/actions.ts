@@ -2,7 +2,7 @@
 
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
-import { closeStudent, createStudent, currentSession, configured, login, logout, recordPass, rotateStudentCode, setFeatureConsent } from './server'
+import { closeStudent, createStudent, currentSession, configured, pinConfigured, login, logout, recordPass, rotateStudentCode, setFeatureConsent } from './server'
 import { gradeLesson } from './grade'
 
 type FormState = { error?: string; code?: string }
@@ -28,6 +28,7 @@ export async function signOut() {
 export async function invite(_: FormState, data:FormData):Promise<FormState> {
   try {
     if ((await currentSession())?.role !== 'admin') return {error:'Aksè refize.'}
+    if (!pinConfigured()) return {error:'PIN yo poko aktive. Kontakte administratè a.'}
     const code = await createStudent(String(data.get('alias') ?? ''),data.get('adult') === 'on')
     if (!code) return {error:'Chwazi yon psedonim ant 2 ak 32 karaktè.'}
     revalidatePath('/academy-portal')
@@ -42,6 +43,7 @@ export async function manageStudent(_: FormState, data:FormData):Promise<FormSta
     if (!uuid.test(id)) return {error:'Elèv sa a pa disponib.'}
     const action = data.get('action')
     if (action === 'rotate') {
+      if (!pinConfigured()) return {error:'PIN yo poko aktive. Kontakte administratè a.'}
       const code = await rotateStudentCode(id)
       return code ? {code} : {error:'Elèv sa a pa aktif.'}
     }

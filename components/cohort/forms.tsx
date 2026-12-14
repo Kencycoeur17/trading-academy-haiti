@@ -1,15 +1,19 @@
 'use client'
 
-import { useActionState } from 'react'
+import { useActionState, useState } from 'react'
 import { adminSignIn, studentSignIn, invite, manageStudent } from '@/lib/cohort/actions'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 
 export function SignInForm({admin=false}:{admin?:boolean}) {
   const [state,form,pending] = useActionState(admin ? adminSignIn : studentSignIn,{})
-  return <form action={form} className="grid max-w-sm gap-3">
-    <label htmlFor="academy-code">Kòd aksè</label>
-    <Input id="academy-code" name="code" type="password" autoComplete="current-password" spellCheck={false} autoCapitalize="none" required maxLength={128} />
+  const [legacy,setLegacy] = useState(false)
+  const numeric = !admin && !legacy
+  return <form action={form} className="grid w-full max-w-sm gap-3">
+    <label htmlFor="academy-code" className="text-sm font-medium">{numeric ? 'PIN prive (12 chif)' : 'Kòd aksè prive'}</label>
+    <Input key={String(numeric)} id="academy-code" name="code" type="password" inputMode={numeric ? 'numeric' : 'text'} autoComplete="current-password" spellCheck={false} autoCapitalize="none" required maxLength={numeric ? 16 : 128} placeholder={numeric ? '•••• •••• ••••' : 'Kòd aksè'} />
+    {!admin && <button type="button" className="w-fit text-sm text-muted-foreground underline" onClick={()=>setLegacy(v=>!v)}>{legacy ? 'Itilize PIN mwen' : 'Mwen gen yon ansyen kòd'}</button>}
+    {numeric && <p className="text-xs text-muted-foreground">Antre PIN akademi an te ba ou a. Pa pataje l ak pèsonn.</p>}
     {state.error && <p role="alert" className="text-sm">{state.error}</p>}
     <Button disabled={pending}>{pending ? 'N ap verifye…' : 'Konekte'}</Button>
   </form>
@@ -18,7 +22,7 @@ export function SignInForm({admin=false}:{admin?:boolean}) {
 function Code({code}:{code:string}) {
   return <div role="status" className="space-y-2 rounded-lg border border-primary/40 p-3">
     <p className="text-sm">Kopye kòd sa a kounye a, epi remèt li bay elèv la an prive. Nou pa ka montre l ankò.</p>
-    <code className="block select-all break-all text-sm">{code}</code>
+    <code className="block select-all break-all text-sm">{code.replace(/(\d{4})(?=\d)/g, '$1 ')}</code>
     <Button type="button" variant="outline" onClick={async e=>{
       const button=e.currentTarget
       try { await navigator.clipboard.writeText(code); button.textContent='Kòd la kopye' } catch { button.textContent='Chwazi kòd la pou kopye l' }
@@ -32,19 +36,19 @@ export function InviteForm() {
     <label htmlFor="alias">Psedonim elèv la</label>
     <Input id="alias" name="alias" required minLength={2} maxLength={32} autoComplete="off" placeholder="Egzanp: MangoKlere" />
     <label className="flex items-start gap-2 text-sm"><input className="mt-1" type="checkbox" name="adult" /> Mwen konfime elèv sa a gen 18 an oswa plis.</label>
-    <Button disabled={pending}>Kreye kòd aksè</Button>
+    <Button disabled={pending}>Kreye PIN elèv</Button>
     {state.error && <p role="alert">{state.error}</p>}
     {state.code && <Code code={state.code}/>}
   </form>
 }
 
-export function StudentActions({id}:{id:string}) {
+export function StudentActions({id,pinReady=true}:{id:string;pinReady?:boolean}) {
   const [state,form,pending] = useActionState(manageStudent,{})
   return <details className="rounded-lg border p-3">
     <summary className="cursor-pointer text-sm">Jere aksè</summary>
     <form action={form} className="mt-3 flex flex-wrap items-center gap-2">
       <input type="hidden" name="id" value={id}/>
-      <Button variant="outline" size="sm" disabled={pending} name="action" value="rotate">Ranplase kòd</Button>
+      <Button variant="outline" size="sm" disabled={pending || !pinReady} name="action" value="rotate">Ranplase PIN</Button>
       <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="confirm" /> Konfime fèmen kont lan</label>
       <Button variant="destructive" size="sm" disabled={pending} name="action" value="close">Fèmen aksè</Button>
     </form>
