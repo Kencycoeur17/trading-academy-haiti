@@ -83,8 +83,8 @@ export async function adminAnalytics() {
     (SELECT COALESCE(sum(q.attempts),0)::int FROM academy_private.academy_quiz_summary q JOIN academy_private.academy_students s ON s.id=q.student_id WHERE q.level=l.level AND s.active) AS attempts,
     (SELECT round(avg(q.best_percent))::int FROM academy_private.academy_quiz_summary q JOIN academy_private.academy_students s ON s.id=q.student_id WHERE q.level=l.level AND s.active) AS average
     FROM generate_series(0,7) l(level) ORDER BY l.level`
-  const daily=await sql()<{day:string;enrolled:number}[]>`WITH days AS (SELECT generate_series((now() AT TIME ZONE 'America/Port-au-Prince')::date-6,(now() AT TIME ZONE 'America/Port-au-Prince')::date,interval '1 day')::date day)
-    SELECT to_char(d.day,'YYYY-MM-DD') day,(SELECT count(*)::int FROM academy_private.academy_students s WHERE (s.created_at AT TIME ZONE 'America/Port-au-Prince')::date=d.day) enrolled FROM days d ORDER BY d.day`
+  const daily=await sql()<{day:string;enrolled:number}[]>`WITH days AS (SELECT ((now() AT TIME ZONE 'America/Port-au-Prince')::date-offset_day) AS report_day FROM generate_series(6,0,-1) AS offsets(offset_day))
+    SELECT to_char(d.report_day,'YYYY-MM-DD') AS "day",(SELECT count(*)::int FROM academy_private.academy_students s WHERE (s.created_at AT TIME ZONE 'America/Port-au-Prince')::date=d.report_day) AS enrolled FROM days d ORDER BY d.report_day`
   return {counts,daily}
 }
 export async function announcements(activeOnly=false) {
