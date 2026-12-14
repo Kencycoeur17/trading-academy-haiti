@@ -20,8 +20,9 @@ export async function myLms(){const s=await currentSession();if(s?.role!=='stude
  const [group]=await sql()<{name:string;status:string;starts_on:string;ends_on:string}[]>`SELECT g.name,g.status,g.starts_on::text,g.ends_on::text FROM academy_private.lms_members m JOIN academy_private.lms_groups g ON g.id=m.group_id WHERE m.student_id=${student}`
  const exams=await sql()<Exam[]>`SELECT e.id,e.student_id,a.alias,e.status,e.score,e.total,e.started_at::text,e.submitted_at::text,e.reviewed_at::text,e.review_note,e.certificate_id,e.certificate_alias FROM academy_private.lms_exams e JOIN academy_private.academy_students a ON a.id=e.student_id WHERE e.student_id=${student} ORDER BY e.started_at DESC LIMIT 20`
  const [attempt]=await sql()<{id:string;questions:LmsQuestion[]}[]>`SELECT id,questions FROM academy_private.lms_exams WHERE student_id=${student} AND status='started'`
+ const practices=await sql()<{title:string;version:number;attempts:number;best_percent:number;last_percent:number}[]>`SELECT COALESCE(c.published->>'title',c.draft->>'title') AS title,p.version,p.attempts,p.best_percent,p.last_percent FROM academy_private.lms_practice p JOIN academy_private.lms_courses c ON c.id=p.course_id WHERE p.student_id=${student} ORDER BY p.updated_at DESC LIMIT 100`
  const [levels]=await sql()<{n:number}[]>`SELECT count(*)::int n FROM academy_private.academy_progress WHERE student_id=${student}`
- return {group,exams,attempt:attempt?{id:attempt.id,questions:publicQuestions(attempt.questions)}:null,eligible:levels?.n===8,events:await calendar(student)}
+ return {group,exams,practices,attempt:attempt?{id:attempt.id,questions:publicQuestions(attempt.questions)}:null,eligible:levels?.n===8,events:await calendar(student)}
 }
 export async function adminMutation(f:FormData){
  await requireAdmin();if(get(f,'confirm')!=='on')throw Error('confirm')
@@ -83,6 +84,8 @@ export async function inbox(){
  SELECT 'announcement:'||id item,title,body,created_at::text at,'/app/espace-eleve' href FROM academy_private.academy_announcements WHERE archived_at IS NULL
  UNION ALL SELECT 'course:'||id||':'||version,published->>'title','Nouvo kou oswa vèsyon disponib.',published_at::text,'/app/kou-plus' FROM academy_private.lms_courses WHERE published IS NOT NULL AND archived_at IS NULL
  UNION ALL SELECT 'event:'||e.id||':'||(e.canceled_at IS NOT NULL)::text,e.title,CASE WHEN e.canceled_at IS NULL THEN 'Nouvo aktivite nan kalandriye.' ELSE 'Aktivite anile.' END,COALESCE(e.canceled_at,e.created_at)::text,'/app/lms?tab=calendar' FROM academy_private.lms_events e WHERE e.group_id IS NULL OR EXISTS(SELECT 1 FROM academy_private.lms_members m WHERE m.group_id=e.group_id AND m.student_id=${owner})
+ UNION ALL SELECT 'level:'||level,'Nivo valide','Ou valide yon nivo prensipal. Kontinye ak pwochen leson an.',completed_at::text,'/app/espace-eleve' FROM academy_private.academy_progress WHERE student_id=${owner}
+ UNION ALL SELECT 'group:'||m.group_id||':'||extract(epoch from m.assigned_at)::text,'Pwomosyon mwen','Ou afekte nan '||g.name,m.assigned_at::text,'/app/lms' FROM academy_private.lms_members m JOIN academy_private.lms_groups g ON g.id=m.group_id WHERE m.student_id=${owner}
  UNION ALL SELECT 'result:'||id||':'||status,'Rezilta egzamen',CASE status WHEN 'approved' THEN 'Sètifika w disponib.' WHEN 'pending' THEN 'An atant validasyon admin.' WHEN 'failed' THEN 'Revize epi eseye ankò.' WHEN 'revoked' THEN 'Sètifika retire.' ELSE 'Admin mande yon lòt evalyasyon.' END,COALESCE(reviewed_at,submitted_at)::text,'/app/lms?tab=exam' FROM academy_private.lms_exams WHERE student_id=${owner} AND status<>'started'
  ) n ORDER BY at DESC LIMIT 100`
  const reads=await sql()<{item:string}[]>`SELECT item FROM academy_private.lms_reads WHERE owner=${owner}`

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -14,7 +15,7 @@ import { ListChecks } from 'lucide-react'
 
 type Mode = 'practice' | 'final' | 'mistakes'
 
-const LABELS: Record<Attempt['kind'], string> = { level: 'Nivo', final: 'Egzamen final', practice: 'Pratik o aza', mistakes: 'Revizyon erè', placement: 'Tès nivo', security: 'Anti-arnaksyon' }
+const LABELS: Record<Attempt['kind'], string> = { level: 'Nivo', final: 'Egzamen pratik', practice: 'Pratik o aza', mistakes: 'Revizyon erè', placement: 'Tès nivo', security: 'Anti-arnaksyon' }
 
 export function QuizHub() {
   const s = useAppState()
@@ -46,7 +47,7 @@ export function QuizHub() {
       {session ? (
         <section className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5">
           <div className="flex items-center justify-between">
-            <h2 className="font-medium">{session.mode === 'final' ? 'Egzamen final' : session.mode === 'mistakes' ? 'Revizyon erè' : 'Pratik o aza'}</h2>
+            <h2 className="font-medium">{session.mode === 'final' ? 'Egzamen pratik' : session.mode === 'mistakes' ? 'Revizyon erè' : 'Pratik o aza'}</h2>
             <Button variant="ghost" size="sm" onClick={() => setSession(null)}>
               Kite
             </Button>
@@ -72,10 +73,11 @@ export function QuizHub() {
         <div className="grid gap-4 md:grid-cols-3">
           <ModeCard title="Pratik o aza" text="10 kesyon chwazi o aza nan tout bank lan." action="Kòmanse" onClick={() => start('practice')} />
           <ModeCard title="Revizyon erè" text={`${mistakes.length} kesyon ou te rate. Repons kòrèk yo retire yo nan lis la.`} action="Revize" onClick={() => start('mistakes')} disabled={mistakes.length === 0} />
-          <ModeCard title="Egzamen final" text={`${FINAL_EXAM.length} kesyon, youn pa nivo. Obligatwa pou sètifika a.`} action="Pase egzamen an" onClick={() => start('final')} />
+          <ModeCard title="Egzamen pratik" text={`${FINAL_EXAM.length} kesyon, youn pa nivo. Egzèsis lokal, pa sètifika.`} action="Pratike" onClick={() => start('final')} />
         </div>
       )}
 
+      <section className="rounded-xl border border-primary/30 bg-primary/5 p-4"><h2 className="font-semibold">Evalyasyon pou sètifika</h2><p className="my-2 text-sm text-muted-foreground">Egzamen ofisyèl akademi an fèt sou kont elèv ou, epi administratè a valide li. Pratik lokal pa bay sètifika.</p><Button asChild variant="outline"><Link href="/app/lms?tab=exam">Ale nan egzamen ofisyèl</Link></Button></section>
       <section className="flex flex-col gap-3" aria-labelledby="hist">
         <h2 id="hist" className="font-medium">
           Istorik rezilta

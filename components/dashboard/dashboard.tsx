@@ -114,8 +114,8 @@ export function Dashboard() {
               ))}
             </ul>
           )}
-          <Link href="/app/achievements" className="text-sm text-primary hover:underline">
-            Wè tout badj ak sètifika
+          <Link href="/app/lms?tab=exam" className="text-sm text-primary hover:underline">
+            Wè evalyasyon ak sètifika sou kont ou
           </Link>
         </section>
       </div>
