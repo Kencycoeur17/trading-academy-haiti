@@ -14,6 +14,7 @@ export function SignInForm({admin=false}:{admin?:boolean}) {
     <label htmlFor="academy-code" className="text-sm font-medium">{admin ? 'Modpas administratè' : numeric ? 'PIN prive (12 chif)' : 'Kòd aksè prive'}</label>
     <Input key={String(numeric)} id="academy-code" name="code" type="password" inputMode={numeric ? 'numeric' : 'text'} autoComplete="current-password" spellCheck={false} autoCapitalize="none" required maxLength={numeric ? 16 : 128} placeholder={numeric ? '•••• •••• ••••' : 'Kòd aksè'} />
     {!admin && <button type="button" className="w-fit text-sm text-muted-foreground underline" onClick={()=>setLegacy(v=>!v)}>{legacy ? 'Itilize PIN mwen' : 'Mwen gen yon ansyen kòd'}</button>}
+    {admin && <p className="text-xs text-muted-foreground">Itilize modpas prive ou mete nan konfigirasyon sèvè a. Pa pataje l.</p>}
     {numeric && <p className="text-xs text-muted-foreground">Antre PIN akademi an te ba ou a. Pa pataje l ak pèsonn.</p>}
     {!admin && <Link href="/app/pin-bliye" className="text-sm font-medium underline">Mwen bliye PIN mwen</Link>}
     {state.error && <p role="alert" className="text-sm">{state.error}</p>}

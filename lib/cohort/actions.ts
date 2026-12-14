@@ -2,7 +2,7 @@
 
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
-import { closeStudent, createStudent, currentSession, configured, pinConfigured, login, logout, recordQuiz, registerStudent, registrationConfigured, rotateStudentCode, setFeatureConsent, requestPinRecovery, closeRecovery, setRegistrationOpen, reopenStudent } from './server'
+import { closeStudent, createStudent, currentSession, configured, adminConfigured, pinConfigured, login, logout, recordQuiz, registerStudent, registrationConfigured, rotateStudentCode, setFeatureConsent, requestPinRecovery, closeRecovery, setRegistrationOpen, reopenStudent } from './server'
 import { gradeLesson } from './grade'
 
 type FormState = { error?: string; code?: string; success?: string; reference?: string }
@@ -10,9 +10,11 @@ const unavailable = { error: 'Sèvis la pa disponib kounye a. Eseye pita.' }
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 async function signIn(role: 'admin'|'student', data: FormData): Promise<FormState> {
+  if (role==='admin' && !adminConfigured()) return {error:'Modpas administratè a oswa bazdone a poko byen konfigire.'}
   if (!configured()) return unavailable
   try {
-    if (!await login(role, String(data.get('code') ?? '').trim())) return { error: 'Kòd la pa valab.' }
+    const raw=String(data.get('code')??'')
+    if (!await login(role, role==='admin'?raw:raw.trim())) return { error: role==='admin'?'Modpas pa valab oswa twòp tantativ.':'PIN oswa kòd la pa valab.' }
   } catch { return unavailable }
   redirect(role === 'admin' ? '/academy-portal' : '/app/espace-eleve')
 }

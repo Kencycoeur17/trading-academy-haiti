@@ -6,14 +6,14 @@ import { AdminControl } from '@/components/cohort/admin-control'
 import { COURSES, QUESTION_BANK, SUPPLEMENTARY } from '@/lib/content'
 import { StudentDirectory } from '@/components/cohort/student-directory'
 import { signOut } from '@/lib/cohort/actions'
-import { configured, pinConfigured, currentSession, listStudents, adminOverview, registrationConfigured } from '@/lib/cohort/server'
+import { adminConfigured, pinConfigured, currentSession, listStudents, adminOverview, registrationConfigured } from '@/lib/cohort/server'
 import { Button } from '@/components/ui/button'
 
 export const metadata: Metadata = { title:'Pòtal akademi an', robots:{index:false,follow:false,nocache:true} }
 export const dynamic = 'force-dynamic'
 
 export default async function Portal() {
-  const ready = configured()
+  const ready = adminConfigured()
   const pinReady = pinConfigured()
   const session = await currentSession().catch(()=>null)
   if (!ready || session?.role !== 'admin') return <main className="mx-auto max-w-lg space-y-5 px-4 py-12 sm:py-20">

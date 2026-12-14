@@ -1,6 +1,7 @@
-import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto'
+import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { cookies } from 'next/headers'
 import postgres from 'postgres'
+import { validAdminPassword, matchesAdminPassword, adminSessionHash } from './admin-password'
 import { generatePin, normalizePin, pinHash, STUDENT_ATTEMPTS_PER_MINUTE } from './pin'
 import { DAILY_REGISTRATION_LIMIT, normalizeStudentAlias, registrationEnabled } from './registration'
 
@@ -17,8 +18,12 @@ export function pinConfigured() {
 }
 
 export function configured() {
-  return Boolean(process.env.ACADEMY_DATABASE_URL && /^[A-Za-z0-9_-]{43,128}$/.test(process.env.ACADEMY_ADMIN_KEY ?? ''))
+  return Boolean(process.env.ACADEMY_DATABASE_URL)
 }
+export function adminConfigured() {
+  return configured() && validAdminPassword(process.env.ACADEMY_ADMIN_KEY)
+}
+function adminHash(token:string) { const key=process.env.ACADEMY_ADMIN_KEY; return validAdminPassword(key)?adminSessionHash(token,key):null }
 export function registrationConfigured() {
   return configured() && pinConfigured() && registrationEnabled(process.env.ACADEMY_REGISTRATION_OPEN)
 }
@@ -78,7 +83,7 @@ export async function currentSession() {
   const [row] = await sql()<{role: Role; student_id: string | null; alias: string | null; adult_confirmed: boolean | null; feature_opt_in: boolean | null}[]>`
     SELECT s.role, s.student_id, p.alias, p.adult_confirmed, p.feature_opt_in
     FROM academy_private.academy_sessions s LEFT JOIN academy_private.academy_students p ON s.student_id = p.id
-    WHERE s.token_hash = ${hash(token)} AND s.expires_at > now() AND (s.role = 'admin' OR p.active)
+    WHERE s.expires_at > now() AND ((s.role='admin' AND s.token_hash=${adminHash(token)}) OR (s.role='student' AND p.active AND s.token_hash=${hash(token)}))
   `
   return row ?? null
 }
@@ -86,11 +91,12 @@ export async function currentSession() {
 export async function login(role: Role, code: string) {
   if (!configured()) return false
   if (role === 'admin') {
+    if (!adminConfigured()) return false
     const [attempt]=await sql()<{attempts:number}[]>`INSERT INTO academy_private.academy_login_limits AS limits(bucket,window_start,attempts)
       VALUES('admin',date_trunc('minute',now()),1)
       ON CONFLICT(bucket) DO UPDATE SET attempts=CASE WHEN limits.window_start=EXCLUDED.window_start THEN LEAST(limits.attempts+1,16) ELSE 1 END,window_start=EXCLUDED.window_start RETURNING attempts`
     if(!attempt || attempt.attempts>15) return false
-    if (!/^[A-Za-z0-9_-]{43,128}$/.test(code) || !timingSafeEqual(Buffer.from(hash(code)), Buffer.from(hash(process.env.ACADEMY_ADMIN_KEY!)))) return false
+    if (!matchesAdminPassword(code,process.env.ACADEMY_ADMIN_KEY)) return false
   }
   let studentHash: string | undefined
   if (role === 'student') {
@@ -120,9 +126,9 @@ export async function login(role: Role, code: string) {
       if (!student) return false
       id = student.id
     }
-    if (oldToken && validCode(oldToken)) await tx`DELETE FROM academy_private.academy_sessions WHERE token_hash = ${hash(oldToken)}`
+    if (oldToken && validCode(oldToken)) await tx`DELETE FROM academy_private.academy_sessions WHERE token_hash = ${hash(oldToken)} OR token_hash = ${adminHash(oldToken)}`
     await tx`INSERT INTO academy_private.academy_sessions (token_hash,student_id,role,expires_at)
-      VALUES (${hash(token)},${id},${role},${new Date(Date.now() + info[role]*1000)})`
+      VALUES (${role==='admin'?adminHash(token):hash(token)},${id},${role},${new Date(Date.now() + info[role]*1000)})`
     return true
   })
   if (!loggedIn) return false
@@ -133,7 +139,7 @@ export async function login(role: Role, code: string) {
 export async function logout() {
   const jar = await cookies()
   const token = jar.get(SESSION)?.value
-  if (configured() && token && validCode(token)) await sql()`DELETE FROM academy_private.academy_sessions WHERE token_hash = ${hash(token)}`
+  if (configured() && token && validCode(token)) await sql()`DELETE FROM academy_private.academy_sessions WHERE token_hash = ${hash(token)} OR token_hash = ${adminHash(token)}`
   jar.set(SESSION, '', { httpOnly:true, secure:true, sameSite:'strict', path:'/', maxAge:0 })
 }
 
