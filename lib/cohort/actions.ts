@@ -66,7 +66,8 @@ export async function manageStudent(_: FormState, data:FormData):Promise<FormSta
       const request=String(data.get('request')??'')
       if(request&&!uuid.test(request))return {error:'Demann pa valab.'}
       const code = await rotateStudentCode(id,request||undefined)
-      revalidatePath('/academy-portal')
+      // Keep a resolved recovery form mounted until the one-time PIN is copied.
+      if(!request) revalidatePath('/academy-portal')
       return code ? {code,success:'PIN ranplase; ansyen sesyon yo fèmen.'} : {error:'Elèv sa a pa aktif.'}
     }
     if (action !== 'close' && action !== 'reopen') return {error:'Aksyon pa valab.'}

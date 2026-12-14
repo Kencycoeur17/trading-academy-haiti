@@ -17,6 +17,7 @@ export function ExportStudents({students}:{students:AdminStudent[]}){
 export function RecoveryReset({request,students,pinReady}:{request:string;students:AdminStudent[];pinReady:boolean}){
   const [state,form,pending]=useActionState(manageStudent,{})
   const [selected,select]=useState('')
+  if(state.code)return <div className="space-y-3"><Code code={state.code}/><p className="text-sm text-primary">Demann lan fèmen, ansyen PIN ak sesyon yo anile.</p><Button variant="outline" type="button" onClick={()=>window.location.reload()}>Mwen kopye PIN lan — rafrechi</Button></div>
   return <form action={form} className="space-y-3">
     <input type="hidden" name="request" value={request}/><input type="hidden" name="action" value="rotate"/>
     <label className="block text-sm">Kont pou verifye<select name="id" required value={selected} onChange={e=>select(e.target.value)} className="mt-1 w-full rounded-md border bg-background p-2"><option value="">Chwazi yon kont aktif</option>{students.map(s=><option key={s.id} value={s.id}>{s.alias} · {s.created_at.slice(0,10)} · {s.id.slice(-8)}</option>)}</select></label>

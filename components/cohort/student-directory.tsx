@@ -1,31 +1,21 @@
 'use client'
-
-import { useMemo, useState } from 'react'
-import { Input } from '@/components/ui/input'
-import { StudentActions } from './forms'
-
-type Student = {id:string;alias:string;active:boolean;levels:number[];last_completed:string|null;created_at:string;attempts:number;best_average:number|null}
-type Filter = 'all'|'active'|'closed'|'complete'
-const formatDate = new Intl.DateTimeFormat('fr-HT',{dateStyle:'medium',timeZone:'America/Port-au-Prince'})
-
-export function StudentDirectory({students,pinReady}:{students:Student[];pinReady:boolean}) {
-  const [query,setQuery] = useState('')
-  const [filter,setFilter] = useState<Filter>('all')
-  const visible = useMemo(()=>students.filter(s=>s.alias.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()) && (filter==='all' || (filter==='active' && s.active) || (filter==='closed' && !s.active) || (filter==='complete' && s.levels.length===8))),[students,query,filter])
-  return <section className="space-y-4">
-    <div><h2 className="text-xl font-semibold">Rejis elèv yo</h2><p className="text-sm text-muted-foreground">Chèche ak psedonim. Jere aksè ak pwogrè valide.</p></div>
-    <div className="grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-2">
-      <label className="space-y-1 text-sm"><span>Chèche elèv</span><Input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Psedonim…" /></label>
-      <label className="space-y-1 text-sm"><span>Filtre</span><select className="h-9 w-full rounded-md border bg-background px-3" value={filter} onChange={e=>setFilter(e.target.value as Filter)}><option value="all">Tout elèv</option><option value="active">Aktif</option><option value="closed">Aksè fèmen</option><option value="complete">Tout nivo valide</option></select></label>
-    </div>
-    <p className="text-sm text-muted-foreground" role="status">{visible.length} sou {students.length} elèv</p>
-    {!visible.length ? <p className="rounded-xl border p-5">Pa gen elèv pou filtè sa a.</p> : <ul className="grid gap-3 md:grid-cols-2">{visible.map(s=><li key={s.id} className="min-w-0 space-y-3 rounded-xl border bg-card p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="break-all font-semibold">{s.alias}</h3><span className="rounded-full border px-2 py-1 text-xs">{s.active?'Aktif':'Fèmen'}</span></div>
-      <div className="flex justify-between text-sm"><span>Nivo valide</span><span className="font-semibold">{s.levels.length}/8 · {Math.round(s.levels.length/8*100)}%</span></div>
-      <div className="grid grid-cols-8 gap-1" aria-label={s.levels.length+' nivo valide sou 8'}>{Array.from({length:8},(_,n)=><span key={n} title={'Nivo '+n+(s.levels.includes(n)?' valide':' poko valide')} className={'rounded-md py-2 text-center text-xs '+(s.levels.includes(n)?'bg-primary text-primary-foreground':'bg-muted text-muted-foreground')}>{n}</span>)}</div>
-      <p className="text-xs text-muted-foreground">{s.last_completed?'Dènye nivo valide: '+formatDate.format(new Date(s.last_completed)):'Poko gen nivo valide'}</p>
-      <p className="text-xs text-muted-foreground">Enskripsyon: {formatDate.format(new Date(s.created_at))} · {s.attempts} tantativ · Pi bon nòt mwayèn: {s.best_average===null?'—':s.best_average+'%'}</p>
-      <StudentActions id={s.id} active={s.active} pinReady={pinReady}/>
-    </li>)}</ul>}
-  </section>
+import {useMemo,useState} from 'react'
+import Link from 'next/link'
+import {Search,Users,ChevronLeft,ChevronRight} from 'lucide-react'
+import {Input} from '@/components/ui/input'
+import {Button} from '@/components/ui/button'
+import {studentMatches,type AdminStudent} from '@/lib/cohort/admin-reports'
+import {ExportStudents} from './admin-workflows'
+type Filter='all'|'active'|'closed'|'complete'|'new'
+const date=(value:string)=>new Intl.DateTimeFormat('fr-HT',{dateStyle:'medium',timeZone:'America/Port-au-Prince'}).format(new Date(value))
+export function StudentDirectory({students,initialQuery=''}:{students:AdminStudent[];initialQuery?:string}){
+ const [query,setQuery]=useState(initialQuery),[filter,setFilter]=useState<Filter>('all'),[sort,setSort]=useState('recent'),[page,setPage]=useState(1)
+ const visible=useMemo(()=>students.filter(s=>studentMatches(s,query)&&(filter==='all'||filter==='active'&&s.active||filter==='closed'&&!s.active||filter==='complete'&&s.levels.length===8||filter==='new'&&s.levels.length===0)).sort((a,b)=>sort==='alias'?a.alias.localeCompare(b.alias):sort==='progress'?b.levels.length-a.levels.length:b.created_at.localeCompare(a.created_at)),[students,query,filter,sort])
+ const totalPages=Math.max(1,Math.ceil(visible.length/12)),current=Math.min(page,totalPages),rows=visible.slice((current-1)*12,current*12)
+ return <section className="min-w-0 rounded-2xl border bg-card">
+  <div className="flex flex-wrap items-start justify-between gap-3 p-5"><div><h2 className="text-lg font-semibold">Rejis elèv yo</h2><p className="text-sm text-muted-foreground">Jere kont ak pwogrè sou sèvè a.</p></div><ExportStudents students={visible}/></div>
+  <div className="grid gap-3 border-y bg-muted/20 p-4 sm:grid-cols-3"><label className="space-y-1 text-xs font-medium">Chèche<div className="relative"><Search className="absolute left-3 top-3 size-4 text-muted-foreground"/><Input className="pl-9" placeholder="Psedonim oswa referans" value={query} onChange={e=>{setQuery(e.target.value);setPage(1)}}/></div></label><label className="space-y-1 text-xs font-medium">Estati<select className="h-9 w-full rounded-md border bg-background px-3 text-sm" value={filter} onChange={e=>{setFilter(e.target.value as Filter);setPage(1)}}><option value="all">Tout elèv</option><option value="active">Aktif</option><option value="closed">Fèmen</option><option value="complete">Tout nivo valide</option><option value="new">Poko valide nivo</option></select></label><label className="space-y-1 text-xs font-medium">Triye<select className="h-9 w-full rounded-md border bg-background px-3 text-sm" value={sort} onChange={e=>{setSort(e.target.value);setPage(1)}}><option value="recent">Pi resan</option><option value="alias">Alfabè</option><option value="progress">Pwogrè</option></select></label></div>
+  {!rows.length?<div className="p-8 text-center text-sm text-muted-foreground"><Users className="mx-auto mb-3 size-8"/><p>Pa gen elèv pou filtè sa a.</p></div>:<div className="overflow-x-auto"><table className="w-full min-w-[650px] text-left text-sm"><thead className="bg-muted/40 text-xs uppercase tracking-wide text-muted-foreground"><tr>{['Elèv','Estati','Pwogrè','Quiz','Enskripsyon','Aksyon'].map(x=><th key={x} className="p-3 font-medium">{x}</th>)}</tr></thead><tbody className="divide-y">{rows.map(s=><tr key={s.id}><td className="p-3"><div className="flex items-center gap-2"><span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary/10 font-semibold text-primary">{s.alias.slice(0,2).toUpperCase()}</span><div><p className="max-w-40 break-words font-medium">{s.alias}</p><p className="text-xs text-muted-foreground">#{s.id.slice(-8)}</p></div></div></td><td className="p-3"><span className={'rounded-full px-2 py-1 text-xs font-medium '+(s.active?'bg-primary/10 text-primary':'bg-muted text-muted-foreground')}>{s.active?'Aktif':'Fèmen'}</span></td><td className="p-3"><div className="w-24"><p className="mb-1 text-xs">{s.levels.length}/8</p><div className="h-1.5 rounded-full bg-muted"><div className="h-full rounded-full bg-primary" style={{width:(s.levels.length/8*100)+'%'}}/></div></div></td><td className="p-3"><p>{s.attempts} tantativ</p><p className="text-xs text-muted-foreground">{s.best_average===null?'—':s.best_average+'%'}</p></td><td className="p-3 whitespace-nowrap">{date(s.created_at)}</td><td className="p-3"><Button asChild variant="outline" size="sm"><Link href={'/academy-portal?tab=students&student='+s.id}>Detay</Link></Button></td></tr>)}</tbody></table></div>}
+  <div className="flex flex-wrap items-center justify-between gap-2 border-t p-4 text-sm"><span role="status">{visible.length} sou {students.length} elèv · Paj {current}/{totalPages}</span><div className="flex gap-2"><Button variant="outline" size="sm" disabled={current<=1} onClick={()=>setPage(current-1)}><ChevronLeft className="size-4"/> Anvan</Button><Button variant="outline" size="sm" disabled={current>=totalPages} onClick={()=>setPage(current+1)}>Apre <ChevronRight className="size-4"/></Button></div></div><p className="px-4 pb-4 text-xs text-muted-foreground">Rapò CSV prive. Pa pataje done elèv yo piblikman.</p>
+ </section>
 }
