@@ -76,6 +76,27 @@ export async function adminOverview() {
   return {summary,requests,events}
 }
 
+export async function adminAnalytics() {
+  const counts=await sql()<{level:number;validated:number;learners:number;attempts:number;average:number|null}[]>`SELECT l.level,
+    (SELECT count(*)::int FROM academy_private.academy_progress p JOIN academy_private.academy_students s ON s.id=p.student_id WHERE p.level=l.level AND s.active) AS validated,
+    (SELECT count(*)::int FROM academy_private.academy_quiz_summary q JOIN academy_private.academy_students s ON s.id=q.student_id WHERE q.level=l.level AND s.active) AS learners,
+    (SELECT COALESCE(sum(q.attempts),0)::int FROM academy_private.academy_quiz_summary q JOIN academy_private.academy_students s ON s.id=q.student_id WHERE q.level=l.level AND s.active) AS attempts,
+    (SELECT round(avg(q.best_percent))::int FROM academy_private.academy_quiz_summary q JOIN academy_private.academy_students s ON s.id=q.student_id WHERE q.level=l.level AND s.active) AS average
+    FROM generate_series(0,7) l(level) ORDER BY l.level`
+  const daily=await sql()<{day:string;enrolled:number}[]>`WITH days AS (SELECT generate_series((now() AT TIME ZONE 'America/Port-au-Prince')::date-6,(now() AT TIME ZONE 'America/Port-au-Prince')::date,interval '1 day')::date day)
+    SELECT to_char(d.day,'YYYY-MM-DD') day,(SELECT count(*)::int FROM academy_private.academy_students s WHERE (s.created_at AT TIME ZONE 'America/Port-au-Prince')::date=d.day) enrolled FROM days d ORDER BY d.day`
+  return {counts,daily}
+}
+export async function announcements(activeOnly=false) {
+  return sql()<{id:string;title:string;body:string;created_at:string;archived_at:string|null}[]>`SELECT id,title,body,created_at::text,archived_at::text FROM academy_private.academy_announcements WHERE NOT ${activeOnly} OR archived_at IS NULL ORDER BY created_at DESC LIMIT ${activeOnly?5:50}`
+}
+export async function publishAnnouncement(title:string,body:string) {
+  await sql()`INSERT INTO academy_private.academy_announcements(id,title,body) VALUES(${randomUUID()},${title},${body})`
+}
+export async function archiveAnnouncement(id:string) {
+  const rows=await sql()`UPDATE academy_private.academy_announcements SET archived_at=now() WHERE id=${id} AND archived_at IS NULL RETURNING id`
+  return rows.length>0
+}
 export async function currentSession() {
   if (!configured()) return null
   const token = (await cookies()).get(SESSION)?.value
@@ -184,14 +205,24 @@ export async function registerStudent(raw: string) {
   })
 }
 
-export async function rotateStudentCode(id: string) {
+export async function rotateStudentCode(id: string, requestId?:string) {
   if (!pinConfigured()) throw new Error('PIN secret not configured')
   const code = generatePin()
   return await sql().begin(async tx=>{
+    if(requestId){
+      const [request]=await tx<{alias:string}[]>`SELECT alias FROM academy_private.academy_recovery_requests WHERE id=${requestId} AND status='pending' FOR UPDATE`
+      if(!request)return null
+      const [student]=await tx`SELECT id FROM academy_private.academy_students WHERE id=${id} AND active AND lower(alias)=lower(${request.alias}) FOR UPDATE`
+      if(!student)return null
+    }
     const rows=await tx`UPDATE academy_private.academy_students SET access_hash=${pinHash(code, process.env.ACADEMY_PIN_PEPPER!)} WHERE id=${id} AND active RETURNING id`
     if (!rows.length) return null
     await tx`DELETE FROM academy_private.academy_sessions WHERE student_id=${id}`
     await tx`INSERT INTO academy_private.academy_admin_events(id,event,student_id) VALUES(${randomUUID()},'pin_reset',${id})`
+    if(requestId){
+      await tx`UPDATE academy_private.academy_recovery_requests SET status='closed',closed_at=now() WHERE id=${requestId}`
+      await tx`INSERT INTO academy_private.academy_admin_events(id,event,student_id) VALUES(${randomUUID()},'recovery_closed',${id})`
+    }
     return code
   })
 }

@@ -77,4 +77,17 @@ DO $ DECLARE t text; BEGIN
  END LOOP;
 END $;
 REVOKE UPDATE, DELETE ON academy_private.academy_admin_events FROM academy_runtime;
+CREATE TABLE IF NOT EXISTS academy_private.academy_announcements (
+ id uuid PRIMARY KEY,
+ title varchar(100) NOT NULL CHECK(length(btrim(title)) BETWEEN 3 AND 100),
+ body varchar(600) NOT NULL CHECK(length(btrim(body)) BETWEEN 3 AND 600),
+ created_at timestamptz NOT NULL DEFAULT now(),
+ archived_at timestamptz
+);
+CREATE INDEX IF NOT EXISTS academy_announcements_date_idx ON academy_private.academy_announcements(created_at DESC);
+ALTER TABLE academy_private.academy_announcements ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON academy_private.academy_announcements FROM PUBLIC, anon, authenticated, service_role;
+GRANT SELECT, INSERT, UPDATE ON academy_private.academy_announcements TO academy_runtime;
+DROP POLICY IF EXISTS academy_server_access ON academy_private.academy_announcements;
+CREATE POLICY academy_server_access ON academy_private.academy_announcements TO academy_runtime USING (true) WITH CHECK (true);
 COMMIT;

@@ -22,7 +22,7 @@ export function SignInForm({admin=false}:{admin?:boolean}) {
   </form>
 }
 
-function Code({code}:{code:string}) {
+export function Code({code}:{code:string}) {
   return <div role="status" className="space-y-2 rounded-lg border border-primary/40 p-3">
     <p className="text-sm">Kopye kòd sa a kounye a, epi remèt li bay elèv la an prive. Nou pa ka montre l ankò.</p>
     <code className="block select-all break-all text-sm">{code.replace(/(\d{4})(?=\d)/g, '$1 ')}</code>

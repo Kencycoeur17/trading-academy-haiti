@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Recognition } from '@/components/cohort/recognition'
 import { SignInForm } from '@/components/cohort/forms'
 import { featureConsent, signOut } from '@/lib/cohort/actions'
-import { configured, currentSession, featuredStudents, studentLevels, studentQuizSummary } from '@/lib/cohort/server'
+import { configured, currentSession, featuredStudents, studentLevels, studentQuizSummary, announcements } from '@/lib/cohort/server'
 import { normalizePublicAlias, selectFeatured } from '@/lib/cohort/recognition'
 import { COURSES } from '@/lib/content'
 
@@ -32,6 +32,7 @@ export default async function StudentSpace() {
   const result = await Promise.all([studentLevels(user.student_id),featuredStudents(),studentQuizSummary(user.student_id)]).catch(()=>null)
   if (!result) return <p role="alert">Nou pa ka chaje pwogrè w la. Eseye pita.</p>
   const [levels,candidates,quiz] = result
+  const notices=await announcements(true).catch(()=>[])
   const attempts = quiz.reduce((n,q)=>n+q.attempts,0)
   const bestAverage = quiz.length ? Math.round(quiz.reduce((n,q)=>n+q.best_percent,0)/quiz.length) : null
   const featured = selectFeatured(candidates.map(x=>({publicAlias:x.alias,completedLevels:x.levels,featureOptIn:true,isMinor:false})))
@@ -42,6 +43,7 @@ export default async function StudentSpace() {
       <div><p className="text-sm text-primary">Espas elèv</p><h1 className="break-all text-3xl font-semibold">Bonjou, {user.alias}</h1></div>
       <form action={signOut}><Button variant="outline">Dekonekte</Button></form>
     </header>
+    {notices.length>0&&<section className="space-y-3 rounded-2xl border border-primary/30 bg-card p-5"><h2 className="font-semibold text-primary">Anons akademi an</h2>{notices.map(n=><article key={n.id} className="border-t pt-3"><h3 className="font-medium break-words">{n.title}</h3><p className="text-sm whitespace-pre-wrap break-words">{n.body}</p></article>)}</section>}
     <section className="grid grid-cols-2 gap-3 md:grid-cols-4" aria-label="Rezime pwogrè">
       {[{label:'Nivo valide',value:levels.length+'/'+COURSES.length,icon:GraduationCap},{label:'Pwogrè',value:percent+'%',icon:BookOpen},{label:'Zetwal',value:levels.length+'/'+COURSES.length,icon:Star},{label:'Nivo kap vini',value:next ? String(next.level) : 'Fini',icon:CalendarDays}].map(({label,value,icon:Icon})=><div key={label} className="min-w-0 rounded-2xl border bg-card p-4"><Icon className="mb-2 size-5 text-primary" aria-hidden="true"/><p className="text-xs text-muted-foreground sm:text-sm">{label}</p><p className="mt-1 text-2xl font-semibold tabular-nums">{value}</p></div>)}
     </section>

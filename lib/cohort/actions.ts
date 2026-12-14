@@ -2,8 +2,9 @@
 
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
-import { closeStudent, createStudent, currentSession, configured, adminConfigured, pinConfigured, login, logout, recordQuiz, registerStudent, registrationConfigured, rotateStudentCode, setFeatureConsent, requestPinRecovery, closeRecovery, setRegistrationOpen, reopenStudent } from './server'
+import { closeStudent, createStudent, currentSession, configured, adminConfigured, pinConfigured, login, logout, recordQuiz, registerStudent, registrationConfigured, rotateStudentCode, setFeatureConsent, requestPinRecovery, closeRecovery, setRegistrationOpen, reopenStudent, publishAnnouncement, archiveAnnouncement } from './server'
 import { gradeLesson } from './grade'
+import { validNotice } from './admin-reports'
 
 type FormState = { error?: string; code?: string; success?: string; reference?: string }
 const unavailable = { error: 'Sèvis la pa disponib kounye a. Eseye pita.' }
@@ -62,7 +63,9 @@ export async function manageStudent(_: FormState, data:FormData):Promise<FormSta
     if (data.get('confirm') !== 'on') return {error:'Konfime aksyon an ak idantite elèv la si sa nesesè.'}
     if (action === 'rotate') {
       if (!pinConfigured()) return {error:'PIN yo poko aktive. Kontakte administratè a.'}
-      const code = await rotateStudentCode(id)
+      const request=String(data.get('request')??'')
+      if(request&&!uuid.test(request))return {error:'Demann pa valab.'}
+      const code = await rotateStudentCode(id,request||undefined)
       revalidatePath('/academy-portal')
       return code ? {code,success:'PIN ranplase; ansyen sesyon yo fèmen.'} : {error:'Elèv sa a pa aktif.'}
     }
@@ -115,4 +118,22 @@ export async function adminControl(_:FormState,data:FormData):Promise<FormState>
     revalidatePath('/app/enskripsyon')
     return {success:'Chanjman an anrejistre.'}
   } catch {return unavailable}
+}
+
+export async function manageAnnouncement(_:FormState,data:FormData):Promise<FormState>{
+  try{
+    if((await currentSession())?.role!=='admin')return {error:'Aksè refize.'}
+    if(data.get('confirm')!=='on')return {error:'Konfime aksyon an.'}
+    if(data.get('action')==='publish'){
+      const title=String(data.get('title')??'').trim(),body=String(data.get('body')??'').trim()
+      if(!validNotice(title,body))return {error:'Tit: 3–100 karaktè; mesaj: 3–600 karaktè.'}
+      await publishAnnouncement(title,body)
+    }else if(data.get('action')==='archive'){
+      const id=String(data.get('id')??'')
+      if(!uuid.test(id)||!await archiveAnnouncement(id))return {error:'Anons sa a pa disponib.'}
+    }else return {error:'Aksyon pa valab.'}
+    revalidatePath('/academy-portal')
+    revalidatePath('/app/espace-eleve')
+    return {success:'Aksyon an anrejistre.'}
+  }catch{return unavailable}
 }
