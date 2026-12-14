@@ -95,6 +95,9 @@ export function Dashboard() {
             Kalandriye aprantisaj
           </h2>
           <StudyCalendar activity={s.progress.activity} />
+          <Button asChild variant="outline" className="w-fit">
+            <Link href="/app/calendar">Louvri kalandriye a <ArrowRight aria-hidden="true" /></Link>
+          </Button>
         </section>
         <section className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-5" aria-labelledby="badges">
           <h2 id="badges" className="flex items-center gap-2 font-medium">
