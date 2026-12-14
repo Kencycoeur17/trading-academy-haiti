@@ -134,10 +134,11 @@ export function Lesson({ level }: { level: number }) {
       <section className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4" aria-labelledby="quiz">
         <div className="flex items-center justify-between">
           <h2 id="quiz" className="font-medium">
-            Quiz validasyon
+            Quiz pratik (sou aparèy sa a)
           </h2>
           {done && <span className="text-sm text-gain">Nivo valide</span>}
         </div>
+        <p className="text-sm text-muted-foreground">Pou sove yon nivo ofisyèl sou kont ou, <Link className="underline" href={`/app/espace-eleve/${level}`}>pran quiz verifye a sou sèvè</Link>.</p>
         <QuizRunner
           questions={c.questions}
           thresholdPct={s.settings.passThresholdPct}

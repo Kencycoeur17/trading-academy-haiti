@@ -20,6 +20,7 @@ export function AcademyList() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader eyebrow="Academy" title="Akademi an" description="8 nivo pwogresif. Yon nivo valide sèlman lè ou reyisi quiz li." />
+      <Link href="/app/konesans" className="rounded-xl border border-primary/40 bg-primary/5 p-4 font-medium">Dekouvri 6 kou konplemantè — ekonomi, Forex, aksyon, estatistik ak sekirite</Link>
       <div className="relative max-w-md">
         <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
         <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Chèche yon leson (ex: RSI, bidjè, phishing)" className="pl-9" aria-label="Chèche nan leson yo" />
