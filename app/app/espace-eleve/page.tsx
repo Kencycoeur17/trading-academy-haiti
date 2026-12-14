@@ -7,6 +7,7 @@ import { SignInForm } from '@/components/cohort/forms'
 import { featureConsent, signOut } from '@/lib/cohort/actions'
 import { configured, currentSession, featuredStudents, studentLevels, studentQuizSummary, announcements } from '@/lib/cohort/server'
 import { normalizePublicAlias, selectFeatured } from '@/lib/cohort/recognition'
+import {LiveBell} from '@/components/cohort/live-bell'
 import { inbox } from '@/lib/cohort/lms-server'
 import { COURSES } from '@/lib/content'
 
@@ -43,7 +44,7 @@ export default async function StudentSpace() {
   return <div className="mx-auto max-w-6xl space-y-6">
     <header className="flex flex-wrap items-center justify-between gap-3">
       <div><p className="text-sm text-primary">Espas elèv</p><h1 className="break-all text-3xl font-semibold">Bonjou, {user.alias}</h1></div>
-      <form action={signOut}><Button variant="outline">Dekonekte</Button></form>
+      <div className="flex flex-wrap gap-2"><LiveBell role="student" initial={unread}/><form action={signOut}><Button variant="outline">Dekonekte</Button></form></div>
     </header>
     <section className="flex flex-wrap gap-2 rounded-2xl border border-primary/30 bg-card p-4"><Button asChild><Link href="/app/lms">Sant aprantisaj</Link></Button><Button asChild variant="outline"><Link href="/app/lms?tab=notifications">Notifikasyon ({unread??'—'})</Link></Button><Button asChild variant="outline"><Link href="/app/lms?tab=exam">Egzamen & sètifika</Link></Button><Button asChild variant="outline"><Link href="/app/lms?tab=calendar">Kalandriye kolektif</Link></Button></section>
     {notices.length>0&&<section className="space-y-3 rounded-2xl border border-primary/30 bg-card p-5"><h2 className="font-semibold text-primary">Anons akademi an</h2>{notices.map(n=><article key={n.id} className="border-t pt-3"><h3 className="font-medium break-words">{n.title}</h3><p className="text-sm whitespace-pre-wrap break-words">{n.body}</p></article>)}</section>}

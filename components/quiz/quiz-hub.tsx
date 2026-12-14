@@ -26,7 +26,7 @@ export function QuizHub({bank=QUESTION_BANK}:{bank?:Question[]}) {
 
   const [count,setCount]=useState(10)
   const [topic,setTopic]=useState('all')
-  const filtered=bank.filter(q=>topic==='all'||q.topic===topic)
+  const filtered=bank.filter(q=>topic==='all'||(q.topic??'general')===topic)
   const wrongIds = [...new Set(s.progress.attempts.flatMap((a) => a.wrong))]
   const mistakes = wrongIds.map(id=>bank.find(q=>q.id===id)??findQuestion(id)).filter((q): q is Question => Boolean(q))
 

@@ -155,3 +155,10 @@
     display: none !important;
   }
 }
+
+@media print {
+ body:has(#academy-certificate) * { visibility: hidden !important; }
+ body:has(#academy-certificate) #academy-certificate, body:has(#academy-certificate) #academy-certificate * { visibility: visible !important; }
+ #academy-certificate { position: absolute; top: 0; left: 0; width: 100%; margin: 0; padding: 18mm; border: 3px double #0b5948; color: #111827 !important; background: white !important; box-sizing: border-box; break-inside: avoid; }
+ #academy-certificate * { color: #111827 !important; }
+}
