@@ -1,16 +1,16 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { CheckCircle2, XCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
-import type { Question } from '@/lib/content'
+import { passed, type Question } from '@/lib/content'
 import { cn } from '@/lib/utils'
 
 export type QuizResult = { score: number; total: number; wrong: string[] }
 
 /** Runs a list of questions one by one, revealing the explanation after each answer. */
-export function QuizRunner({ questions, onFinish, thresholdPct = 80 }: { questions: Question[]; onFinish: (r: QuizResult) => void; thresholdPct?: number }) {
+export function QuizRunner({ questions, onFinish, thresholdPct = 80, nextStep }: { questions: Question[]; onFinish: (r: QuizResult) => void; thresholdPct?: number; nextStep?: ReactNode }) {
   const [i, setI] = useState(0)
   const [picked, setPicked] = useState<number | null>(null)
   const [wrong, setWrong] = useState<string[]>([])
@@ -20,13 +20,14 @@ export function QuizRunner({ questions, onFinish, thresholdPct = 80 }: { questio
 
   if (done) {
     const pct = Math.round((done.score / done.total) * 100)
-    const ok = pct >= thresholdPct
+    const ok = passed(done.score, done.total, thresholdPct)
     return (
       <div role="status" className={cn('flex flex-col gap-3 rounded-xl border p-5', ok ? 'border-gain/50 bg-gain/10' : 'border-loss/50 bg-loss/10')}>
         <p className="text-lg font-semibold">
           {done.score}/{done.total} · {pct}%
         </p>
-        <p className="leading-relaxed">{ok ? 'Bravo! Ou depase sèy validasyon an.' : `Ou bezwen ${thresholdPct}% pou valide. Revize eksplikasyon yo epi eseye ankò.`}</p>
+        <p className="leading-relaxed">{ok ? 'Bravo! Ou rive nan sèy validasyon an.' : `Ou bezwen ${thresholdPct}% pou valide. Revize eksplikasyon yo epi eseye ankò.`}</p>
+        {ok && nextStep}
         <Button
           variant="outline"
           className="w-fit"

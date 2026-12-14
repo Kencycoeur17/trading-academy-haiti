@@ -77,6 +77,17 @@ export function Lesson({ level }: { level: number }) {
         }
       />
 
+      {level === 0 && (
+        <section className="rounded-xl border border-primary/30 bg-primary/5 p-4" aria-labelledby="first-steps">
+          <h2 id="first-steps" className="font-semibold">Premye pa w nan akademi an</h2>
+          <ol className="mt-2 list-decimal space-y-1 ps-5 text-sm leading-relaxed">
+            <li>Li leson an sou bidjè ak epay.</li>
+            <li>Fè egzèsis la, epi gade koreksyon an.</li>
+            <li>Reponn {c.questions.length} kesyon pou valide nivo a.</li>
+          </ol>
+        </section>
+      )}
+
       <dl className="grid gap-3 rounded-xl border border-border bg-card p-4 text-sm sm:grid-cols-2">
         <div>
           <dt className="text-xs text-muted-foreground">Français</dt>
@@ -130,6 +141,13 @@ export function Lesson({ level }: { level: number }) {
         <QuizRunner
           questions={c.questions}
           thresholdPct={s.settings.passThresholdPct}
+          nextStep={level < COURSES.length - 1 && (
+            <Button asChild className="w-fit max-w-full whitespace-normal">
+              <Link href={`/app/academy/${level + 1}`}>
+                Kontinye ak Nivo {level + 1} <ChevronRight className="size-4" aria-hidden="true" />
+              </Link>
+            </Button>
+          )}
           onFinish={(r) => {
             const ok = passed(r.score, r.total, s.settings.passThresholdPct)
             update((d) => {

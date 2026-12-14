@@ -19,8 +19,8 @@ export function Hero() {
           </p>
           <div className="flex flex-wrap gap-3">
             <Button asChild size="lg">
-              <Link href="/app">
-                Kòmanse aprann <ArrowRight className="size-4" />
+              <Link href="/app/academy/0">
+                Kòmanse aprann <ArrowRight className="size-4" aria-hidden="true" />
               </Link>
             </Button>
             <Button asChild size="lg" variant="outline">

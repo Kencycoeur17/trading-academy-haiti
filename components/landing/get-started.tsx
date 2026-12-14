@@ -2,9 +2,9 @@ import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 
 const steps = [
-  { title: 'Louvri akademi an', text: 'Pa gen enskripsyon. Mòd envite a sove pwogrè w sou telefòn ou.' },
-  { title: 'Fè tès nivo a', text: '5 kesyon pou rekòmande nivo kote pou w kòmanse.' },
-  { title: 'Aprann, pratike, revize', text: 'Leson → quiz → simulateur → jounal. Repete.' },
+  { title: 'Kòmanse ak Nivo 0', text: 'Aprann jere bidjè w. Ou pa bezwen kreye kont.' },
+  { title: 'Fè egzèsis la ak quiz la', text: 'Pratike sou papye, epi verifye sa w konprann.' },
+  { title: 'Kontinye ak Nivo 1', text: 'Dekouvri baz mache yo anvan ou pratike ak lajan fiktif nan lab la.' },
 ]
 
 export function GetStarted() {
@@ -23,10 +23,10 @@ export function GetStarted() {
         </ol>
         <div className="flex flex-wrap gap-3">
           <Button asChild size="lg">
-            <Link href="/app/onboarding">Kòmanse aprann</Link>
+            <Link href="/app/academy/0">Kòmanse aprann</Link>
           </Button>
           <Button asChild size="lg" variant="outline">
-            <Link href="/app/academy">Eksplore akademi an</Link>
+            <Link href="/app/onboarding">Fè tès nivo a (opsyonèl)</Link>
           </Button>
         </div>
       </div>
