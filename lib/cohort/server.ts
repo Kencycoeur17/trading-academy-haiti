@@ -2,6 +2,7 @@ import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypt
 import { cookies } from 'next/headers'
 import postgres from 'postgres'
 import { generatePin, normalizePin, pinHash, STUDENT_ATTEMPTS_PER_MINUTE } from './pin'
+import { DAILY_REGISTRATION_LIMIT, normalizeStudentAlias, registrationEnabled } from './registration'
 
 const SESSION = '__Host-academy-session'
 const info = { admin: 8 * 3600, student: 14 * 86400 } as const
@@ -17,6 +18,9 @@ export function pinConfigured() {
 
 export function configured() {
   return Boolean(process.env.ACADEMY_DATABASE_URL && /^[A-Za-z0-9_-]{43,128}$/.test(process.env.ACADEMY_ADMIN_KEY ?? ''))
+}
+export function registrationConfigured() {
+  return configured() && pinConfigured() && registrationEnabled(process.env.ACADEMY_REGISTRATION_OPEN)
 }
 function sql() {
   if (!configured()) throw new Error('Academy cohort is not configured')
@@ -86,8 +90,8 @@ export async function logout() {
 }
 
 export async function createStudent(raw: string, adult: boolean) {
-  const alias = raw.normalize('NFKC').trim()
-  if (!/^[\p{L}\p{N}][\p{L}\p{N} ._'-]{1,31}$/u.test(alias)) return null
+  const alias = normalizeStudentAlias(raw)
+  if (!alias) return null
   if (!pinConfigured()) throw new Error('PIN secret not configured')
   for (let i=0; i<5; i++) {
     const code = generatePin()
@@ -97,6 +101,31 @@ export async function createStudent(raw: string, adult: boolean) {
     if (rows.length) return code
   }
   throw new Error('PIN allocation failed')
+}
+
+/** Public pilot enrollment: atomic daily quota and insert; no adult/feature claims from client. */
+export async function registerStudent(raw: string) {
+  const alias = normalizeStudentAlias(raw)
+  if (!alias) return {status:'invalid' as const}
+  if (!registrationConfigured()) return {status:'closed' as const}
+  return sql().begin(async tx=>{
+    const [quota] = await tx<{attempts:number}[]>`
+      INSERT INTO academy_private.academy_login_limits AS limits (bucket,window_start,attempts)
+      VALUES ('registration', date_trunc('day',now(),'America/Port-au-Prince'),1)
+      ON CONFLICT (bucket) DO UPDATE SET
+        attempts=CASE WHEN limits.window_start=EXCLUDED.window_start THEN LEAST(limits.attempts+1,${DAILY_REGISTRATION_LIMIT+1}) ELSE 1 END,
+        window_start=EXCLUDED.window_start
+      RETURNING attempts`
+    if (!quota || quota.attempts>DAILY_REGISTRATION_LIMIT) return {status:'limited' as const}
+    for(let i=0;i<5;i++) {
+      const code=generatePin()
+      const rows=await tx`INSERT INTO academy_private.academy_students (id,alias,access_hash,adult_confirmed,feature_opt_in)
+        VALUES (${randomUUID()},${alias},${pinHash(code,process.env.ACADEMY_PIN_PEPPER!)},false,false)
+        ON CONFLICT (access_hash) DO NOTHING RETURNING id`
+      if(rows.length) return {status:'created' as const,code}
+    }
+    throw new Error('PIN allocation failed')
+  })
 }
 
 export async function rotateStudentCode(id: string) {

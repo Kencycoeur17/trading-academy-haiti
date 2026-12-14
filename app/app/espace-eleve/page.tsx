@@ -21,7 +21,11 @@ export default async function StudentSpace() {
       <div><p className="text-sm font-medium text-primary">Trading Academy Haïti</p><h1 className="mt-1 text-3xl font-semibold">Espas elèv</h1><p className="mt-2 text-muted-foreground">Konekte ak PIN prive w pou jwenn nivo, zetwal ak pwogrè ou.</p></div>
       {ready ? <SignInForm/> : <p className="rounded-xl border p-4">Espas la poko aktive. Ou ka toujou aprann kòm envite.</p>}
       <p className="text-sm text-muted-foreground">Ou pa bezwen imel ni nimewo telefòn. Si w bliye PIN ou, pale ak animatè a.</p>
-      <Button asChild variant="outline" className="w-full"><Link href="/app/academy/0">Kontinye kòm envite</Link></Button>
+      <div className="space-y-2 border-t pt-4">
+        <p className="text-sm">Ou poko gen kont?</p>
+        <Button asChild className="w-full"><Link href="/app/enskripsyon">Kreye kont gratis</Link></Button>
+        <Button asChild variant="outline" className="w-full"><Link href="/app/academy/0">Kontinye kòm envite</Link></Button>
+      </div>
     </section>
   </div>
 

@@ -2,7 +2,7 @@
 
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
-import { closeStudent, createStudent, currentSession, configured, pinConfigured, login, logout, recordQuiz, rotateStudentCode, setFeatureConsent } from './server'
+import { closeStudent, createStudent, currentSession, configured, pinConfigured, login, logout, recordQuiz, registerStudent, registrationConfigured, rotateStudentCode, setFeatureConsent } from './server'
 import { gradeLesson } from './grade'
 
 type FormState = { error?: string; code?: string }
@@ -23,6 +23,21 @@ export async function studentSignIn(_: FormState, data: FormData) { return signI
 export async function signOut() {
   await logout()
   redirect('/')
+}
+
+export async function register(_: FormState,data:FormData):Promise<FormState> {
+  try {
+    if (!registrationConfigured()) return {error:'Enskripsyon yo poko ouvè.'}
+    if (await currentSession()) return {error:'Ou deja konekte. Dekonekte anvan ou kreye yon lòt kont.'}
+    if (data.get('accept')!=='on') return {error:'Konfime règ aprantisaj yo.'}
+    if (String(data.get('website')??'') !== '') return unavailable
+    const result=await registerStudent(String(data.get('alias')??''))
+    if (result.status==='invalid') return {error:'Chwazi yon psedonim ant 2 ak 32 karaktè.'}
+    if (result.status==='limited') return {error:'Nou rive nan limit enskripsyon pou jodi a. Eseye demen.'}
+    if (result.status!=='created') return unavailable
+    revalidatePath('/academy-portal')
+    return {code:result.code}
+  } catch { return unavailable }
 }
 
 export async function invite(_: FormState, data:FormData):Promise<FormState> {

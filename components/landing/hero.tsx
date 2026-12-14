@@ -19,12 +19,12 @@ export function Hero() {
           </p>
           <div className="flex flex-wrap gap-3">
             <Button asChild size="lg">
-              <Link href="/app/academy/0">
-                Kòmanse aprann <ArrowRight className="size-4" aria-hidden="true" />
+              <Link href="/app/enskripsyon">
+                Vin yon elèv gratis <ArrowRight className="size-4" aria-hidden="true" />
               </Link>
             </Button>
             <Button asChild size="lg" variant="outline">
-              <Link href="/app/academy">Eksplore akademi an</Link>
+              <Link href="/app/academy/0">Aprann kòm envite</Link>
             </Button>
             <Button asChild size="lg" variant="ghost">
               <Link href="/app/lab">Eseye simulateur a</Link>
@@ -38,7 +38,7 @@ export function Hero() {
               <WifiOff className="size-4 text-primary" /> Mache san entènèt
             </li>
             <li className="flex items-center gap-2">
-              <ShieldCheck className="size-4 text-primary" /> Pa bezwen kont
+              <ShieldCheck className="size-4 text-primary" /> Kont opsyonèl
             </li>
           </ul>
         </div>
