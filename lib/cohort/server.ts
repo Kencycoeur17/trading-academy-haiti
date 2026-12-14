@@ -29,7 +29,9 @@ export function registrationConfigured() {
 }
 export function sql() {
   if (!configured()) throw new Error('Academy cohort is not configured')
-  return (connection ??= postgres(process.env.ACADEMY_DATABASE_URL!, { max: 2, prepare: false, ssl: 'require', connect_timeout: 5, idle_timeout: 15 }))
+  const url=process.env.ACADEMY_DATABASE_URL!
+  const localTest=process.env.CI==='true' && !process.env.VERCEL && process.env.ACADEMY_LOCAL_TEST_DB==='1' && new URL(url).hostname==='127.0.0.1'
+  return (connection ??= postgres(url, { max: 2, prepare: false, ssl: localTest?false:'require', connect_timeout: 5, idle_timeout: 15 }))
 }
 
 export async function registrationOpen() {

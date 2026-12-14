@@ -5,7 +5,21 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: academy_ci_only
+          POSTGRES_DB: academy_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -22,3 +36,26 @@ jobs:
         run: pnpm typecheck
       - name: Production build
         run: pnpm build
+      - name: Isolated LMS database
+        env:
+          PGPASSWORD: academy_ci_only
+        run: |
+          psql -h 127.0.0.1 -U postgres -d academy_ci -v ON_ERROR_STOP=1 -c "CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role;"
+          for f in schema.sql lms-schema.sql lms-seed.sql lms-completion.sql; do
+            psql -h 127.0.0.1 -U postgres -d academy_ci -v ON_ERROR_STOP=1 -f docs/cohort/$f
+          done
+          psql -h 127.0.0.1 -U postgres -d academy_ci -v ON_ERROR_STOP=1 -c "ALTER ROLE academy_runtime LOGIN PASSWORD 'isolated_ci_runtime_only';"
+      - name: Browser end-to-end tests
+        env:
+          ACADEMY_DATABASE_URL: postgresql://academy_runtime:isolated_ci_runtime_only@127.0.0.1:5432/academy_ci
+          ACADEMY_LOCAL_TEST_DB: '1'
+          ACADEMY_ADMIN_KEY: Isolated-ci-test-password-42!
+          ACADEMY_PIN_PEPPER: isolated_ci_pepper_for_test_only_12345678901234567890
+        run: |
+          npm install --prefix "$RUNNER_TEMP/academy-browser" --no-package-lock playwright@1.58.2
+          "$RUNNER_TEMP/academy-browser/node_modules/.bin/playwright" install --with-deps chromium
+          export PLAYWRIGHT_ENTRY="$RUNNER_TEMP/academy-browser/package.json"
+          pnpm start > "$RUNNER_TEMP/academy-server.log" 2>&1 &
+          trap 'kill $! 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://localhost:3000/ >/dev/null && break; sleep 1; done
+          node scripts/e2e-lms.mjs

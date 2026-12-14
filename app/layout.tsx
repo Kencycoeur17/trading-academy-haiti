@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   applicationName: 'Trading Academy Haïti',
   authors: [{ name: 'Braintechken' }],
   manifest: '/manifest.webmanifest',
-  icons: { icon: '/icons/icon.svg', apple: '/icons/icon-192.png' },
+  icons: { icon: '/icon-192.png', apple: '/icon-192.png' },
   appleWebApp: { capable: true, title: 'TA Haïti', statusBarStyle: 'black-translucent' },
   formatDetection: { telephone: false },
 }
