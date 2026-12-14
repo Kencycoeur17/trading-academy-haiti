@@ -55,4 +55,26 @@ DO $$ DECLARE t text; BEGIN
     EXECUTE format('CREATE POLICY academy_server_access ON academy_private.%I TO academy_runtime USING (true) WITH CHECK (true)', t);
   END LOOP;
 END $$;
+CREATE TABLE IF NOT EXISTS academy_private.academy_settings (
+ id boolean PRIMARY KEY DEFAULT true CHECK(id), registration_open boolean NOT NULL DEFAULT true, updated_at timestamptz NOT NULL DEFAULT now()
+);
+INSERT INTO academy_private.academy_settings(id) VALUES(true) ON CONFLICT DO NOTHING;
+CREATE TABLE IF NOT EXISTS academy_private.academy_recovery_requests (
+ id uuid PRIMARY KEY, alias varchar(32) NOT NULL CHECK(length(alias) BETWEEN 2 AND 32), status text NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','closed')), created_at timestamptz NOT NULL DEFAULT now(), closed_at timestamptz, CHECK((status='closed')=(closed_at IS NOT NULL))
+);
+CREATE INDEX IF NOT EXISTS academy_recovery_status_idx ON academy_private.academy_recovery_requests(status,created_at DESC);
+CREATE TABLE IF NOT EXISTS academy_private.academy_admin_events (
+ id uuid PRIMARY KEY, event text NOT NULL CHECK(event IN ('pin_reset','student_closed','student_reopened','registration_open','registration_closed','recovery_closed')), student_id uuid REFERENCES academy_private.academy_students(id) ON DELETE SET NULL, created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS academy_admin_event_date_idx ON academy_private.academy_admin_events(created_at DESC);
+DO $ DECLARE t text; BEGIN
+ FOREACH t IN ARRAY ARRAY['academy_settings','academy_recovery_requests','academy_admin_events'] LOOP
+ EXECUTE format('ALTER TABLE academy_private.%I ENABLE ROW LEVEL SECURITY',t);
+ EXECUTE format('REVOKE ALL ON academy_private.%I FROM PUBLIC, anon, authenticated, service_role',t);
+ EXECUTE format('GRANT SELECT, INSERT, UPDATE ON academy_private.%I TO academy_runtime',t);
+ EXECUTE format('DROP POLICY IF EXISTS academy_server_access ON academy_private.%I',t);
+ EXECUTE format('CREATE POLICY academy_server_access ON academy_private.%I TO academy_runtime USING (true) WITH CHECK (true)',t);
+ END LOOP;
+END $;
+REVOKE UPDATE, DELETE ON academy_private.academy_admin_events FROM academy_runtime;
 COMMIT;

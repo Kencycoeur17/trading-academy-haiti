@@ -27,6 +27,50 @@ function sql() {
   return (connection ??= postgres(process.env.ACADEMY_DATABASE_URL!, { max: 2, prepare: false, ssl: 'require', connect_timeout: 5, idle_timeout: 15 }))
 }
 
+export async function registrationOpen() {
+  if (!registrationConfigured()) return false
+  const [row] = await sql()<{registration_open:boolean}[]>`SELECT registration_open FROM academy_private.academy_settings WHERE id=true`
+  return row?.registration_open === true
+}
+export async function setRegistrationOpen(open:boolean) {
+  await sql().begin(async tx=>{
+    await tx`UPDATE academy_private.academy_settings SET registration_open=${open},updated_at=now() WHERE id=true`
+    await tx`INSERT INTO academy_private.academy_admin_events(id,event) VALUES(${randomUUID()},${open?'registration_open':'registration_closed'})`
+  })
+}
+export async function requestPinRecovery(raw:string) {
+  const alias=normalizeStudentAlias(raw)
+  if (!alias || !configured()) return null
+  return sql().begin(async tx=>{
+    const [quota]=await tx<{attempts:number}[]>`INSERT INTO academy_private.academy_login_limits AS limits(bucket,window_start,attempts)
+      VALUES('recovery',date_trunc('day',now(),'America/Port-au-Prince'),1)
+      ON CONFLICT(bucket) DO UPDATE SET attempts=CASE WHEN limits.window_start=EXCLUDED.window_start THEN LEAST(limits.attempts+1,51) ELSE 1 END,window_start=EXCLUDED.window_start RETURNING attempts`
+    if (!quota || quota.attempts>50) return null
+    const id=randomUUID()
+    await tx`INSERT INTO academy_private.academy_recovery_requests(id,alias) VALUES(${id},${alias})`
+    return id
+  })
+}
+export async function closeRecovery(id:string) {
+  return sql().begin(async tx=>{
+    const rows=await tx`UPDATE academy_private.academy_recovery_requests SET status='closed',closed_at=now() WHERE id=${id} AND status='pending' RETURNING id`
+    if(!rows.length) return false
+    await tx`INSERT INTO academy_private.academy_admin_events(id,event) VALUES(${randomUUID()},'recovery_closed')`
+    return true
+  })
+}
+export async function adminOverview() {
+  const [summary]=await sql()<{pending:number;attempts:number;student_sessions:number;admin_sessions:number;registration_open:boolean}[]>`SELECT
+    (SELECT count(*)::int FROM academy_private.academy_recovery_requests WHERE status='pending') AS pending,
+    (SELECT COALESCE(sum(attempts),0)::int FROM academy_private.academy_quiz_summary) AS attempts,
+    (SELECT count(*)::int FROM academy_private.academy_sessions WHERE role='student' AND expires_at>now()) AS student_sessions,
+    (SELECT count(*)::int FROM academy_private.academy_sessions WHERE role='admin' AND expires_at>now()) AS admin_sessions,
+    COALESCE((SELECT registration_open FROM academy_private.academy_settings WHERE id=true),false) AS registration_open`
+  const requests=await sql()<{id:string;alias:string;created_at:string}[]>`SELECT id,alias,created_at::text FROM academy_private.academy_recovery_requests WHERE status='pending' ORDER BY created_at DESC LIMIT 100`
+  const events=await sql()<{id:string;event:string;alias:string|null;created_at:string}[]>`SELECT e.id,e.event,s.alias,e.created_at::text FROM academy_private.academy_admin_events e LEFT JOIN academy_private.academy_students s ON s.id=e.student_id ORDER BY e.created_at DESC LIMIT 50`
+  return {summary,requests,events}
+}
+
 export async function currentSession() {
   if (!configured()) return null
   const token = (await cookies()).get(SESSION)?.value
@@ -42,6 +86,10 @@ export async function currentSession() {
 export async function login(role: Role, code: string) {
   if (!configured()) return false
   if (role === 'admin') {
+    const [attempt]=await sql()<{attempts:number}[]>`INSERT INTO academy_private.academy_login_limits AS limits(bucket,window_start,attempts)
+      VALUES('admin',date_trunc('minute',now()),1)
+      ON CONFLICT(bucket) DO UPDATE SET attempts=CASE WHEN limits.window_start=EXCLUDED.window_start THEN LEAST(limits.attempts+1,16) ELSE 1 END,window_start=EXCLUDED.window_start RETURNING attempts`
+    if(!attempt || attempt.attempts>15) return false
     if (!/^[A-Za-z0-9_-]{43,128}$/.test(code) || !timingSafeEqual(Buffer.from(hash(code)), Buffer.from(hash(process.env.ACADEMY_ADMIN_KEY!)))) return false
   }
   let studentHash: string | undefined
@@ -109,6 +157,8 @@ export async function registerStudent(raw: string) {
   if (!alias) return {status:'invalid' as const}
   if (!registrationConfigured()) return {status:'closed' as const}
   return sql().begin(async tx=>{
+    const [settings]=await tx<{registration_open:boolean}[]>`SELECT registration_open FROM academy_private.academy_settings WHERE id=true FOR SHARE`
+    if(!settings?.registration_open) return {status:'closed' as const}
     const [quota] = await tx<{attempts:number}[]>`
       INSERT INTO academy_private.academy_login_limits AS limits (bucket,window_start,attempts)
       VALUES ('registration', date_trunc('day',now(),'America/Port-au-Prince'),1)
@@ -135,22 +185,37 @@ export async function rotateStudentCode(id: string) {
     const rows=await tx`UPDATE academy_private.academy_students SET access_hash=${pinHash(code, process.env.ACADEMY_PIN_PEPPER!)} WHERE id=${id} AND active RETURNING id`
     if (!rows.length) return null
     await tx`DELETE FROM academy_private.academy_sessions WHERE student_id=${id}`
+    await tx`INSERT INTO academy_private.academy_admin_events(id,event,student_id) VALUES(${randomUUID()},'pin_reset',${id})`
     return code
   })
 }
 
 export async function closeStudent(id: string) {
   await sql().begin(async tx=>{
-    await tx`UPDATE academy_private.academy_students SET active=false, feature_opt_in=false WHERE id=${id}`
+    const rows=await tx`UPDATE academy_private.academy_students SET active=false, feature_opt_in=false WHERE id=${id} AND active RETURNING id`
+    if(!rows.length) return false
     await tx`DELETE FROM academy_private.academy_sessions WHERE student_id=${id}`
+    await tx`INSERT INTO academy_private.academy_admin_events(id,event,student_id) VALUES(${randomUUID()},'student_closed',${id})`
+    return true
+  })
+}
+
+export async function reopenStudent(id:string) {
+  return sql().begin(async tx=>{
+    const rows=await tx`UPDATE academy_private.academy_students SET active=true WHERE id=${id} AND NOT active RETURNING id`
+    if(!rows.length) return false
+    await tx`INSERT INTO academy_private.academy_admin_events(id,event,student_id) VALUES(${randomUUID()},'student_reopened',${id})`
+    return true
   })
 }
 
 export async function listStudents() {
-  return sql()<{id:string;alias:string;active:boolean;adult_confirmed:boolean;feature_opt_in:boolean;levels:number[];last_completed:string|null}[]>`
+  return sql()<{id:string;alias:string;active:boolean;adult_confirmed:boolean;feature_opt_in:boolean;levels:number[];last_completed:string|null;created_at:string;attempts:number;best_average:number|null}[]>`
     SELECT s.id,s.alias,s.active,s.adult_confirmed,s.feature_opt_in,
       COALESCE(array_agg(p.level ORDER BY p.level) FILTER (WHERE p.level IS NOT NULL), ARRAY[]::smallint[]) AS levels,
-      max(p.completed_at)::text AS last_completed
+      max(p.completed_at)::text AS last_completed,s.created_at::text AS created_at,
+      (SELECT COALESCE(sum(q.attempts),0)::int FROM academy_private.academy_quiz_summary q WHERE q.student_id=s.id) AS attempts,
+      (SELECT round(avg(q.best_percent))::int FROM academy_private.academy_quiz_summary q WHERE q.student_id=s.id) AS best_average
     FROM academy_private.academy_students s LEFT JOIN academy_private.academy_progress p ON s.id=p.student_id
     GROUP BY s.id ORDER BY s.active DESC, lower(s.alias),s.id
   `

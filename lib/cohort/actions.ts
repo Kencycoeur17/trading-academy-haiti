@@ -2,10 +2,10 @@
 
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
-import { closeStudent, createStudent, currentSession, configured, pinConfigured, login, logout, recordQuiz, registerStudent, registrationConfigured, rotateStudentCode, setFeatureConsent } from './server'
+import { closeStudent, createStudent, currentSession, configured, pinConfigured, login, logout, recordQuiz, registerStudent, registrationConfigured, rotateStudentCode, setFeatureConsent, requestPinRecovery, closeRecovery, setRegistrationOpen, reopenStudent } from './server'
 import { gradeLesson } from './grade'
 
-type FormState = { error?: string; code?: string }
+type FormState = { error?: string; code?: string; success?: string; reference?: string }
 const unavailable = { error: 'Sèvis la pa disponib kounye a. Eseye pita.' }
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -57,15 +57,17 @@ export async function manageStudent(_: FormState, data:FormData):Promise<FormSta
     const id = String(data.get('id') ?? '')
     if (!uuid.test(id)) return {error:'Elèv sa a pa disponib.'}
     const action = data.get('action')
+    if (data.get('confirm') !== 'on') return {error:'Konfime aksyon an ak idantite elèv la si sa nesesè.'}
     if (action === 'rotate') {
       if (!pinConfigured()) return {error:'PIN yo poko aktive. Kontakte administratè a.'}
       const code = await rotateStudentCode(id)
-      return code ? {code} : {error:'Elèv sa a pa aktif.'}
+      revalidatePath('/academy-portal')
+      return code ? {code,success:'PIN ranplase; ansyen sesyon yo fèmen.'} : {error:'Elèv sa a pa aktif.'}
     }
-    if (action !== 'close' || data.get('confirm') !== 'on') return {error:'Konfime dezaktivasyon an.'}
-    await closeStudent(id)
+    if (action !== 'close' && action !== 'reopen') return {error:'Aksyon pa valab.'}
+    const changed=action==='close'?await closeStudent(id):await reopenStudent(id)
     revalidatePath('/academy-portal')
-    return {}
+    return changed?{success:'Aksyon an anrejistre.'}:{error:'Pa gen chanjman.'}
   } catch { return unavailable }
 }
 
@@ -87,4 +89,28 @@ export async function submitCohortQuiz(level:number, answers:unknown) {
     revalidatePath('/academy-portal')
     return {status:'graded' as const,...result}
   } catch { return {status:'failed' as const} }
+}
+
+export async function recoverPin(_:FormState,data:FormData):Promise<FormState> {
+  try {
+    if(data.get('accept')!=='on'||String(data.get('website')??'')!=='') return {error:'Konfime demann lan.'}
+    const reference=await requestPinRecovery(String(data.get('alias')??''))
+    if(!reference) return {error:'Demann lan pa disponib. Verifye psedonim ou oswa kontakte animatè a.'}
+    return {reference}
+  } catch {return unavailable}
+}
+export async function adminControl(_:FormState,data:FormData):Promise<FormState> {
+  try {
+    if((await currentSession())?.role!=='admin') return {error:'Aksè refize.'}
+    if(data.get('confirm')!=='on') return {error:'Konfime aksyon an.'}
+    const action=data.get('action')
+    if(action==='open'||action==='close') await setRegistrationOpen(action==='open')
+    else if(action==='recovery-close') {
+      const id=String(data.get('id')??'')
+      if(!uuid.test(id)||!await closeRecovery(id)) return {error:'Demann lan pa disponib.'}
+    } else return {error:'Aksyon pa valab.'}
+    revalidatePath('/academy-portal')
+    revalidatePath('/app/enskripsyon')
+    return {success:'Chanjman an anrejistre.'}
+  } catch {return unavailable}
 }

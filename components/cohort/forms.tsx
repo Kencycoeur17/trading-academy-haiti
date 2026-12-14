@@ -1,6 +1,7 @@
 'use client'
 
 import { useActionState, useState } from 'react'
+import Link from 'next/link'
 import { adminSignIn, studentSignIn, invite, manageStudent } from '@/lib/cohort/actions'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -10,10 +11,11 @@ export function SignInForm({admin=false}:{admin?:boolean}) {
   const [legacy,setLegacy] = useState(false)
   const numeric = !admin && !legacy
   return <form action={form} className="grid w-full max-w-sm gap-3">
-    <label htmlFor="academy-code" className="text-sm font-medium">{numeric ? 'PIN prive (12 chif)' : 'Kòd aksè prive'}</label>
+    <label htmlFor="academy-code" className="text-sm font-medium">{admin ? 'Modpas administratè' : numeric ? 'PIN prive (12 chif)' : 'Kòd aksè prive'}</label>
     <Input key={String(numeric)} id="academy-code" name="code" type="password" inputMode={numeric ? 'numeric' : 'text'} autoComplete="current-password" spellCheck={false} autoCapitalize="none" required maxLength={numeric ? 16 : 128} placeholder={numeric ? '•••• •••• ••••' : 'Kòd aksè'} />
     {!admin && <button type="button" className="w-fit text-sm text-muted-foreground underline" onClick={()=>setLegacy(v=>!v)}>{legacy ? 'Itilize PIN mwen' : 'Mwen gen yon ansyen kòd'}</button>}
     {numeric && <p className="text-xs text-muted-foreground">Antre PIN akademi an te ba ou a. Pa pataje l ak pèsonn.</p>}
+    {!admin && <Link href="/app/pin-bliye" className="text-sm font-medium underline">Mwen bliye PIN mwen</Link>}
     {state.error && <p role="alert" className="text-sm">{state.error}</p>}
     <Button disabled={pending}>{pending ? 'N ap verifye…' : 'Konekte'}</Button>
   </form>
@@ -42,17 +44,17 @@ export function InviteForm() {
   </form>
 }
 
-export function StudentActions({id,pinReady=true}:{id:string;pinReady?:boolean}) {
+export function StudentActions({id,active=true,pinReady=true}:{id:string;active?:boolean;pinReady?:boolean}) {
   const [state,form,pending] = useActionState(manageStudent,{})
   return <details className="rounded-lg border p-3">
     <summary className="cursor-pointer text-sm">Jere aksè</summary>
     <form action={form} className="mt-3 flex flex-wrap items-center gap-2">
       <input type="hidden" name="id" value={id}/>
-      <Button variant="outline" size="sm" disabled={pending || !pinReady} name="action" value="rotate">Ranplase PIN</Button>
-      <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="confirm" /> Konfime fèmen kont lan</label>
-      <Button variant="destructive" size="sm" disabled={pending} name="action" value="close">Fèmen aksè</Button>
+      <label className="w-full flex items-start gap-2 text-sm"><input type="checkbox" name="confirm" required/> Mwen konfime aksyon an. Pou PIN, mwen verifye idantite elèv la an prive (pa sèlman psedonim).</label>
+      {active ? <><Button variant="outline" size="sm" disabled={pending || !pinReady} name="action" value="rotate">Jenere nouvo PIN</Button><Button variant="destructive" size="sm" disabled={pending} name="action" value="close">Fèmen aksè</Button></> : <Button variant="outline" size="sm" disabled={pending} name="action" value="reopen">Reaktive kont</Button>}
     </form>
     {state.error && <p role="alert" className="mt-2">{state.error}</p>}
+    {state.success && <p role="status" className="mt-2 text-sm">{state.success}</p>}
     {state.code && <div className="mt-2"><Code code={state.code}/></div>}
   </details>
 }

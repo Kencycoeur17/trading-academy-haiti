@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react'
 import { Input } from '@/components/ui/input'
 import { StudentActions } from './forms'
 
-type Student = {id:string;alias:string;active:boolean;levels:number[];last_completed:string|null}
+type Student = {id:string;alias:string;active:boolean;levels:number[];last_completed:string|null;created_at:string;attempts:number;best_average:number|null}
 type Filter = 'all'|'active'|'closed'|'complete'
 const formatDate = new Intl.DateTimeFormat('fr-HT',{dateStyle:'medium',timeZone:'America/Port-au-Prince'})
 
@@ -24,7 +24,8 @@ export function StudentDirectory({students,pinReady}:{students:Student[];pinRead
       <div className="flex justify-between text-sm"><span>Nivo valide</span><span className="font-semibold">{s.levels.length}/8 · {Math.round(s.levels.length/8*100)}%</span></div>
       <div className="grid grid-cols-8 gap-1" aria-label={s.levels.length+' nivo valide sou 8'}>{Array.from({length:8},(_,n)=><span key={n} title={'Nivo '+n+(s.levels.includes(n)?' valide':' poko valide')} className={'rounded-md py-2 text-center text-xs '+(s.levels.includes(n)?'bg-primary text-primary-foreground':'bg-muted text-muted-foreground')}>{n}</span>)}</div>
       <p className="text-xs text-muted-foreground">{s.last_completed?'Dènye nivo valide: '+formatDate.format(new Date(s.last_completed)):'Poko gen nivo valide'}</p>
-      {s.active && <StudentActions id={s.id} pinReady={pinReady}/>}
+      <p className="text-xs text-muted-foreground">Enskripsyon: {formatDate.format(new Date(s.created_at))} · {s.attempts} tantativ · Pi bon nòt mwayèn: {s.best_average===null?'—':s.best_average+'%'}</p>
+      <StudentActions id={s.id} active={s.active} pinReady={pinReady}/>
     </li>)}</ul>}
   </section>
 }
