@@ -25,6 +25,7 @@ export type NavItem = { href: string; label: string; short: string; icon: Lucide
 export const NAV: NavItem[] = [
   { href: '/app', label: 'Tablo bò', short: 'Lakay', icon: Home, group: 'learn' },
   { href: '/app/academy', label: 'Akademi', short: 'Kou', icon: GraduationCap, group: 'learn' },
+  { href: '/app/kou-plus', label: 'Bibliyotèk kou', short: 'Kou+', icon: BookOpen, group: 'learn' },
   { href: '/app/konesans', label: 'Kou konplemantè', short: 'Konesans', icon: BookOpen, group: 'learn' },
   { href: '/app/calendar', label: 'Kalandriye aprantisaj', short: 'Kalandriye', icon: CalendarDays, group: 'learn' },
   { href: '/app/finance', label: 'Lekòl finans', short: 'Finans', icon: PiggyBank, group: 'learn' },
@@ -41,6 +42,7 @@ export const NAV: NavItem[] = [
   { href: '/app/market', label: 'Market Watch', short: 'Pri', icon: Landmark, group: 'tools' },
   { href: '/app/dictionary', label: 'Diksyonè', short: 'Mo', icon: BookOpen, group: 'tools' },
   { href: '/app/resources', label: 'Resous', short: 'Resous', icon: Library, group: 'tools' },
+  { href: '/app/lms', label: 'Sant aprantisaj & sètifika', short: 'LMS', icon: GraduationCap, group: 'account' },
   { href: '/app/espace-eleve', label: 'Espas elèv', short: 'Elèv', icon: UserRound, group: 'account' },
   { href: '/app/settings', label: 'Pwofil ak paramèt', short: 'Paramèt', icon: Settings, group: 'account' },
 ]

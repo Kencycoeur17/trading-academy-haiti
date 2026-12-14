@@ -1,4 +1,7 @@
 import type {Metadata} from 'next'
+import {LmsAdminPanel} from '@/components/cohort/lms-panels'
+import {inbox} from '@/lib/cohort/lms-server'
+import {Bell,Award,Layers,FilePenLine} from 'lucide-react'
 import Link from 'next/link'
 import {Activity,ArrowUpRight,BookOpen,CheckCircle2,ChevronRight,ClipboardList,GraduationCap,History,KeyRound,LayoutDashboard,LockKeyhole,LogOut,Megaphone,Settings,ShieldCheck,Users,UserRoundPlus,BarChart3,CalendarDays} from 'lucide-react'
 import {InviteForm,SignInForm,StudentActions} from '@/components/cohort/forms'
@@ -19,6 +22,11 @@ const tabs=[
  {id:'students',label:'Elèv',icon:Users},
  {id:'recovery',label:'PIN & sipò',icon:KeyRound},
  {id:'learning',label:'Kou & quiz',icon:BookOpen},
+ {id:'editor',label:'Editè kou & quiz',icon:FilePenLine},
+ {id:'groups',label:'Pwomosyon',icon:Layers},
+ {id:'calendar',label:'Kalandriye',icon:CalendarDays},
+ {id:'exams',label:'Egzamen & sètifika',icon:Award},
+ {id:'notifications',label:'Notifikasyon',icon:Bell},
  {id:'reports',label:'Rapò & analiz',icon:BarChart3},
  {id:'announcements',label:'Anons',icon:Megaphone},
  {id:'settings',label:'Paramèt',icon:Settings},
@@ -44,12 +52,13 @@ export default async function Portal({searchParams}:{searchParams:Promise<{tab?:
  const selected=tab==='students'&&params.student?students?.find(s=>s.id===params.student):undefined
  const quiz=selected?await studentQuizSummary(selected.id).catch(()=>null):null
  const pending=overview?.summary?.pending
+ const unread=await inbox().then(n=>n.filter(x=>x.unread).length).catch(()=>null)
  const open=overview?registrationConfigured()&&overview.summary?.registration_open===true:null
  const currentTab=tabs.find(t=>t.id===tab)!
  return <div className="min-h-dvh bg-background lg:grid lg:grid-cols-[240px_minmax(0,1fr)]">
    <aside className="border-b bg-sidebar lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:border-b-0 lg:border-r">
     <div className="flex items-center gap-3 p-4 lg:p-6"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground"><GraduationCap className="size-6"/></span><div className="min-w-0"><p className="truncate text-sm font-semibold">Trading Academy</p><p className="text-xs text-muted-foreground">HAÏTI · ADMIN CONSOLE</p></div></div>
-    <nav aria-label="Modil administrasyon" className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-1 lg:flex-col lg:overflow-y-auto lg:overflow-x-hidden lg:py-3">{tabs.map(({id,label,icon:Icon})=><Link key={id} href={href(id)} aria-current={tab===id?'page':undefined} className={'flex shrink-0 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium '+(tab===id?'bg-primary/10 text-primary':'text-muted-foreground hover:bg-muted hover:text-foreground')}><Icon className="size-4 shrink-0"/>{label}{id==='recovery'&&!!pending&&<span className="ml-auto rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground">{pending}</span>}</Link>)}</nav>
+    <nav aria-label="Modil administrasyon" className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-1 lg:flex-col lg:overflow-y-auto lg:overflow-x-hidden lg:py-3">{tabs.map(({id,label,icon:Icon})=><Link key={id} href={href(id)} aria-current={tab===id?'page':undefined} className={'flex shrink-0 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium '+(tab===id?'bg-primary/10 text-primary':'text-muted-foreground hover:bg-muted hover:text-foreground')}><Icon className="size-4 shrink-0"/>{label}{id==='notifications'&&!!unread&&<span className="ml-auto rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground">{unread}</span>}{id==='recovery'&&!!pending&&<span className="ml-auto rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground">{pending}</span>}</Link>)}</nav>
     <div className="hidden space-y-3 border-t p-4 lg:block"><div className="flex items-center gap-2 text-xs text-muted-foreground"><ShieldCheck className="size-4 text-primary"/> Sesyon administratè</div><Button asChild variant="outline" className="w-full justify-start"><Link href="/"><ArrowUpRight className="size-4"/> Sit piblik</Link></Button><form action={signOut}><Button variant="ghost" className="w-full justify-start"><LogOut className="size-4"/> Dekonekte</Button></form></div>
    </aside>
    <main className="min-w-0">
@@ -57,6 +66,7 @@ export default async function Portal({searchParams}:{searchParams:Promise<{tab?:
     <div className="mx-auto max-w-[1440px] space-y-5 p-4 sm:p-6 lg:p-8">
       <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-medium uppercase tracking-widest text-primary">Sant jesyon · Administrasyon prive</p><h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">{currentTab.label}</h1><p className="mt-1 text-sm text-muted-foreground">Trading Academy Haïti · Done pedagojik sou sèvè</p></div><span className="flex items-center gap-2 text-xs text-muted-foreground"><CalendarDays className="size-4"/>{date(new Date().toISOString())}</span></div>
       {(!students||!overview)&&<p role="alert" className="rounded-xl border border-destructive/50 bg-destructive/5 p-3 text-sm">Kèk done pa disponib. Nou pa ranplase yo ak chif envante. Rafrechi paj la.</p>}
+      {['editor','groups','calendar','exams','notifications'].includes(tab)&&<LmsAdminPanel tab={tab} students={students??[]}/>}
       {tab==='overview'&&<>
        <section className="relative overflow-hidden rounded-2xl border border-primary/30 bg-gradient-to-br from-primary/15 via-card to-card p-5 sm:p-7"><p className="text-xs font-semibold uppercase tracking-widest text-primary">Akademi · Operasyon</p><h2 className="mt-2 text-2xl font-semibold">Bonjou, Administratè.</h2><p className="mt-2 max-w-xl text-sm text-muted-foreground">Swiv enskripsyon, aprantisaj ak demann sipò. Tout valè yo soti nan bazdone a; simulation sèlman.</p><div className="mt-4 flex flex-wrap gap-2"><Button asChild><Link href={href('students')}><UserRoundPlus className="size-4"/> Jere elèv</Link></Button><Button asChild variant="outline"><Link href={href('announcements')}><Megaphone className="size-4"/> Pibliye anons</Link></Button></div></section>
        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4"><Metric label="Tout elèv" value={students?.length} icon={Users} note="Kont anrejistre"/><Metric label="Kont aktif" value={count} icon={UserRoundPlus} note="Pa kantite moun sou entènèt"/><Metric label="Pwogrè mwayèn" value={completion===undefined?undefined:completion+'%'} icon={GraduationCap} note="8 nivo × elèv aktif"/><Metric label="PIN an atant" value={pending} icon={KeyRound} note="Demann pou trete"/></div>
