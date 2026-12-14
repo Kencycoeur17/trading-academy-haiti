@@ -1,12 +1,11 @@
 import {after} from 'next/server'
-import {type JsonWebKey} from 'node:crypto'
 import {sql,currentSession,pushSessionHash} from './server'
-import {safePushEndpoint,newPushKey,publicPushKey,vapidAuthorization} from './push-protocol'
+import {safePushEndpoint,newPushKey,publicPushKey,vapidAuthorization,type VapidJwk} from './push-protocol'
 const scope=()=>process.env.VERCEL_ENV==='production'?'production':process.env.VERCEL_URL?'preview:'+process.env.VERCEL_URL:'local'
 const subject='https://trading.braintechkensolutions.com/'
 const LIMIT=50
 type Audience={role:'admin'}|{role:'student';student?:string;group?:string}
-async function key(){const [r]=await sql()<{jwk:JsonWebKey;enabled:boolean}[]>`SELECT jwk,enabled FROM academy_private.lms_push_keys WHERE scope=${scope()}`;return r}
+async function key(){const [r]=await sql()<{jwk:VapidJwk;enabled:boolean}[]>`SELECT jwk,enabled FROM academy_private.lms_push_keys WHERE scope=${scope()}`;return r}
 export async function pushStatus(endpoint?:string){const s=await currentSession();if(!s)throw Error('forbidden');const k=await key();const hash=await pushSessionHash();const [device]=endpoint&&safePushEndpoint(endpoint)&&hash?await sql()`SELECT endpoint FROM academy_private.lms_push_devices WHERE endpoint=${endpoint} AND scope=${scope()} AND token_hash=${hash}`:[];return {enabled:k?.enabled??false,publicKey:k?.enabled?publicPushKey(k.jwk):null,registered:!!device,admin:s.role==='admin'}}
 export async function setPushEnabled(enabled:boolean){if((await currentSession())?.role!=='admin')throw Error('forbidden')
  if(enabled){const k=newPushKey();await sql()`INSERT INTO academy_private.lms_push_keys(scope,jwk,enabled) VALUES(${scope()},${sql().json(k)},true) ON CONFLICT(scope) DO UPDATE SET enabled=true`}
