@@ -2,7 +2,7 @@ import {randomUUID} from 'node:crypto'
 import {sql,currentSession} from './server'
 import {grade,validCourse,validUuid,validDate,publicQuestions,type LmsCourse,type LmsQuestion} from './lms-model'
 import {makeExam} from './lms-exam'
-export type CourseRow={id:string;draft:LmsCourse;published:LmsCourse|null;version:number;updated_at:string;archived_at:string|null}
+export type CourseRow={id:string;source_key:string|null;draft:LmsCourse;published:LmsCourse|null;version:number;updated_at:string;archived_at:string|null}
 export type Group={id:string;name:string;description:string;starts_on:string;ends_on:string;status:string;members:number}
 export type Event={id:string;group_id:string|null;group_name:string|null;title:string;description:string;kind:string;starts_at:string;ends_at:string;canceled_at:string|null}
 export type Exam={id:string;student_id:string;alias:string;status:string;score:number|null;total:number;started_at:string;submitted_at:string|null;reviewed_at:string|null;review_note:string|null;certificate_id:string|null;certificate_alias:string|null}
@@ -10,8 +10,8 @@ export type Notice={item:string;title:string;body:string;at:string;unread:boolea
 const get=(f:FormData,k:string)=>String(f.get(k)??'').trim()
 const id=(f:FormData,k='id')=>{const v=get(f,k);if(!validUuid(v))throw Error('invalid id');return v}
 const requireAdmin=async()=>{if((await currentSession())?.role!=='admin')throw Error('forbidden')}
-export async function adminCourses(){await requireAdmin();return sql()<CourseRow[]>`SELECT id,draft,published,version,updated_at::text,archived_at::text FROM academy_private.lms_courses ORDER BY updated_at DESC LIMIT 200`}
-export async function publishedCourses(){return sql()<{id:string;content:LmsCourse;version:number}[]>`SELECT id,published AS content,version FROM academy_private.lms_courses WHERE published IS NOT NULL AND archived_at IS NULL ORDER BY published_at DESC LIMIT 200`}
+export async function adminCourses(){await requireAdmin();return sql()<CourseRow[]>`SELECT id,source_key,draft,published,version,updated_at::text,archived_at::text FROM academy_private.lms_courses ORDER BY updated_at DESC LIMIT 200`}
+export async function publishedCourses(){return sql()<{id:string;content:LmsCourse;version:number}[]>`SELECT id,published AS content,version FROM academy_private.lms_courses WHERE source_key IS NULL AND published IS NOT NULL AND archived_at IS NULL ORDER BY published_at DESC LIMIT 200`}
 export async function adminGroups(){await requireAdmin();return sql()<Group[]>`SELECT g.id,g.name,g.description,g.starts_on::text,g.ends_on::text,g.status,count(m.student_id)::int members FROM academy_private.lms_groups g LEFT JOIN academy_private.lms_members m ON m.group_id=g.id GROUP BY g.id ORDER BY starts_on DESC LIMIT 100`}
 export async function members(){await requireAdmin();return sql()<{student_id:string;group_id:string}[]>`SELECT student_id,group_id FROM academy_private.lms_members`}
 export async function calendar(student?:string){const s=await currentSession();if(s?.role!=='admin'&&(!student||s?.student_id!==student))throw Error('forbidden');return sql()<Event[]>`SELECT e.id,e.group_id,g.name group_name,e.title,e.description,e.kind,e.starts_at::text,e.ends_at::text,e.canceled_at::text FROM academy_private.lms_events e LEFT JOIN academy_private.lms_groups g ON g.id=e.group_id WHERE ${!student} OR (e.group_id IS NULL OR EXISTS(SELECT 1 FROM academy_private.lms_members m WHERE m.group_id=e.group_id AND m.student_id=${student??null})) ORDER BY e.starts_at DESC LIMIT 200`}
@@ -30,12 +30,12 @@ export async function adminMutation(f:FormData){
  if(action==='course-save'){
   const raw=get(f,'content');if(raw.length>60000)throw Error('size')
   const content:unknown=JSON.parse(raw);if(!validCourse(content))throw Error('invalid course')
-  const existing=get(f,'id');if(existing){if(!validUuid(existing))throw Error('id');await sql()`UPDATE academy_private.lms_courses SET draft=${sql().json(content)},updated_at=now() WHERE id=${existing}`}
-  else await sql()`INSERT INTO academy_private.lms_courses(id,draft) VALUES(${randomUUID()},${sql().json(content)})`
+  const existing=get(f,'id');if(existing){if(!validUuid(existing))throw Error('id');const [previous]=await sql()<{source_key:string|null}[]>`SELECT source_key FROM academy_private.lms_courses WHERE id=${existing}`;if(!previous||previous.source_key?.startsWith('level-')&&content.questions.length<8)throw Error('core requires eight questions');await sql()`UPDATE academy_private.lms_courses SET draft=${sql().json(content)},updated_at=now() WHERE id=${existing}`}
+  else {if(content.questions.length<3)throw Error('three questions');await sql()`INSERT INTO academy_private.lms_courses(id,draft) VALUES(${randomUUID()},${sql().json(content)})`}
  }else if(action==='course-publish'){
   const course=id(f)
   await sql().begin(async tx=>{const [r]=await tx<{draft:LmsCourse}[]>`SELECT draft FROM academy_private.lms_courses WHERE id=${course} FOR UPDATE`;if(!r||!validCourse(r.draft))throw Error('invalid course');await tx`UPDATE academy_private.lms_courses SET published=draft,version=version+1,published_at=now(),updated_at=now(),archived_at=NULL WHERE id=${course}`})
- }else if(action==='course-archive'){await sql()`UPDATE academy_private.lms_courses SET archived_at=now() WHERE id=${id(f)}`}
+ }else if(action==='course-archive'){await sql()`UPDATE academy_private.lms_courses SET archived_at=now() WHERE id=${id(f)} AND source_key IS NULL`}
  else if(action==='group-create'){
  const name=get(f,'name'),description=get(f,'description'),start=get(f,'start'),end=get(f,'end')
  if(name.length<3||name.length>80||description.length>500||!validDate(start)||!validDate(end)||end<start)throw Error('invalid group')

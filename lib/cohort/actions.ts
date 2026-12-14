@@ -3,7 +3,8 @@
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 import { closeStudent, createStudent, currentSession, configured, adminConfigured, pinConfigured, login, logout, recordQuiz, registerStudent, registrationConfigured, rotateStudentCode, setFeatureConsent, requestPinRecovery, closeRecovery, setRegistrationOpen, reopenStudent, publishAnnouncement, archiveAnnouncement } from './server'
-import { gradeLesson } from './grade'
+import { coreCourse } from './legacy-courses'
+import { grade } from './lms-model'
 import { validNotice } from './admin-reports'
 
 type FormState = { error?: string; code?: string; success?: string; reference?: string }
@@ -84,11 +85,14 @@ export async function featureConsent(data:FormData) {
   revalidatePath('/app/espace-eleve')
 }
 
-export async function submitCohortQuiz(level:number, answers:unknown) {
+export async function submitCohortQuiz(level:number, answers:unknown, version=0) {
   try {
     const s = await currentSession()
     if (s?.role !== 'student' || !s.student_id) return {status:'failed' as const}
-    const result = gradeLesson(level,answers)
+    if(!Number.isInteger(level)||level<0||level>7)return {status:'failed' as const}
+    const published=await coreCourse(level)
+    if(published.version!==version)return {status:'failed' as const}
+    const result = grade(published.course.questions,answers)
     if (!result) return {status:'failed' as const}
     if (!await recordQuiz(s.student_id,level,result)) return {status:'failed' as const}
     revalidatePath('/app/espace-eleve')

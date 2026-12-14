@@ -5,13 +5,13 @@ import { Button } from '@/components/ui/button'
 import { submitCohortQuiz } from '@/lib/cohort/actions'
 
 type Question = { id:string; prompt:string; options:string[] }
-export function VerifiedQuiz({level,questions}:{level:number;questions:Question[]}) {
+export function VerifiedQuiz({level,questions,version=0}:{level:number;questions:Question[];version?:number}) {
   const [answers,setAnswers] = useState<Record<string,number>>({})
   const [result,setResult] = useState<Awaited<ReturnType<typeof submitCohortQuiz>>|null>(null)
   const [pending,start] = useTransition()
   function submit(e:FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    start(async()=>{try { setResult(await submitCohortQuiz(level,questions.map(q=>answers[q.id]))) } catch {setResult({status:'failed'})}})
+    start(async()=>{try { setResult(await submitCohortQuiz(level,questions.map(q=>answers[q.id]),version)) } catch {setResult({status:'failed'})}})
   }
   if (result?.status === 'graded' && result.passed) return <p role="status" className="rounded-xl border border-primary p-4">Bravo! {result.score}/{result.total}. Nivo {level} valide sou kont ou.</p>
   return <form onSubmit={submit} className="grid gap-4">

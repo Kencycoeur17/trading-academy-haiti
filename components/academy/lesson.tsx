@@ -8,11 +8,11 @@ import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { PageHeader } from '@/components/page-header'
 import { QuizRunner, newId } from '@/components/quiz/quiz-runner'
-import { COURSES, passed } from '@/lib/content'
+import { COURSES, passed, type Course } from '@/lib/content'
 import { logActivity, update, useAppState } from '@/lib/store/store'
 
-export function Lesson({ level }: { level: number }) {
-  const c = COURSES[level]
+export function Lesson({ level, course }: { level: number; course?:Course }) {
+  const c = course??COURSES[level]
   const s = useAppState()
   const [showCorrection, setShowCorrection] = useState(false)
   const [note, setNote] = useState('')
