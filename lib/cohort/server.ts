@@ -20,7 +20,7 @@ export function configured() {
 }
 function sql() {
   if (!configured()) throw new Error('Academy cohort is not configured')
-  return (connection ??= postgres(process.env.ACADEMY_DATABASE_URL!, { max: 2, prepare: false, connect_timeout: 5, idle_timeout: 15 }))
+  return (connection ??= postgres(process.env.ACADEMY_DATABASE_URL!, { max: 2, prepare: false, ssl: 'require', connect_timeout: 5, idle_timeout: 15 }))
 }
 
 export async function currentSession() {
@@ -29,7 +29,7 @@ export async function currentSession() {
   if (!token || !validCode(token)) return null
   const [row] = await sql()<{role: Role; student_id: string | null; alias: string | null; adult_confirmed: boolean | null; feature_opt_in: boolean | null}[]>`
     SELECT s.role, s.student_id, p.alias, p.adult_confirmed, p.feature_opt_in
-    FROM academy_sessions s LEFT JOIN academy_students p ON s.student_id = p.id
+    FROM academy_private.academy_sessions s LEFT JOIN academy_private.academy_students p ON s.student_id = p.id
     WHERE s.token_hash = ${hash(token)} AND s.expires_at > now() AND (s.role = 'admin' OR p.active)
   `
   return row ?? null
@@ -48,11 +48,11 @@ export async function login(role: Role, code: string) {
     else return false
     // Shared, persistent limiter: no per-instance memory or untrusted proxy header.
     const [attempt] = await sql()<{attempts:number}[]>`
-      INSERT INTO academy_login_limits (bucket, window_start, attempts)
+      INSERT INTO academy_private.academy_login_limits AS limits (bucket, window_start, attempts)
       VALUES ('student', date_trunc('minute', now()), 1)
       ON CONFLICT (bucket) DO UPDATE SET
-        attempts = CASE WHEN academy_login_limits.window_start = EXCLUDED.window_start
-          THEN LEAST(academy_login_limits.attempts + 1, ${STUDENT_ATTEMPTS_PER_MINUTE + 1}) ELSE 1 END,
+        attempts = CASE WHEN limits.window_start = EXCLUDED.window_start
+          THEN LEAST(limits.attempts + 1, ${STUDENT_ATTEMPTS_PER_MINUTE + 1}) ELSE 1 END,
         window_start = EXCLUDED.window_start
       RETURNING attempts
     `
@@ -64,12 +64,12 @@ export async function login(role: Role, code: string) {
   const loggedIn = await sql().begin(async tx => {
     let id: string | null = null
     if (role === 'student') {
-      const [student] = await tx<{id:string}[]>`SELECT id FROM academy_students WHERE access_hash = ${studentHash!} AND active FOR UPDATE`
+      const [student] = await tx<{id:string}[]>`SELECT id FROM academy_private.academy_students WHERE access_hash = ${studentHash!} AND active FOR UPDATE`
       if (!student) return false
       id = student.id
     }
-    if (oldToken && validCode(oldToken)) await tx`DELETE FROM academy_sessions WHERE token_hash = ${hash(oldToken)}`
-    await tx`INSERT INTO academy_sessions (token_hash,student_id,role,expires_at)
+    if (oldToken && validCode(oldToken)) await tx`DELETE FROM academy_private.academy_sessions WHERE token_hash = ${hash(oldToken)}`
+    await tx`INSERT INTO academy_private.academy_sessions (token_hash,student_id,role,expires_at)
       VALUES (${hash(token)},${id},${role},${new Date(Date.now() + info[role]*1000)})`
     return true
   })
@@ -81,7 +81,7 @@ export async function login(role: Role, code: string) {
 export async function logout() {
   const jar = await cookies()
   const token = jar.get(SESSION)?.value
-  if (configured() && token && validCode(token)) await sql()`DELETE FROM academy_sessions WHERE token_hash = ${hash(token)}`
+  if (configured() && token && validCode(token)) await sql()`DELETE FROM academy_private.academy_sessions WHERE token_hash = ${hash(token)}`
   jar.set(SESSION, '', { httpOnly:true, secure:true, sameSite:'strict', path:'/', maxAge:0 })
 }
 
@@ -91,7 +91,7 @@ export async function createStudent(raw: string, adult: boolean) {
   if (!pinConfigured()) throw new Error('PIN secret not configured')
   for (let i=0; i<5; i++) {
     const code = generatePin()
-    const rows = await sql()`INSERT INTO academy_students (id, alias, access_hash, adult_confirmed)
+    const rows = await sql()`INSERT INTO academy_private.academy_students (id, alias, access_hash, adult_confirmed)
       VALUES (${randomUUID()},${alias},${pinHash(code, process.env.ACADEMY_PIN_PEPPER!)},${adult})
       ON CONFLICT (access_hash) DO NOTHING RETURNING id`
     if (rows.length) return code
@@ -103,17 +103,17 @@ export async function rotateStudentCode(id: string) {
   if (!pinConfigured()) throw new Error('PIN secret not configured')
   const code = generatePin()
   return await sql().begin(async tx=>{
-    const rows=await tx`UPDATE academy_students SET access_hash=${pinHash(code, process.env.ACADEMY_PIN_PEPPER!)} WHERE id=${id} AND active RETURNING id`
+    const rows=await tx`UPDATE academy_private.academy_students SET access_hash=${pinHash(code, process.env.ACADEMY_PIN_PEPPER!)} WHERE id=${id} AND active RETURNING id`
     if (!rows.length) return null
-    await tx`DELETE FROM academy_sessions WHERE student_id=${id}`
+    await tx`DELETE FROM academy_private.academy_sessions WHERE student_id=${id}`
     return code
   })
 }
 
 export async function closeStudent(id: string) {
   await sql().begin(async tx=>{
-    await tx`UPDATE academy_students SET active=false, feature_opt_in=false WHERE id=${id}`
-    await tx`DELETE FROM academy_sessions WHERE student_id=${id}`
+    await tx`UPDATE academy_private.academy_students SET active=false, feature_opt_in=false WHERE id=${id}`
+    await tx`DELETE FROM academy_private.academy_sessions WHERE student_id=${id}`
   })
 }
 
@@ -122,29 +122,44 @@ export async function listStudents() {
     SELECT s.id,s.alias,s.active,s.adult_confirmed,s.feature_opt_in,
       COALESCE(array_agg(p.level ORDER BY p.level) FILTER (WHERE p.level IS NOT NULL), ARRAY[]::smallint[]) AS levels,
       max(p.completed_at)::text AS last_completed
-    FROM academy_students s LEFT JOIN academy_progress p ON s.id=p.student_id
+    FROM academy_private.academy_students s LEFT JOIN academy_private.academy_progress p ON s.id=p.student_id
     GROUP BY s.id ORDER BY s.active DESC, lower(s.alias),s.id
   `
 }
 
-export async function recordPass(id:string, level:number) {
-  await sql()`INSERT INTO academy_progress (student_id,level)
-    SELECT id,${level} FROM academy_students WHERE id=${id} AND active ON CONFLICT DO NOTHING`
+export async function recordQuiz(id:string, level:number, result:{score:number;total:number;passed:boolean}) {
+  const percent = Math.floor(result.score * 100 / result.total)
+  return sql().begin(async tx=>{
+    const [student] = await tx`SELECT id FROM academy_private.academy_students WHERE id=${id} AND active FOR UPDATE`
+    if (!student) return false
+    await tx`INSERT INTO academy_private.academy_quiz_summary AS q (student_id,level,attempts,best_percent,last_percent)
+      VALUES (${id},${level},1,${percent},${percent})
+      ON CONFLICT (student_id,level) DO UPDATE SET attempts=LEAST(q.attempts,2147483646)+1,
+        best_percent=GREATEST(q.best_percent,EXCLUDED.best_percent),last_percent=EXCLUDED.last_percent,last_attempt_at=now()`
+    if (result.passed) await tx`INSERT INTO academy_private.academy_progress(student_id,level) VALUES (${id},${level}) ON CONFLICT DO NOTHING`
+    return true
+  })
+}
+
+export async function studentQuizSummary(id:string) {
+  return sql()<{level:number;attempts:number;best_percent:number;last_percent:number;last_attempt_at:string}[]>`
+    SELECT level,attempts,best_percent,last_percent,last_attempt_at::text
+    FROM academy_private.academy_quiz_summary WHERE student_id=${id} ORDER BY last_attempt_at DESC`
 }
 
 export async function setFeatureConsent(id: string, enabled:boolean) {
-  await sql()`UPDATE academy_students SET feature_opt_in=${enabled}
+  await sql()`UPDATE academy_private.academy_students SET feature_opt_in=${enabled}
     WHERE id=${id} AND active AND (adult_confirmed OR NOT ${enabled})`
 }
 
 export async function studentLevels(id:string) {
-  return (await sql()<{level:number}[]>`SELECT level FROM academy_progress WHERE student_id=${id} ORDER BY level`).map(row=>row.level)
+  return (await sql()<{level:number}[]>`SELECT level FROM academy_private.academy_progress WHERE student_id=${id} ORDER BY level`).map(row=>row.level)
 }
 
 export async function featuredStudents() {
   return sql()<{alias:string;levels:number[]}[]>`
     SELECT s.alias, array_agg(p.level ORDER BY p.level) AS levels
-    FROM academy_students s INNER JOIN academy_progress p ON s.id=p.student_id
+    FROM academy_private.academy_students s INNER JOIN academy_private.academy_progress p ON s.id=p.student_id
     WHERE s.active AND s.adult_confirmed AND s.feature_opt_in
     GROUP BY s.id HAVING count(*) >= 2 ORDER BY count(*) DESC, lower(s.alias),s.id LIMIT 12
   `

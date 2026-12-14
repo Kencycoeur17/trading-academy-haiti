@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Recognition } from '@/components/cohort/recognition'
 import { SignInForm } from '@/components/cohort/forms'
 import { featureConsent, signOut } from '@/lib/cohort/actions'
-import { configured, currentSession, featuredStudents, studentLevels } from '@/lib/cohort/server'
+import { configured, currentSession, featuredStudents, studentLevels, studentQuizSummary } from '@/lib/cohort/server'
 import { normalizePublicAlias, selectFeatured } from '@/lib/cohort/recognition'
 import { COURSES } from '@/lib/content'
 
@@ -25,9 +25,11 @@ export default async function StudentSpace() {
     </section>
   </div>
 
-  const result = await Promise.all([studentLevels(user.student_id),featuredStudents()]).catch(()=>null)
+  const result = await Promise.all([studentLevels(user.student_id),featuredStudents(),studentQuizSummary(user.student_id)]).catch(()=>null)
   if (!result) return <p role="alert">Nou pa ka chaje pwogrè w la. Eseye pita.</p>
-  const [levels,candidates] = result
+  const [levels,candidates,quiz] = result
+  const attempts = quiz.reduce((n,q)=>n+q.attempts,0)
+  const bestAverage = quiz.length ? Math.round(quiz.reduce((n,q)=>n+q.best_percent,0)/quiz.length) : null
   const featured = selectFeatured(candidates.map(x=>({publicAlias:x.alias,completedLevels:x.levels,featureOptIn:true,isMinor:false})))
   const next = COURSES.find(c=>!levels.includes(c.level))
   const percent = Math.round(levels.length / COURSES.length * 100)
@@ -44,7 +46,16 @@ export default async function StudentSpace() {
       <h2 className="text-xl font-semibold">{next ? next.title : 'Felisitasyon pou travay ou!'}</h2>
       <p className="text-sm text-muted-foreground">{next ? next.goal : 'Kontinye revize ak pratike san risk reyèl.'}</p>
       <div className="flex flex-wrap gap-2">{next && <><Button asChild><Link href={`/app/academy/${next.level}`}>Kontinye leson an</Link></Button><Button asChild variant="outline"><Link href={`/app/espace-eleve/${next.level}`}>Pran quiz la</Link></Button></>}<Button asChild variant="outline"><Link href="/app/calendar"><CalendarDays className="size-4"/> Kalandriye</Link></Button><Button asChild variant="outline"><Link href="/app/lab"><FlaskConical className="size-4"/> Trading Lab</Link></Button></div>
-      <p className="text-xs text-muted-foreground">Kalandriye ak laboratwa rete sou aparèy sa a. Se nivo valide sou sèvè a ki antre nan kont ou.</p>
+      <p className="text-xs text-muted-foreground">Kalandriye ak laboratwa rete sou aparèy sa a. Nivo valide ak rezilta quiz yo senkronize ak kont ou.</p>
+    </section>
+    <section className="space-y-4 rounded-2xl border bg-card p-5">
+      <div><h2 className="text-xl font-semibold">Rezilta quiz mwen</h2><p className="text-sm text-muted-foreground">Rezilta prive, korije epi anrejistre sou sèvè a.</p></div>
+      <div className="grid grid-cols-2 gap-3">
+        <div className="rounded-xl bg-muted p-4"><p className="text-sm text-muted-foreground">Kantite tantativ</p><p className="mt-1 text-2xl font-semibold tabular-nums">{attempts}</p></div>
+        <div className="rounded-xl bg-muted p-4"><p className="text-sm text-muted-foreground">Mwayèn pi bon nòt pa nivo</p><p className="mt-1 text-2xl font-semibold tabular-nums">{bestAverage===null?'—':bestAverage+'%'}</p></div>
+      </div>
+      {quiz.length ? <ul className="divide-y">{quiz.map(q=><li key={q.level} className="flex flex-wrap items-center justify-between gap-2 py-3"><div><Link href={`/app/espace-eleve/${q.level}`} className="font-medium underline">Nivo {q.level} · {COURSES.find(c=>c.level===q.level)?.title}</Link><p className="text-xs text-muted-foreground">{q.attempts} tantativ · {new Intl.DateTimeFormat('fr-HT',{dateStyle:'medium',timeZone:'America/Port-au-Prince'}).format(new Date(q.last_attempt_at))}</p></div><div className="text-right text-sm"><p>Pi bon: <strong>{q.best_percent}%</strong></p><p className="text-muted-foreground">Dènye: {q.last_percent}%</p></div></li>)}</ul> : <p className="rounded-xl bg-muted p-3 text-sm">Ou poko pran quiz sou kont ou. Kòmanse ak premye nivo a.</p>}
+      <p className="text-xs text-muted-foreground">Mwayèn sa a konte sèlman nivo ou te eseye yo. Li pa yon sètifika.</p>
     </section>
     <Recognition completedLevels={levels} featured={featured}/>
     {user.adult_confirmed && normalizePublicAlias(user.alias ?? '') && <form action={featureConsent} className="space-y-3 rounded-xl border p-4">

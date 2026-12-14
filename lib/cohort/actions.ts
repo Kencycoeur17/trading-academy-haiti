@@ -2,7 +2,7 @@
 
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
-import { closeStudent, createStudent, currentSession, configured, pinConfigured, login, logout, recordPass, rotateStudentCode, setFeatureConsent } from './server'
+import { closeStudent, createStudent, currentSession, configured, pinConfigured, login, logout, recordQuiz, rotateStudentCode, setFeatureConsent } from './server'
 import { gradeLesson } from './grade'
 
 type FormState = { error?: string; code?: string }
@@ -67,10 +67,9 @@ export async function submitCohortQuiz(level:number, answers:unknown) {
     if (s?.role !== 'student' || !s.student_id) return {status:'failed' as const}
     const result = gradeLesson(level,answers)
     if (!result) return {status:'failed' as const}
-    if (result.passed) {
-      await recordPass(s.student_id,level)
-      revalidatePath('/app/espace-eleve')
-    }
+    if (!await recordQuiz(s.student_id,level,result)) return {status:'failed' as const}
+    revalidatePath('/app/espace-eleve')
+    revalidatePath('/academy-portal')
     return {status:'graded' as const,...result}
   } catch { return {status:'failed' as const} }
 }
