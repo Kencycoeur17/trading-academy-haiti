@@ -1,3 +1,4 @@
+export const dynamic='force-dynamic'
 import {currentSession} from '@/lib/cohort/server'
 import {redirect} from 'next/navigation'
 import { AppShell } from '@/components/shell/app-shell'

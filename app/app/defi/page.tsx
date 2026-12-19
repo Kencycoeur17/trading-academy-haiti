@@ -8,10 +8,12 @@ import { useLanguage } from '@/components/studio/language'
 import { shuffle } from '@/components/quiz/quiz-runner'
 import { COURSES } from '@/lib/content'
 import { Button } from '@/components/ui/button'
-const key = 'ta-practice-v1'
+import {useContext} from 'react'
+import {ProfileContext} from '@/components/shell/app-shell'
 type History = Record<string, boolean>
 type Step = { id: number; order: number[] }
 export default function Practice() {
+  const key='ta-practice-v1:'+useContext(ProfileContext)
   const { t, fr } = useLanguage()
   const bank = [...scenarios(fr), ...vocabulary(fr)]
   const [daily, setDaily] = useState<ReturnType<typeof dailyPractice> | null>(null)
@@ -38,7 +40,7 @@ export default function Practice() {
     const n = new URLSearchParams(location.search).get('level')
     if (n && /^[0-7]$/.test(n)) select(+n)
     return () => window.removeEventListener('focus', refresh)
-  }, [])
+  }, [key])
   const pool = bank.map((_, i) => i).filter((i) => level === -1 || Math.floor((i % 24) / 3) === level)
   const retry = pool.filter((i) => record[bank[i].id] === false)
   const mastered = pool.filter((i) => record[bank[i].id] === true).length

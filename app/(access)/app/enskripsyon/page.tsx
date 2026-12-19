@@ -1,3 +1,4 @@
+export const dynamic='force-dynamic'
 import {registrationOpen,currentSession} from '@/lib/cohort/server'
 import {redirect} from 'next/navigation'
 import {Account} from '@/components/cohort/registration-form'

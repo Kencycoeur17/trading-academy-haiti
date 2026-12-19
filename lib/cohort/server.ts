@@ -1,4 +1,4 @@
-import {credential,digest} from './member'
+import {credential,digest,normalizePhone} from './member'
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { cookies } from 'next/headers'
 import postgres from 'postgres'
@@ -47,15 +47,17 @@ export async function setRegistrationOpen(open:boolean) {
   })
 }
 export async function requestPinRecovery(raw:string) {
-  const alias=normalizeStudentAlias(raw)
-  if (!alias || !configured()) return null
+  const phone=normalizePhone(raw)
+  const alias=phone?null:normalizeStudentAlias(raw)
+  if ((!alias&&!phone) || !configured()) return null
   return sql().begin(async tx=>{
     const [quota]=await tx<{attempts:number}[]>`INSERT INTO academy_private.academy_login_limits AS limits(bucket,window_start,attempts)
       VALUES('recovery',date_trunc('day',now(),'America/Port-au-Prince'),1)
       ON CONFLICT(bucket) DO UPDATE SET attempts=CASE WHEN limits.window_start=EXCLUDED.window_start THEN LEAST(limits.attempts+1,51) ELSE 1 END,window_start=EXCLUDED.window_start RETURNING attempts`
     if (!quota || quota.attempts>50) return null
     const id=randomUUID()
-    await tx`INSERT INTO academy_private.academy_recovery_requests(id,alias) VALUES(${id},${alias})`
+    const ref=phone?(await tx`SELECT alias FROM academy_private.academy_students WHERE active AND phone=${phone}`)[0]?.alias:alias
+    if(ref)await tx`INSERT INTO academy_private.academy_recovery_requests(id,alias) VALUES(${id},${ref})`
     return id
   })
 }
@@ -264,8 +266,8 @@ export async function reopenStudent(id:string) {
 }
 
 export async function listStudents() {
-  return sql()<{id:string;alias:string;active:boolean;adult_confirmed:boolean;feature_opt_in:boolean;levels:number[];last_completed:string|null;created_at:string;attempts:number;best_average:number|null}[]>`
-    SELECT s.id,s.alias,s.active,s.adult_confirmed,s.feature_opt_in,
+  return sql()<{id:string;alias:string;fullname:string|null;active:boolean;adult_confirmed:boolean;feature_opt_in:boolean;levels:number[];last_completed:string|null;created_at:string;attempts:number;best_average:number|null}[]>`
+    SELECT s.id,s.alias,s.first_name||' '||s.last_name as fullname,s.active,s.adult_confirmed,s.feature_opt_in,
       COALESCE(array_agg(p.level ORDER BY p.level) FILTER (WHERE p.level IS NOT NULL), ARRAY[]::smallint[]) AS levels,
       max(p.completed_at)::text AS last_completed,s.created_at::text AS created_at,
       (SELECT COALESCE(sum(q.attempts),0)::int FROM academy_private.academy_quiz_summary q WHERE q.student_id=s.id) AS attempts,

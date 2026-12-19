@@ -55,7 +55,7 @@ export async function initStore(profile?:string) {
     if(saveTimer)clearTimeout(saveTimer)
     PROFILE_KEY=key
     started=false
-    set({status:'loading',state:defaultState()})
+    set({status:'loading',state:defaultState(),migration:null,persistent:true})
   }
   if (started) return
   started = true
@@ -68,7 +68,7 @@ export async function initStore(profile?:string) {
 
     let legacyRaw: string | null = null
     try {
-      legacyRaw = localStorage.getItem(LEGACY_KEY)
+      if (!profile) legacyRaw = localStorage.getItem(LEGACY_KEY)
     } catch {}
     if (legacyRaw) {
       try {

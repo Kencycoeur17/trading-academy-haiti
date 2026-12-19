@@ -24,7 +24,8 @@ export async function myLms(){const s=await currentSession();if(s?.role!=='stude
  const [attempt]=await sql()<{id:string;questions:LmsQuestion[];expires_at:string|null}[]>`SELECT id,questions,expires_at::text FROM academy_private.lms_exams WHERE student_id=${student} AND status='started'`
  const practices=await sql()<{title:string;version:number;attempts:number;best_percent:number;last_percent:number}[]>`SELECT COALESCE(v.content->>'title',c.published->>'title',c.draft->>'title') AS title,p.version,p.attempts,p.best_percent,p.last_percent FROM academy_private.lms_practice p JOIN academy_private.lms_courses c ON c.id=p.course_id LEFT JOIN academy_private.lms_course_versions v ON v.course_id=p.course_id AND v.version=p.version WHERE p.student_id=${student} ORDER BY p.updated_at DESC LIMIT 100`
  const [levels]=await sql()<{n:number}[]>`SELECT count(*)::int n FROM academy_private.academy_progress WHERE student_id=${student}`
- return {group,exams,practices,attempt:attempt?{id:attempt.id,questions:publicQuestions(attempt.questions),expiresAt:attempt.expires_at}:null,eligible:levels?.n===8,events:await calendar(student)}
+ const [account]=await sql()`SELECT phone IS NOT NULL AND verified_at IS NULL AS pending FROM academy_private.academy_students WHERE id=${student}`
+ return {pendingMail:account.pending,group,exams,practices,attempt:attempt?{id:attempt.id,questions:publicQuestions(attempt.questions),expiresAt:attempt.expires_at}:null,eligible:levels?.n===8,events:await calendar(student)}
 }
 export async function adminMutation(f:FormData){
  await requireAdmin();if(get(f,'confirm')!=='on')throw Error('confirm')
@@ -67,7 +68,7 @@ export async function adminMutation(f:FormData){
  const exam=id(f),note=get(f,'note');if(note.length<10||note.length>600)throw Error('review note')
  const practical=Number(get(f,'practical'));if(action==='approve'&&(get(f,'identity')!=='on'||get(f,'practical')===''||!Number.isInteger(practical)||practical<80||practical>100))throw Error('practical')
  const rows=action==='approve'
- ?await sql()`UPDATE academy_private.lms_exams e SET status='approved',reviewed_at=now(),review_note=${note},practical_score=${practical}::smallint,identity_verified=true,certificate_id=${randomUUID()}::uuid,certificate_alias=COALESCE(s.first_name||' '||s.last_name,s.alias) FROM academy_private.academy_students s WHERE e.id=${exam} AND e.student_id=s.id AND e.status='pending' AND e.score*100>=80*e.total AND s.active RETURNING e.id`
+ ?await sql()`UPDATE academy_private.lms_exams e SET status='approved',reviewed_at=now(),review_note=${note},practical_score=${practical}::smallint,identity_verified=true,certificate_id=${randomUUID()}::uuid,certificate_alias=COALESCE(s.first_name||' '||s.last_name,s.alias) FROM academy_private.academy_students s WHERE e.id=${exam} AND e.student_id=s.id AND e.status='pending' AND e.score*100>=80*e.total AND s.active AND (s.phone IS NULL OR s.verified_at IS NOT NULL) RETURNING e.id`
  :action==='reject'
  ?await sql()`UPDATE academy_private.lms_exams e SET status='rejected',reviewed_at=now(),review_note=${note} WHERE e.id=${exam} AND e.status='pending' RETURNING e.id`
  :await sql()`UPDATE academy_private.lms_exams SET status='revoked',reviewed_at=now(),review_note=${note} WHERE id=${exam} AND status='approved' RETURNING id`

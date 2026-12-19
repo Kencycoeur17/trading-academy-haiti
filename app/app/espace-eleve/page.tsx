@@ -43,7 +43,7 @@ export default async function StudentSpace({searchParams}:{searchParams:Promise<
   const percent = Math.round(levels.length / COURSES.length * 100)
   return <div className="academy-student mx-auto w-full min-w-0 max-w-6xl space-y-6">
     <header className="flex flex-wrap items-center justify-between gap-3">
-      <div><p className="text-sm text-primary"><Text ht="Espas elèv" fr="Espace élève"/></p><h1 className="break-all text-3xl font-semibold"><Text ht="Bonjou," fr="Bonjour,"/> {user.alias}</h1></div>
+      <div><p className="text-sm text-primary"><Text ht="Espas elèv" fr="Espace élève"/></p><h1 className="break-all text-3xl font-semibold"><Text ht="Bonjou," fr="Bonjour,"/> {profile.first_name||user.alias}</h1></div>
       <div className="flex flex-wrap gap-2"><LiveBell role="student" initial={unread}/><form action={signOut}><Button variant="outline"><Text ht="Dekonekte" fr="Déconnexion"/></Button></form></div>
     </header>
     <Missions levels={levels} days={days.map(d=>d.day)} today={dailyPractice(new Date()).local} attempted={quiz.length} perfect={quiz.filter(q=>q.best_percent===100).length}/>
