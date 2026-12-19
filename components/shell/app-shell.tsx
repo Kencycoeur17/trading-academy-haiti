@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { createContext, useEffect, useState } from 'react'
 import { initStore, useStore } from '@/lib/store/store'
 import { Sidebar } from './sidebar'
 import { MobileNav } from './mobile-nav'
@@ -9,18 +9,19 @@ import { MigrationNotice } from './migration-notice'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 
+export const ProfileContext=createContext('')
 const COLLAPSE_KEY = 'ta-sidebar-collapsed'
 
-export function AppShell({ children }: { children: React.ReactNode }) {
+export function AppShell({ children,profile }: {profile:string; children: React.ReactNode }) {
   const { status, persistent } = useStore()
   const [collapsed, setCollapsed] = useState(false)
 
   useEffect(() => {
-    initStore()
+    initStore(profile)
     try {
       setCollapsed(localStorage.getItem(COLLAPSE_KEY) === '1')
     } catch {}
-  }, [])
+  }, [profile])
 
   const toggle = () => {
     setCollapsed((c) => {
@@ -46,7 +47,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </p>
           )}
           <MigrationNotice />
-          {status === 'loading' ? <ShellSkeleton /> : children}
+          {status === 'loading' ? <ShellSkeleton /> : <ProfileContext.Provider key={profile} value={profile}>{children}</ProfileContext.Provider>}
         </main>
       </div>
       <MobileNav />

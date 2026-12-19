@@ -10,6 +10,7 @@ const DOCS: Record<string, Doc> = {
   privacy: {
     title: 'Politik konfidansyalite',
     sections: [
+      { h: 'Kont elèv', p: 'Nou sere prenon, siyati, telefòn, imel ak pwogrè pou aksè, sipò ak sètifika. Resend resevwa imel la pou voye kòd verifikasyon. Kontak WhatsApp opsyonèl. Ou ka retire konsantman ou nan espas elèv la. Sètifika piblik la pa montre non ou.' },
       { h: 'Done nou kolekte', p: 'Nan mòd envite, nou pa kolekte okenn done sou sèvè. Pwogrè, jounal, nòt, bidjè ak sesyon Lab ou sove sèlman sou aparèy ou (IndexedDB nan navigatè a).' },
       { h: 'Kesyon prive', p: 'Pou elèv ki konekte, nou anrejistre kesyon, sijè, nivo, dat ak repons yo sou sèvè a ansanm ak idantifyan kont lan. Elèv la ak administrasyon an ka wè echanj la. Yon repons pou plizyè moun pa montre kesyon oswa non lòt elèv yo. Pa janm ekri PIN oswa done prive nan mesaj yo.' },
       { h: 'Kaye san entènèt', p: 'Kaye a gen leson piblik ak egzèsis. Dènye repons pratik yo ka rete nan navigatè a sou menm aparèy la, menm si plizyè moun sèvi avè l. Kaye a pa gen mesaj oswa sètifika.' },

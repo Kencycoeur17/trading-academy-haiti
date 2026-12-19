@@ -1,7 +1,7 @@
-export type AdminStudent = {id:string;alias:string;active:boolean;levels:number[];last_completed:string|null;created_at:string;attempts:number;best_average:number|null}
+export type AdminStudent = {id:string;alias:string;fullname?:string|null;active:boolean;levels:number[];last_completed:string|null;created_at:string;attempts:number;best_average:number|null}
 export function studentMatches(s:AdminStudent,query:string) {
   const q=query.trim().toLocaleLowerCase()
-  return s.alias.toLocaleLowerCase().includes(q)||s.id.toLowerCase().includes(q)
+  return !!s.fullname?.toLocaleLowerCase().includes(q)||s.alias.toLocaleLowerCase().includes(q)||s.id.toLowerCase().includes(q)
 }
 export function csvCell(value:string|number|null) {
   let s=String(value??'')

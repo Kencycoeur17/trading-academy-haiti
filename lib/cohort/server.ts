@@ -1,3 +1,4 @@
+import {credential,digest,normalizePhone} from './member'
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { cookies } from 'next/headers'
 import postgres from 'postgres'
@@ -46,15 +47,17 @@ export async function setRegistrationOpen(open:boolean) {
   })
 }
 export async function requestPinRecovery(raw:string) {
-  const alias=normalizeStudentAlias(raw)
-  if (!alias || !configured()) return null
+  const phone=normalizePhone(raw)
+  const alias=phone?null:normalizeStudentAlias(raw)
+  if ((!alias&&!phone) || !configured()) return null
   return sql().begin(async tx=>{
     const [quota]=await tx<{attempts:number}[]>`INSERT INTO academy_private.academy_login_limits AS limits(bucket,window_start,attempts)
       VALUES('recovery',date_trunc('day',now(),'America/Port-au-Prince'),1)
       ON CONFLICT(bucket) DO UPDATE SET attempts=CASE WHEN limits.window_start=EXCLUDED.window_start THEN LEAST(limits.attempts+1,51) ELSE 1 END,window_start=EXCLUDED.window_start RETURNING attempts`
     if (!quota || quota.attempts>50) return null
     const id=randomUUID()
-    await tx`INSERT INTO academy_private.academy_recovery_requests(id,alias) VALUES(${id},${alias})`
+    const ref=phone?(await tx`SELECT alias FROM academy_private.academy_students WHERE active AND phone=${phone}`)[0]?.alias:alias
+    if(ref)await tx`INSERT INTO academy_private.academy_recovery_requests(id,alias) VALUES(${id},${ref})`
     return id
   })
 }
@@ -117,7 +120,7 @@ export async function pushSessionHash(){
  if(!token||!validCode(token))return null
  return s.role==='admin'?adminHash(token):hash(token)
 }
-export async function login(role: Role, code: string) {
+export async function login(role: Role, code: string, phone?:string) {
   if (!configured()) return false
   if (role === 'admin') {
     if (!adminConfigured()) return false
@@ -130,7 +133,9 @@ export async function login(role: Role, code: string) {
   let studentHash: string | undefined
   if (role === 'student') {
     const pin = normalizePin(code)
-    if (pin && pinConfigured()) studentHash = pinHash(pin, process.env.ACADEMY_PIN_PEPPER!)
+    if(phone){
+      if(!/^\d{4,6}$/.test(code))return false
+    }else if (pin && pinConfigured()) studentHash = pinHash(pin, process.env.ACADEMY_PIN_PEPPER!)
     else if (validCode(code)) studentHash = hash(code)
     else return false
     // Shared, persistent limiter: no per-instance memory or untrusted proxy header.
@@ -144,6 +149,11 @@ export async function login(role: Role, code: string) {
       RETURNING attempts
     `
     if (!attempt || attempt.attempts > STUDENT_ATTEMPTS_PER_MINUTE) return false
+    if(phone){
+      const [limit]=await sql()`INSERT INTO academy_private.academy_login_limits AS l VALUES(${'tel:'+digest(phone)},now(),1) ON CONFLICT(bucket) DO UPDATE SET attempts=CASE WHEN l.window_start<now()-interval '15 minutes' THEN 1 ELSE l.attempts+1 END,window_start=CASE WHEN l.window_start<now()-interval '15 minutes' THEN now() ELSE l.window_start END RETURNING attempts`
+      if(limit.attempts>5)return false
+      studentHash=await credential(phone,code)
+    }
   }
   const jar = await cookies()
   const oldToken = jar.get(SESSION)?.value
@@ -154,6 +164,7 @@ export async function login(role: Role, code: string) {
       const [student] = await tx<{id:string}[]>`SELECT id FROM academy_private.academy_students WHERE access_hash = ${studentHash!} AND active FOR UPDATE`
       if (!student) return false
       id = student.id
+      if(phone)await tx`DELETE FROM academy_private.academy_login_limits WHERE bucket=${"tel:"+digest(phone)}`
     }
     if (oldToken && validCode(oldToken)) await tx`DELETE FROM academy_private.academy_sessions WHERE token_hash = ${hash(oldToken)} OR token_hash = ${adminHash(oldToken)}`
     await tx`INSERT INTO academy_private.academy_sessions (token_hash,student_id,role,expires_at)
@@ -223,7 +234,7 @@ export async function rotateStudentCode(id: string, requestId?:string) {
       const [student]=await tx`SELECT id FROM academy_private.academy_students WHERE id=${id} AND active AND lower(alias)=lower(${request.alias}) FOR UPDATE`
       if(!student)return null
     }
-    const rows=await tx`UPDATE academy_private.academy_students SET access_hash=${pinHash(code, process.env.ACADEMY_PIN_PEPPER!)} WHERE id=${id} AND active RETURNING id`
+    const rows=await tx`UPDATE academy_private.academy_students SET short_pin=false,access_hash=${pinHash(code, process.env.ACADEMY_PIN_PEPPER!)} WHERE id=${id} AND active RETURNING id`
     if (!rows.length) return null
     await tx`DELETE FROM academy_private.academy_sessions WHERE student_id=${id}`
     await tx`INSERT INTO academy_private.academy_admin_events(id,event,student_id) VALUES(${randomUUID()},'pin_reset',${id})`
@@ -255,8 +266,8 @@ export async function reopenStudent(id:string) {
 }
 
 export async function listStudents() {
-  return sql()<{id:string;alias:string;active:boolean;adult_confirmed:boolean;feature_opt_in:boolean;levels:number[];last_completed:string|null;created_at:string;attempts:number;best_average:number|null}[]>`
-    SELECT s.id,s.alias,s.active,s.adult_confirmed,s.feature_opt_in,
+  return sql()<{id:string;alias:string;fullname:string|null;active:boolean;adult_confirmed:boolean;feature_opt_in:boolean;levels:number[];last_completed:string|null;created_at:string;attempts:number;best_average:number|null}[]>`
+    SELECT s.id,s.alias,s.first_name||' '||s.last_name as fullname,s.active,s.adult_confirmed,s.feature_opt_in,
       COALESCE(array_agg(p.level ORDER BY p.level) FILTER (WHERE p.level IS NOT NULL), ARRAY[]::smallint[]) AS levels,
       max(p.completed_at)::text AS last_completed,s.created_at::text AS created_at,
       (SELECT COALESCE(sum(q.attempts),0)::int FROM academy_private.academy_quiz_summary q WHERE q.student_id=s.id) AS attempts,
@@ -275,6 +286,7 @@ export async function recordQuiz(id:string, level:number, result:{score:number;t
       VALUES (${id},${level},1,${percent},${percent})
       ON CONFLICT (student_id,level) DO UPDATE SET attempts=LEAST(q.attempts,2147483646)+1,
         best_percent=GREATEST(q.best_percent,EXCLUDED.best_percent),last_percent=EXCLUDED.last_percent,last_attempt_at=now()`
+    await tx`INSERT INTO academy_private.learning_days(student_id,day) VALUES(${id},(now() AT TIME ZONE 'America/Port-au-Prince')::date) ON CONFLICT DO NOTHING`
     if (result.passed) await tx`INSERT INTO academy_private.academy_progress(student_id,level) VALUES (${id},${level}) ON CONFLICT DO NOTHING`
     return true
   })

@@ -1,3 +1,4 @@
+import {currentSession as sessionGuard} from '@/lib/cohort/server'
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 
@@ -21,6 +22,8 @@ let lastUpstream = 0
 let lastGood: { key: string; body: unknown } | null = null
 
 export async function GET(req: Request) {
+ if(!await sessionGuard())return new Response('Connexion requise',{status:401,headers:{'Cache-Control':'private,no-store'}})
+
   const raw = new URL(req.url).searchParams.get('ids')
   const parsed = idsSchema.safeParse(raw ? raw.split(',') : DEFAULT_IDS)
   if (!parsed.success) return NextResponse.json({ error: 'Lis aktif la pa valab.' }, { status: 400 })
@@ -28,7 +31,7 @@ export async function GET(req: Request) {
   const key = ids.join(',')
 
   if (lastGood?.key === key && Date.now() - lastUpstream < 60_000) {
-    return NextResponse.json(lastGood.body, { headers: { 'Cache-Control': 'public, s-maxage=120, stale-while-revalidate=600' } })
+    return NextResponse.json(lastGood.body, { headers: { 'Cache-Control': 'private, no-store' } })
   }
 
   try {
@@ -48,7 +51,7 @@ export async function GET(req: Request) {
     }
     lastUpstream = Date.now()
     lastGood = { key, body }
-    return NextResponse.json(body, { headers: { 'Cache-Control': 'public, s-maxage=120, stale-while-revalidate=600' } })
+    return NextResponse.json(body, { headers: { 'Cache-Control': 'private, no-store' } })
   } catch {
     return NextResponse.json({ error: 'Pa ka kontakte sous done a.' }, { status: 504 })
   }
