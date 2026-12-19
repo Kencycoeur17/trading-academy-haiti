@@ -2,6 +2,7 @@
 import {randomUUID,randomInt} from 'node:crypto'
 import {redirect} from 'next/navigation'
 import {revalidatePath} from 'next/cache'
+import {signupIssues,type Issue} from './signup'
 import {z} from 'zod'
 import {credential,normalizePhone,digest} from './member'
 import {sql,currentSession,login,registrationOpen} from './server'
@@ -23,30 +24,41 @@ async function send(id:string){
  const res=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},signal:AbortSignal.timeout(6000),body:JSON.stringify({from:'Trading Academy Haiti <academy@mail.trading.braintechkensolutions.com>',to:[row.email],subject:'Trading Academy Haïti · Kòd verifikasyon',text:'Kòd ou / Votre code : '+code+'\nValab 10 minit. Pa pataje kòd sa a.\nValable 10 minutes. Ne partage pas ce code. Si tu n’as rien demandé, ignore ce message.'})})
  return res.ok
 }
-export async function enroll(_:string,f:FormData){
- const phone=normalizePhone(read(f,'phone')),pin=read(f,'pin'),mail=email(f)
+export async function enroll(f:FormData):Promise<Issue[]>{
+ const errors=signupIssues(f)
+ if(errors.length)return errors
+ const phone=normalizePhone(read(f,'phone'))!,pin=read(f,'pin')
+ const mail={data:read(f,'email').toLowerCase()}
  const first=read(f,'first'),last=read(f,'last')
- if(!phone||!mail.success||!/^\d{4,6}$/.test(pin)||pin!==read(f,'repeat')||!f.has('accept')||![first,last].every(s=>/^\p{L}[\p{L}\p{M} ’'.-]{0,49}$/u.test(s)))return invalid
- const user=await currentSession()
- const upgrade=user?.role==='student'&&user.student_id
- if(user&&!upgrade)return invalid
- const id=upgrade||randomUUID()
- let delivered=false
+ let id:string,upgrade=false
  try{
- if(!upgrade&&!await registrationOpen())return failed
+ const user=await currentSession()
+ if(user&&(!user.student_id||user.role!=='student'))return ['session']
+ upgrade=!!user
+ id=user?.student_id||randomUUID()
+ if(!upgrade&&!await registrationOpen())return ['closed']
  const hash=await credential(phone,pin)
  await sql().begin(async tx=>{
  if(!upgrade){
  const [quota]=await tx`INSERT INTO academy_private.academy_login_limits AS l VALUES('registration',date_trunc('day',now(),'America/Port-au-Prince'),1) ON CONFLICT(bucket) DO UPDATE SET attempts=CASE WHEN l.window_start=excluded.window_start THEN l.attempts+1 ELSE 1 END,window_start=excluded.window_start RETURNING attempts`
- if(quota.attempts>DAILY_REGISTRATION_LIMIT)throw Error()
+ if(quota.attempts>DAILY_REGISTRATION_LIMIT)throw Error('limit')
  await tx`INSERT INTO academy_private.academy_students(id,alias,access_hash) VALUES(${id},${'TA-'+id.slice(0,8)},${hash})`
  }
  const rows=await tx`UPDATE academy_private.academy_students SET short_pin=true,verified_at=CASE WHEN email=${mail.data} THEN verified_at END,otp_hash=null,first_name=${first},last_name=${last},phone=${phone},whatsapp=${f.has('whatsapp')},email=${mail.data},access_hash=${hash} WHERE id=${id} AND NOT short_pin AND active RETURNING id`
- if(!rows.length)throw Error()
+ if(!rows.length)throw Error('session')
  })
- delivered=await send(id).catch(()=>false)
- if(!upgrade){queuePush({role:'admin'});if(!await login('student',pin,phone))return 'Kont kreye. Konekte / Compte créé. Connecte-toi.'}
- }catch{return 'Enskripsyon pa fèt. Vérifie le numéro ou connecte-toi si tu as déjà un compte.'}
+ }catch(e){
+ if(e instanceof Error && (e.message==='limit'||e.message==='session'))return [e.message]
+ const code=(e as {code?:string})?.code
+ if(code==='23505')return ['duplicate']
+ console.error('academy enrollment failed',code?.match(/^[A-Z0-9_]{3,24}$/)?.[0]??'unknown')
+ return ['service']
+ }
+ const delivered=await send(id).catch(()=>false)
+ if(!upgrade){
+ try{queuePush({role:'admin'})}catch{}
+ if(!await login('student',pin,phone).catch(()=>false))return ['saved']
+ }
  redirect('/app/espace-eleve?mail='+(delivered?'sent':'pending'))
 }
 export async function phoneLogin(_:string,f:FormData){

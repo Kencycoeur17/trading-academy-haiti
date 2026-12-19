@@ -23,7 +23,21 @@ try{
  async function join(page,last,phone){
   await nav(page,'/app/enskripsyon')
   for(const [key,value] of Object.entries({first:'CI',last,phone,email:last.toLowerCase()+'@example.test',pin,repeat:pin}))await page.locator('[name='+key+']').fill(value)
+  const create=page.getByRole('button',{name:'Kreye kont gratis mwen'})
+  await page.locator('[name=repeat]').fill('1111')
+  await create.click()
+  await check(page,'De PIN yo pa menm')
+  await check(page,'Aksepte kondisyon yo')
+  assert.equal(await page.locator('[name=first]').inputValue(),'CI')
+  await page.locator('[name=repeat]').fill(pin)
   await page.locator('[name=accept]').check()
+  if(last==='Papay'){
+   await page.locator('[name=phone]').fill('34000001')
+   await create.click()
+   await check(page,'Nimewo sa a deja anrejistre')
+   assert.equal(await page.locator('[name=last]').inputValue(),last)
+   await page.locator('[name=phone]').fill(phone)
+  }
   await page.locator('[name=whatsapp]').check()
   await page.getByRole('button',{name:'Kreye kont gratis mwen'}).click()
   await check(page,'Sant aprantisaj')
