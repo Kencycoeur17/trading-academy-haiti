@@ -1,4 +1,5 @@
 'use client'
+import { dailyPractice } from '@/lib/daily'
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { RotateCcw, CheckCircle2, ArrowRight } from 'lucide-react'
@@ -13,6 +14,7 @@ type Step = { id: number; order: number[] }
 export default function Practice() {
   const { t, fr } = useLanguage()
   const bank = [...scenarios(fr), ...vocabulary(fr)]
+  const [daily, setDaily] = useState<ReturnType<typeof dailyPractice> | null>(null)
   const [record, setRecord] = useState<History>({})
   const [saved, setSaved] = useState(true)
   const [steps, setSteps] = useState<Step[]>([])
@@ -28,8 +30,14 @@ export default function Practice() {
     } catch {
       setSaved(false)
     }
+    function refresh() {
+      setDaily(dailyPractice(new Date()))
+    }
+    refresh()
+    window.addEventListener('focus', refresh)
     const n = new URLSearchParams(location.search).get('level')
     if (n && /^[0-7]$/.test(n)) select(+n)
+    return () => window.removeEventListener('focus', refresh)
   }, [])
   const pool = bank.map((_, i) => i).filter((i) => level === -1 || Math.floor((i % 24) / 3) === level)
   const retry = pool.filter((i) => record[bank[i].id] === false)
@@ -110,6 +118,18 @@ export default function Practice() {
                 ))}
               </div>
             </div>
+            {level === -1 && daily && (
+              <button
+                className="flex w-full items-center justify-between gap-2 rounded-xl bg-primary p-4 text-left font-semibold text-primary-foreground"
+                onClick={() => start(daily.ids)}
+              >
+                <span>
+                  {t('Defi jodi a', 'Défi du jour')} · 4 {t('kesyon', 'questions')}
+                  <span className="mt-1 block text-xs font-normal">Haïti · {daily.local}</span>
+                </span>
+                <ArrowRight />
+              </button>
+            )}
             <div className="grid gap-3 sm:grid-cols-2">
               {[
                 t('Ka pratik', 'Études de cas'),

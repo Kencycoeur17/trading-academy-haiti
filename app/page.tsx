@@ -91,7 +91,7 @@ function Experiment() {
         {t('Apre frè yo, konbyen kòb ki rete?', 'Après les frais, quel solde reste-t-il ?')}
       </h2>
       <div className="grid grid-cols-3 gap-2">
-        {[-50, 0, 50].map((fee, i) => {
+        {[[50, 0, -50], [-50, 0, 50], [0, 50, -50]][index].map((fee, i) => {
           const v = 10000 + gross - fee
           return (
             <button
