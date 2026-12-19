@@ -56,6 +56,7 @@ const labels: Record<string, string> = {
   '5 kont ki pi resan': '5 derniers comptes',
   'Aktivite administrasyon': 'Activité administrative',
   '5 dènye aksyon anrejistre': '5 dernières actions',
+  'Kesyon prive':'Questions privées',
   'Tablo bò': 'Tableau de bord',
   Lakay: 'Accueil',
   Akademi: 'Académie',

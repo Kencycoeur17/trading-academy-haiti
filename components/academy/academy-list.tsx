@@ -1,4 +1,5 @@
 'use client'
+import {Notebook} from '@/components/studio/learning-plan'
 import {useLanguage} from '@/components/studio/language'
 import {guides} from '@/lib/content/french'
 
@@ -23,6 +24,7 @@ export function AcademyList({courses=COURSES}:{courses?:Course[]}) {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader eyebrow="Academy" title={tr("Akademi an","Académie")} description={tr("8 nivo pwogresif. Yon nivo valide sèlman lè ou reyisi quiz li.","8 niveaux avec fiches en français. Les quiz de validation sont en créole.")} />
+      <Notebook/>
       <Link href="/app/konesans" className="rounded-xl border border-primary/40 bg-primary/5 p-4 font-medium">{tr("Dekouvri 6 kou konplemantè — ekonomi, Forex, aksyon, estatistik ak sekirite","Découvrir 6 cours complémentaires en créole")}</Link>
       <div className="relative max-w-md">
         <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />

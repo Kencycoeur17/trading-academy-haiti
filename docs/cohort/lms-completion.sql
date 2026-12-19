@@ -17,3 +17,21 @@ INSERT INTO academy_private.lms_course_versions(course_id,version,content,publis
 ALTER TABLE academy_private.lms_courses ADD CONSTRAINT lms_legacy_preserve CHECK(source_key IS NULL OR (archived_at IS NULL AND published IS NOT NULL));
 ALTER TABLE academy_private.lms_courses ADD CONSTRAINT lms_core_question_min CHECK(source_key IS NULL OR source_key NOT LIKE 'level-%' OR COALESCE(jsonb_array_length(published->'questions'),0)>=8);
 ALTER TABLE academy_private.lms_exams ADD CONSTRAINT lms_approval_requirements CHECK(status<>'approved' OR (identity_verified AND COALESCE(practical_score,0)>=80 AND COALESCE(score,0)*100>=80*total AND submitted_at IS NOT NULL));
+-- Private learning support. Existing installations apply only this section.
+CREATE TABLE academy_private.lms_help (
+ id uuid PRIMARY KEY,
+ student_id uuid NOT NULL REFERENCES academy_private.academy_students(id),
+ topic text NOT NULL CHECK (topic IN ('lesson','quiz','offline','access','other')),
+ level smallint CHECK (level BETWEEN 0 AND 7),
+ question text NOT NULL CHECK (length(btrim(question)) BETWEEN 8 AND 600),
+ created_at timestamptz NOT NULL DEFAULT now(),
+ answer text CHECK (length(btrim(answer)) BETWEEN 3 AND 600),
+ answered_at timestamptz,
+ CHECK ((answer IS NULL) = (answered_at IS NULL))
+);
+CREATE INDEX help_student_time ON academy_private.lms_help(student_id,created_at DESC);
+CREATE INDEX help_pending_time ON academy_private.lms_help(created_at) WHERE answered_at IS NULL;
+ALTER TABLE academy_private.lms_help ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON academy_private.lms_help FROM PUBLIC,anon,authenticated,service_role;
+GRANT SELECT,INSERT,UPDATE(answer,answered_at) ON academy_private.lms_help TO academy_runtime;
+CREATE POLICY academy_server_access ON academy_private.lms_help TO academy_runtime USING (true) WITH CHECK (true);

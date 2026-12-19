@@ -94,11 +94,13 @@ export async function inbox(){
  const owner=s.role==='admin'?'admin':s.student_id!;let rows:Omit<Notice,'unread'>[]
  if(s.role==='admin')rows=await sql()<Omit<Notice,'unread'>[]>`SELECT * FROM (
  SELECT 'pin:'||id item,'Demann PIN' title,'Yon elèv mande asistans.' body,created_at::text at,'/academy-portal?tab=recovery' href FROM academy_private.academy_recovery_requests WHERE status='pending'
+ UNION ALL SELECT 'help:'||id,'Kesyon prive','Yon elèv bezwen yon repons.',created_at::text,'/academy-portal?tab=help' FROM academy_private.lms_help WHERE answered_at IS NULL
  UNION ALL SELECT 'exam:'||id,'Egzamen pou valide','Yon egzamen bezwen revizyon.',submitted_at::text,'/academy-portal?tab=exams' FROM academy_private.lms_exams WHERE status='pending'
  UNION ALL SELECT 'student:'||id,'Nouvo enskripsyon','Yon kont elèv anrejistre.',created_at::text,'/academy-portal?tab=students' FROM academy_private.academy_students
  ) n ORDER BY at DESC LIMIT 100`
  else rows=await sql()<Omit<Notice,'unread'>[]>`SELECT * FROM (
  SELECT 'announcement:'||id item,title,body,created_at::text at,'/app/espace-eleve' href FROM academy_private.academy_announcements WHERE archived_at IS NULL
+ UNION ALL SELECT 'answer:'||id,'Repons akademi an','Ou gen yon nouvo repons prive.',answered_at::text,'/app/mesaj?status=done' FROM academy_private.lms_help WHERE student_id=${owner} AND answered_at IS NOT NULL
  UNION ALL SELECT 'message:'||id,CASE WHEN priority='important' THEN 'Enpòtan: '||title ELSE title END,body,created_at::text,'/app/lms?tab=notifications' FROM academy_private.lms_messages msg WHERE archived_at IS NULL AND (student_id=${owner} OR (student_id IS NULL AND (group_id IS NULL OR EXISTS(SELECT 1 FROM academy_private.lms_members m WHERE m.group_id=msg.group_id AND m.student_id=${owner}))))
  UNION ALL SELECT 'course:'||id||':'||version,published->>'title','Nouvo kou oswa vèsyon disponib.',published_at::text,'/app/kou-plus' FROM academy_private.lms_courses WHERE published IS NOT NULL AND archived_at IS NULL
  UNION ALL SELECT 'event:'||e.id||':'||extract(epoch from COALESCE(e.canceled_at,e.updated_at))::text,e.title,CASE WHEN e.canceled_at IS NULL THEN 'Nouvo aktivite nan kalandriye.' ELSE 'Aktivite anile.' END,COALESCE(e.canceled_at,e.updated_at)::text,'/app/lms?tab=calendar' FROM academy_private.lms_events e WHERE e.group_id IS NULL OR EXISTS(SELECT 1 FROM academy_private.lms_members m WHERE m.group_id=e.group_id AND m.student_id=${owner})

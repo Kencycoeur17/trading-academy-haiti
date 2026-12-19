@@ -1,3 +1,5 @@
+import {HelpPanel,type InboxParams} from '@/components/cohort/help-panel'
+import {queueSize} from '@/lib/cohort/help-server'
 import {Text} from '@/components/studio/language'
 
 import {Focus} from '@/components/studio/path'
@@ -26,6 +28,7 @@ export const metadata:Metadata={title:'Administrasyon',robots:{index:false,follo
 export const dynamic='force-dynamic'
 const tabs=[
  {id:'overview',label:'Tablo bò',icon:LayoutDashboard},
+ {id:'help',label:'Kesyon prive',icon:ClipboardList},
  {id:'students',label:'Elèv',icon:Users},
  {id:'recovery',label:'PIN & sipò',icon:KeyRound},
  {id:'learning',label:'Kou & quiz',icon:BookOpen},
@@ -47,7 +50,7 @@ function Panel({title,description,children}:{title:string;description?:string;ch
 function Empty({children}:{children:ReactNode}){return <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">{children}</p>}
 function Metric({label,value,icon:Icon,note}:{label:string;value:string|number|undefined;icon:typeof Users;note:string}){return <div className="min-w-0 rounded-2xl border bg-card p-3 sm:p-4"><div className="flex items-start justify-between gap-2"><p className="text-sm text-muted-foreground"><Label value={label}/></p><span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><Icon className="size-5"/></span></div><p className="mt-2 break-words text-2xl font-semibold tabular-nums tracking-tight sm:text-3xl">{value??'—'}</p><p className="mt-2 text-xs text-muted-foreground"><Label value={note}/></p></div>}
 function ProgressBar({value}:{value:number}){return <div className="h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label="Pwogrè" aria-valuenow={value} aria-valuemin={0} aria-valuemax={100}><div className="h-full rounded-full bg-primary" style={{width:value+'%'}}/></div>}
-export default async function Portal({searchParams}:{searchParams:Promise<{tab?:string;student?:string;q?:string}>}){
+export default async function Portal({searchParams}:{searchParams:Promise<InboxParams & {tab?:string;student?:string;q?:string}>}){
  const ready=adminConfigured(),pinReady=pinConfigured(),session=await currentSession().catch(()=>null)
  if(!ready||session?.role!=='admin')return <main className="grid min-h-dvh place-items-center px-4 py-10"><section className="w-full max-w-md space-y-6 rounded-3xl border bg-card p-6 shadow-xl sm:p-9"><div className="grid size-14 place-items-center rounded-2xl bg-primary/10 text-primary"><ShieldCheck className="size-8"/></div><Switch/><header><p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">Trading Academy Haïti</p><h1 className="mt-2 text-3xl font-semibold tracking-tight"><Text ht="Administrasyon" fr="Administration"/></h1><p className="mt-2 text-sm text-muted-foreground"><Text ht="Antre modpas prive w pou jere akademi an." fr="Accède à la gestion avec ton mot de passe privé."/></p></header>{ready?<SignInForm admin/>:<Empty><Text ht="Pòtal la poko aktive." fr="Portail indisponible."/></Empty>}<div className="flex items-center justify-between border-t pt-4 text-xs text-muted-foreground"><span className="flex items-center gap-1"><LockKeyhole className="size-3"/> Aksè prive</span><Link href="/" className="underline"><Text ht="Retounen sou akèy" fr="Retour à l’accueil"/></Link></div></section></main>
  const params=await searchParams
@@ -64,6 +67,7 @@ export default async function Portal({searchParams}:{searchParams:Promise<{tab?:
  const pending=overview?.summary?.pending
  const unread=await inbox().then(n=>n.filter(x=>x.unread).length).catch(()=>null)
  const open=overview?registrationConfigured()&&overview.summary?.registration_open===true:null
+ const waiting=tab==='overview'||tab==='help'?await queueSize().catch(()=>null):null
  const currentTab=tabs.find(t=>t.id===tab)!
  return <div className="academy-console min-w-0 min-h-dvh bg-background lg:grid lg:grid-cols-[240px_minmax(0,1fr)]">
    <aside className="min-w-0 border-b bg-sidebar lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:border-b-0 lg:border-r">
@@ -77,7 +81,13 @@ export default async function Portal({searchParams}:{searchParams:Promise<{tab?:
       <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-medium uppercase tracking-widest text-primary"><Text ht="Sant jesyon · Administrasyon prive" fr="Gestion · Administration privée"/></p><h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl"><Label value={currentTab.label}/></h1><p className="mt-1 text-sm text-muted-foreground">Trading Academy Haïti · Done pedagojik sou sèvè</p></div><span className="flex items-center gap-2 text-xs text-muted-foreground"><CalendarDays className="size-4"/>{date(new Date().toISOString())}</span></div>
       {(!students||!overview)&&<p role="alert" className="rounded-xl border border-destructive/50 bg-destructive/5 p-3 text-sm">Kèk done pa disponib. Nou pa ranplase yo ak chif envante. Rafrechi paj la.</p>}
       {['editor','groups','calendar','exams','notifications'].includes(tab)&&<LmsAdminPanel tab={tab} students={students??[]}/>}
+      {tab==='help'&&<HelpPanel admin params={params}/>}
       {tab==='overview'&&<>
+      <div className="grid gap-3 sm:grid-cols-3">
+        <Link className="rounded-2xl border border-primary/50 bg-primary/10 p-4" href={href('help')}><span className="text-sm"><Text ht="Kesyon pou reponn" fr="Questions à traiter"/></span><strong className="mt-1 block text-2xl">{waiting??'—'} →</strong></Link>
+        <Link className="rounded-2xl border bg-card p-4" href={href('recovery')}><span className="text-sm"><Text ht="Demann PIN" fr="Demandes de PIN"/></span><strong className="mt-1 block text-2xl">{pending??'—'} →</strong></Link>
+        <Link className="rounded-2xl border bg-card p-4" href={href('notifications')}><span className="text-sm"><Text ht="Voye yon mesaj pou klas la" fr="Écrire à la classe"/></span><strong className="mt-1 block text-sm"><Text ht="Elèv, gwoup oswa tout moun" fr="Élève, groupe ou tous"/> →</strong></Link>
+      </div>
         {active&&<Focus counts={levelDistribution(active)}/>}
        <section className="relative overflow-hidden rounded-2xl border border-primary/30 bg-gradient-to-br from-primary/15 via-card to-card p-5 sm:p-7"><p className="text-xs font-semibold uppercase tracking-widest text-primary"><Text ht="Akademi · Operasyon" fr="Académie · Activité"/></p><h2 className="mt-2 text-2xl font-semibold"><Text ht="Bonjou, Administratè." fr="Bonjour, administrateur."/></h2><p className="mt-2 max-w-xl text-sm text-muted-foreground"><Text ht="Swiv enskripsyon, aprantisaj ak demann sipò. Tout valè yo soti nan bazdone a; simulation sèlman." fr="Suivez les inscriptions, les progrès et les demandes d’assistance. Les exercices restent fictifs."/></p><div className="mt-4 flex flex-wrap gap-2"><Button asChild><Link href={href('students')}><UserRoundPlus className="size-4"/><Text ht=" Jere elèv" fr=" Gérer les élèves"/></Link></Button><Button asChild variant="outline"><Link href={href('announcements')}><Megaphone className="size-4"/><Text ht=" Pibliye anons" fr=" Publier une annonce"/></Link></Button></div></section>
        <div className="grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-4"><Metric label="Tout elèv" value={students?.length} icon={Users} note="Kont anrejistre"/><Metric label="Kont aktif" value={count} icon={UserRoundPlus} note="Pa kantite moun sou entènèt"/><Metric label="Pwogrè mwayèn" value={completion===undefined?undefined:completion+'%'} icon={GraduationCap} note="8 nivo × elèv aktif"/><Metric label="PIN an atant" value={pending} icon={KeyRound} note="Demann pou trete"/></div>
