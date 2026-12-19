@@ -1,3 +1,4 @@
+import {Language} from '@/components/studio/language'
 import type { Metadata, Viewport } from 'next'
 import { Geist, Geist_Mono } from 'next/font/google'
 import { ThemeProvider } from '@/components/theme-provider'
@@ -34,7 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="ht" suppressHydrationWarning className={`${geist.variable} ${geistMono.variable} bg-background`}>
       <body className="min-h-dvh font-sans">
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange>
-          {children}
+          <Language>{children}</Language>
           <Toaster richColors position="top-center" /><ServiceWorker/>
         </ThemeProvider>
       </body>

@@ -1,4 +1,7 @@
 'use client'
+import {useLanguage} from '@/components/studio/language'
+
+import {StudyPath} from '@/components/studio/path'
 
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
@@ -19,6 +22,7 @@ const LABELS: Record<Attempt['kind'], string> = { level: 'Nivo', final: 'Egzamen
 
 export function QuizHub({bank=QUESTION_BANK}:{bank?:Question[]}) {
   const s = useAppState()
+  const {fr,t:tr}=useLanguage()
   const params = useSearchParams()
   const router = useRouter()
   const initial = (params.get('mode') as Mode | null) ?? null
@@ -44,8 +48,9 @@ export function QuizHub({bank=QUESTION_BANK}:{bank?:Question[]}) {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader eyebrow="Trading Quiz" title="Kesyonè" description={`${bank.length} kesyon nan bank lan. Sèy validasyon: ${s.settings.passThresholdPct}%.`} />
+      <PageHeader eyebrow="Trading Quiz" title={tr("Kesyonè","Quiz")} description={fr?`${bank.length} questions en créole. Les défis pratiques sont bilingues. Seuil de réussite de ${s.settings.passThresholdPct} %.`:`${bank.length} kesyon nan bank lan. Sèy validasyon: ${s.settings.passThresholdPct}%.`} />
 
+      {!session&&<StudyPath/>}
       {session ? (
         <section className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5">
           <div className="flex items-center justify-between">
@@ -72,21 +77,21 @@ export function QuizHub({bank=QUESTION_BANK}:{bank?:Question[]}) {
           />
         </section>
       ) : (
-        <div className="grid gap-4 md:grid-cols-3"><div className="grid gap-2 rounded-xl border p-4 sm:grid-cols-2 md:col-span-3"><label className="text-sm">Sijè<select value={topic} onChange={e=>setTopic(e.target.value)} className="block w-full rounded-lg border bg-background p-2"><option value="all">Tout sijè</option>{Array.from(new Set(bank.map(q=>q.topic??'general'))).map(t=><option key={t} value={t}>{t.startsWith('level-')?'Nivo '+t.slice(6):t}</option>)}</select></label><label className="text-sm">Kantite kesyon<select value={count} onChange={e=>setCount(Number(e.target.value))} className="block w-full rounded-lg border bg-background p-2">{[5,10,20,30].map(n=><option key={n} value={n}>{n}</option>)}</select></label></div>
-          <ModeCard title="Pratik o aza" text={Math.min(count,filtered.length)+" kesyon chwazi o aza nan sijè a."} action="Kòmanse" onClick={() => start('practice')} />
-          <ModeCard title="Revizyon erè" text={`${mistakes.length} kesyon ou te rate. Repons kòrèk yo retire yo nan lis la.`} action="Revize" onClick={() => start('mistakes')} disabled={mistakes.length === 0} />
-          <ModeCard title="Egzamen pratik" text={`${FINAL_EXAM.length} kesyon, youn pa nivo. Egzèsis lokal, pa sètifika.`} action="Pratike" onClick={() => start('final')} />
+        <div className="grid gap-4 md:grid-cols-3"><div className="grid gap-2 rounded-xl border p-4 sm:grid-cols-2 md:col-span-3"><label className="text-sm">{tr("Sijè","Thème")}<select value={topic} onChange={e=>setTopic(e.target.value)} className="block w-full rounded-lg border bg-background p-2"><option value="all">{tr("Tout sijè","Tous les thèmes")}</option>{Array.from(new Set(bank.map(q=>q.topic??'general'))).map(t=><option key={t} value={t}>{t.startsWith('level-')?'Nivo '+t.slice(6):t}</option>)}</select></label><label className="text-sm">{tr("Kantite kesyon","Nombre de questions")}<select value={count} onChange={e=>setCount(Number(e.target.value))} className="block w-full rounded-lg border bg-background p-2">{[5,10,20,30].map(n=><option key={n} value={n}>{n}</option>)}</select></label></div>
+          <ModeCard title={tr("Pratik o aza","Quiz aléatoire")} text={fr?Math.min(count,filtered.length)+' questions tirées au hasard.':Math.min(count,filtered.length)+" kesyon chwazi o aza nan sijè a."} action={tr("Kòmanse","Commencer")} onClick={() => start('practice')} />
+          <ModeCard title={tr("Revizyon erè","Mes erreurs")} text={fr?`${mistakes.length} questions à revoir.`:`${mistakes.length} kesyon ou te rate. Repons kòrèk yo retire yo nan lis la.`} action={tr("Revize","Réviser")} onClick={() => start('mistakes')} disabled={mistakes.length === 0} />
+          <ModeCard title={tr("Egzamen pratik","Examen blanc")} text={fr?'Une question par niveau. Entraînement local sans certificat.':`${FINAL_EXAM.length} kesyon, youn pa nivo. Egzèsis lokal, pa sètifika.`} action={tr("Pratike","Pratiquer")} onClick={() => start('final')} />
         </div>
       )}
 
-      <section className="rounded-xl border border-primary/30 bg-primary/5 p-4"><h2 className="font-semibold">Evalyasyon pou sètifika</h2><p className="my-2 text-sm text-muted-foreground">Egzamen ofisyèl akademi an fèt sou kont elèv ou, epi administratè a valide li. Pratik lokal pa bay sètifika.</p><Button asChild variant="outline"><Link href="/app/lms?tab=exam">Ale nan egzamen ofisyèl</Link></Button></section>
+      <section className="rounded-xl border border-primary/30 bg-primary/5 p-4"><h2 className="font-semibold">{tr("Evalyasyon pou sètifika","Évaluation pour le certificat")}</h2><p className="my-2 text-sm text-muted-foreground">{tr("Egzamen ofisyèl akademi an fèt sou kont elèv ou, epi administratè a valide li. Pratik lokal pa bay sètifika.","L’examen de l’académie nécessite un compte élève et une validation administrative. Les exercices locaux ne donnent pas de certificat.")}</p><Button asChild variant="outline"><Link href="/app/lms?tab=exam">{tr("Ale nan egzamen ofisyèl","Accéder à l’examen")}</Link></Button></section>
       <section className="flex flex-col gap-3" aria-labelledby="hist">
         <h2 id="hist" className="font-medium">
-          Istorik rezilta
+          {tr("Istorik rezilta","Historique")}
         </h2>
         {history.length === 0 ? (
-          <EmptyState icon={ListChecks} title="Pa gen rezilta ankò">
-            Fè yon quiz pou wè rezilta w isit la.
+          <EmptyState icon={ListChecks} title={tr("Pa gen rezilta ankò","Aucun résultat")}>
+            {tr("Fè yon quiz pou wè rezilta w isit la.","Passe un quiz pour retrouver tes résultats ici.")}
           </EmptyState>
         ) : (
           <div className="overflow-x-auto rounded-xl border border-border">
