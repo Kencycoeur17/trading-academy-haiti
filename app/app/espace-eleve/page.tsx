@@ -1,3 +1,8 @@
+import {sql} from '@/lib/cohort/server'
+import {redirect} from 'next/navigation'
+import {dailyPractice} from '@/lib/daily'
+import {Missions} from '@/components/cohort/missions'
+import {VerifyPanel,Account} from '@/components/cohort/registration-form'
 import {LearningPlan,Notebook} from '@/components/studio/learning-plan'
 import {Text} from '@/components/studio/language'
 import {guides} from '@/lib/content/french'
@@ -19,23 +24,13 @@ import { COURSES } from '@/lib/content'
 export const metadata:Metadata = { title:'Espas elèv', robots:{index:false,follow:false,nocache:true} }
 export const dynamic = 'force-dynamic'
 
-export default async function StudentSpace() {
-  const ready = configured()
-  const user = await currentSession().catch(()=>null)
-  if (user?.role !== 'student' || !user.student_id) return <div className="mx-auto max-w-lg space-y-5 py-6 sm:py-12">
-    <section className="space-y-5 rounded-2xl border bg-card p-5 sm:p-8">
-      <div className="flex size-12 items-center justify-center rounded-xl bg-primary/10 text-primary"><LockKeyhole aria-hidden="true" /></div>
-      <div><p className="text-sm font-medium text-primary">Trading Academy Haïti</p><h1 className="mt-1 text-3xl font-semibold"><Text ht="Espas elèv" fr="Espace élève"/></h1><p className="mt-2 text-muted-foreground"><Text ht="Konekte ak PIN prive w pou jwenn nivo, zetwal ak pwogrè ou." fr="Connecte-toi avec ton PIN pour retrouver tes niveaux et ta progression."/></p></div>
-      {ready ? <SignInForm/> : <p className="rounded-xl border p-4"><Text ht="Espas la poko aktive. Ou ka toujou aprann kòm envite." fr="Espace indisponible. Tu peux continuer en mode invité."/></p>}
-      <p className="text-sm text-muted-foreground"><Text ht="Ou pa bezwen imel ni nimewo telefòn. Si w bliye PIN ou, pale ak animatè a." fr="Aucun e-mail ni téléphone nécessaire. En cas d’oubli du PIN, contacte ton formateur."/></p>
-      <div className="space-y-2 border-t pt-4">
-        <p className="text-sm"><Text ht="Ou poko gen kont?" fr="Pas encore de compte ?"/></p>
-        <Button asChild className="w-full"><Link href="/app/enskripsyon"><Text ht="Kreye kont gratis" fr="Créer un compte gratuit"/></Link></Button>
-        <Button asChild variant="outline" className="w-full"><Link href="/app/academy/0"><Text ht="Kontinye kòm envite" fr="Continuer en mode invité"/></Link></Button>
-      </div>
-    </section>
-  </div>
-
+export default async function StudentSpace({searchParams}:{searchParams:Promise<{mail?:string}>}) {
+  const user=await currentSession()
+  if(!user)redirect('/connexion')
+  if(!user.student_id||user.role!=='student')redirect('/academy-portal')
+  const [profile]=await sql()`SELECT first_name,last_name,email,whatsapp,verified_at,phone,short_pin FROM academy_private.academy_students WHERE id=${user.student_id}`
+  const days=await sql()<{day:string}[]>`SELECT day::text FROM academy_private.learning_days WHERE student_id=${user.student_id}`
+  const mail=(await searchParams).mail
   const result = await Promise.all([studentLevels(user.student_id),featuredStudents(),studentQuizSummary(user.student_id)]).catch(()=>null)
   if (!result) return <p role="alert">Nou pa ka chaje pwogrè w la. Eseye pita.</p>
   const [levels,candidates,quiz] = result
@@ -51,6 +46,10 @@ export default async function StudentSpace() {
       <div><p className="text-sm text-primary"><Text ht="Espas elèv" fr="Espace élève"/></p><h1 className="break-all text-3xl font-semibold"><Text ht="Bonjou," fr="Bonjour,"/> {user.alias}</h1></div>
       <div className="flex flex-wrap gap-2"><LiveBell role="student" initial={unread}/><form action={signOut}><Button variant="outline"><Text ht="Dekonekte" fr="Déconnexion"/></Button></form></div>
     </header>
+    <Missions levels={levels} days={days.map(d=>d.day)} today={dailyPractice(new Date()).local} attempted={quiz.length} perfect={quiz.filter(q=>q.best_percent===100).length}/>
+    {!profile.phone?<details><summary className="text-primary cursor-pointer">Konplete pwofil mwen · Nom et téléphone</summary><Account register upgrade/></details>:<>
+    <VerifyPanel alias={user.alias??''} email={profile.email} verified={!!profile.verified_at} whatsapp={profile.whatsapp} fullname={profile.first_name+' '+profile.last_name} mail={mail}/>
+    {!profile.short_pin&&<Account register upgrade/>}</>}
     <LearningPlan done={levels} account results={quiz.map(({level,last_percent,last_attempt_at,attempts})=>({level,last_percent,last_attempt_at,attempts}))}/>
     <Notebook/>
 

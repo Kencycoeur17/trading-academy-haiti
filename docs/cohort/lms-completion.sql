@@ -35,3 +35,15 @@ ALTER TABLE academy_private.lms_help ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON academy_private.lms_help FROM PUBLIC,anon,authenticated,service_role;
 GRANT SELECT,INSERT,UPDATE(answer,answered_at) ON academy_private.lms_help TO academy_runtime;
 CREATE POLICY academy_server_access ON academy_private.lms_help TO academy_runtime USING (true) WITH CHECK (true);
+ALTER TABLE academy_private.academy_students
+ ADD COLUMN short_pin boolean NOT NULL DEFAULT false, ADD COLUMN first_name varchar(50), ADD COLUMN last_name varchar(50),
+ ADD COLUMN phone varchar(16) UNIQUE, ADD COLUMN whatsapp boolean NOT NULL DEFAULT false,
+ ADD COLUMN email varchar(254), ADD COLUMN verified_at timestamptz,
+ ADD COLUMN otp_hash text, ADD COLUMN otp_sent timestamptz, ADD COLUMN otp_tries integer NOT NULL DEFAULT 0;
+CREATE UNIQUE INDEX academy_verified_address ON academy_private.academy_students(lower(email)) WHERE verified_at IS NOT NULL;
+ALTER TABLE academy_private.lms_exams ALTER COLUMN certificate_alias TYPE varchar(110);
+CREATE TABLE academy_private.learning_days(student_id uuid REFERENCES academy_private.academy_students(id), day date NOT NULL, PRIMARY KEY(student_id,day));
+ALTER TABLE academy_private.learning_days ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON academy_private.learning_days FROM PUBLIC,anon,authenticated,service_role;
+GRANT SELECT,INSERT ON academy_private.learning_days TO academy_runtime;
+CREATE POLICY runtime_days ON academy_private.learning_days TO academy_runtime USING(true) WITH CHECK(true);

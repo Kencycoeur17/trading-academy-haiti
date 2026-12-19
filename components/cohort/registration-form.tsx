@@ -1,34 +1,49 @@
 'use client'
-import {useLanguage} from '@/components/studio/language'
-
-
-import { useActionState, useState } from 'react'
+import {useActionState,useState} from 'react'
 import Link from 'next/link'
-import { register } from '@/lib/cohort/actions'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-
-export function RegistrationForm() {
-  const {fr,t:tr}=useLanguage()
-  const [state,form,pending]=useActionState(register,{})
-  const [saved,setSaved]=useState(false)
-  const [copied,setCopied]=useState(false)
-  if(state.code) return <section className="space-y-4" aria-label="Kont ou kreye">
-    <h2 className="text-xl font-semibold">{tr("Kont ou kreye!","Compte créé !")}</h2>
-    <p className="text-sm">{tr("Men PIN prive ou. Se sèl fason ou ka konekte. Konsève l nan yon kote ki an sekirite; nou pap montre l ankò.","Voici ton PIN privé. Conserve-le en sécurité pour te connecter. Il ne sera plus affiché.")}</p>
-    <code className="block select-all break-words rounded-xl border border-primary/40 bg-primary/5 p-4 text-center text-2xl font-semibold tracking-wide tabular-nums">{state.code.replace(/(\d{4})(?=\d)/g,'$1 ')}</code>
-    <Button type="button" variant="outline" className="w-full" onClick={async()=>{try{await navigator.clipboard.writeText(state.code!);setCopied(true)}catch{setCopied(false)}}}>{copied?tr('PIN kopye','PIN copié'):tr('Kopye PIN mwen','Copier mon PIN')}</Button>
-    <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" checked={saved} onChange={e=>setSaved(e.target.checked)}/> {tr("Mwen konsève PIN mwen nan yon kote prive.","J’ai conservé mon PIN en lieu sûr.")}</label>
-    {saved ? <Button asChild className="w-full"><Link href="/app/espace-eleve">{tr("Konekte nan espas elèv mwen","Accéder à mon espace")}</Link></Button> : <Button disabled className="w-full">{tr("Konekte nan espas elèv mwen","Accéder à mon espace")}</Button>}
-    <p className="text-xs text-muted-foreground">{tr("Pa voye PIN ou bay pèsonn. Si w pèdi l, akademi an ka ede w sèlman si li ka verifye kont ou san dout.","Ne communique ton PIN à personne. La récupération dépend de la vérification du compte.")}</p>
-  </section>
-  return <form action={form} className="grid gap-4">
-    <label htmlFor="student-alias" className="text-sm font-medium">{tr("Psedonim ou","Ton pseudonyme")}</label>
-    <Input id="student-alias" name="alias" required minLength={2} maxLength={32} autoComplete="off" placeholder="Egzanp: MangoKlere" aria-describedby="alias-help"/>
-    <p id="alias-help" className="text-xs text-muted-foreground">{tr("Pa itilize non konplè, nimewo telefòn, imel oswa dat nesans ou.","Évite nom complet, téléphone, e-mail et date de naissance.")}</p>
-    <div hidden aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off"/></label></div>
-    <label className="flex items-start gap-2 text-sm"><input type="checkbox" name="accept" required className="mt-1"/> {tr("Mwen konprann akademi an se pou aprann ak pratike ak lajan fiktif sèlman. Pwofil mwen prive.","Je comprends que les exercices utilisent uniquement de l’argent fictif. Mon profil est privé.")}</label>
-    {state.error && <p role="alert" className="rounded-lg border p-3 text-sm">{state.error}</p>}
-    <Button disabled={pending}>{pending?tr('N ap kreye kont ou…','Création…'):tr('Kreye kont gratis mwen','Créer mon compte gratuit')}</Button>
-  </form>
+import {ShieldCheck,ArrowRight} from 'lucide-react'
+import {useLanguage,Switch} from '@/components/studio/language'
+import {enroll,phoneLogin,verify} from '@/lib/cohort/members'
+import {SignInForm} from './forms'
+import {Button} from '@/components/ui/button'
+import {Logo} from '@/components/brand/logo'
+const input="mt-1 block w-full rounded-xl border bg-background px-3 py-3 text-base focus:border-primary"
+export function Account({register=false,upgrade=false}:{register?:boolean;upgrade?:boolean}){
+ const {t}=useLanguage()
+ const [msg,action,busy]=useActionState(register?enroll:phoneLogin,'')
+ const [visible,show]=useState(false)
+ return <div className="mx-auto w-full max-w-lg space-y-5 px-3 py-6">
+ <div className="flex items-center justify-between"><Link href="/"><Logo/></Link><Switch/></div>
+ <section className="overflow-hidden rounded-3xl border bg-card shadow-xl">
+ <header className="studio-banner"><ShieldCheck className="mb-4 text-emerald-200"/><p className="kicker">Trading Academy · Haïti</p>
+ <h1 className="mt-2 text-2xl font-semibold">{upgrade?t('Konplete pwofil mwen','Compléter mon profil'):register?t('Kreye kont gratis','Créer un compte gratuit'):t('Byenveni ankò','Bon retour')}</h1>
+ <p className="mt-2 text-sm">{register?t('Ekri non legal ou jan li dwe parèt sou sètifika a.','Indique ton identité telle qu’elle devra figurer sur le certificat.'):t('Antre nimewo telefòn ou ak PIN ou.','Utilise ton numéro de téléphone et ton PIN.')}</p></header>
+ <form action={action} className="space-y-4 p-5 text-sm">
+ {register&&<><div className="grid gap-3 sm:grid-cols-2">{['first','last'].map((k,i)=><label key={k}>{i?t('Siyati','Nom de famille'):t('Prenon','Prénom(s)')}<input required name={k} autoComplete={i?'family-name':'given-name'} maxLength={50} className={input}/></label>)}</div>
+ <label className="block">{t('Imel','E-mail')}<input name="email" type="email" autoComplete="email" className={input} required maxLength={254}/></label></>}
+ <label className="block">{t('Telefòn oswa WhatsApp','Téléphone ou WhatsApp')}<input name="phone" type="tel" autoComplete="tel" placeholder="+509 34 00 00 00" required className={input}/></label>
+ <p className="text-xs text-muted-foreground">{t('8 chif pou Ayiti. Pou lòt peyi yo, mete + ak kòd peyi a.','8 chiffres en Haïti. Ailleurs, indique + et l’indicatif pays.')}</p>
+ {(register?['pin','repeat']:['pin']).map(k=><label className="block" key={k}>{k==='pin'?'PIN · '+t('4 a 6 chif','4 à 6 chiffres'):t('Konfime PIN','Confirmer le PIN')}<input className={input} name={k} autoComplete={register?'new-password':'current-password'} type={visible?'text':'password'} inputMode="numeric" required pattern="[0-9]{4,6}" maxLength={6}/></label>)}
+ <button type="button" className="text-primary" onClick={()=>show(!visible)}>{visible?t('Kache PIN','Masquer le PIN'):t('Montre PIN','Afficher le PIN')}</button>
+ {register?<><label className="flex items-start gap-2"><input type="checkbox" name="whatsapp"/>{t('Mwen dakò pou administrasyon an kontakte m sou WhatsApp pou kou yo.','J’autorise les contacts pédagogiques de l’administration sur WhatsApp.')}</label>
+ <label className="flex items-start gap-2"><input type="checkbox" name="accept" required/>{t('Mwen aksepte règ akademi an. Tout egzèsis yo fiktif.','J’accepte les conditions. Tous les exercices sont fictifs.')}</label>
+ <Link href="/legal/privacy" className="underline">{t('Konfidansyalite','Confidentialité')}</Link> · <Link className="underline" href="/legal/terms">{t('Kondisyon','Conditions')}</Link></>:<Link className="block text-primary" href="/app/pin-bliye">{t('PIN bliye?','PIN oublié ?')}</Link>}
+ {msg&&<p role="alert" className="text-loss">{msg}</p>}
+ <Button disabled={busy} className="h-12 w-full">{busy?'…':upgrade?t('Sove','Enregistrer'):register?t('Kreye kont gratis mwen','Créer mon compte'):t('Konekte','Connexion')}<ArrowRight/></Button></form>
+ {!register&&<details className="border-t p-5"><summary className="cursor-pointer text-sm">{t('Ansyen kont · PIN 12 chif oswa kòd','Ancien compte · PIN à 12 chiffres ou code')}</summary><SignInForm/></details>}
+ </section>
+ {!upgrade&&<Link className="block text-center text-primary" href={register?'/connexion':'/app/enskripsyon'}>{register?t('Mwen gen kont deja','Déjà inscrit ? Connexion'):t('Kreye yon kont gratis','Créer un compte gratuit')}</Link>}
+ </div>
+}
+export function VerifyPanel({email,verified,whatsapp,alias,fullname,mail}:{email:string;verified:boolean;whatsapp:boolean;alias:string;fullname:string;mail?:string}){
+ const {t}=useLanguage()
+ const [msg,action,pending]=useActionState(verify,'')
+ return <section className="space-y-3 rounded-2xl border bg-card p-5 text-sm"><h2 className="text-lg font-semibold">{fullname}</h2>
+ <p>{t('Kòd sipò','Référence assistance')} · {alias}</p>
+ {verified?<p className="text-primary">✓ {email}</p>:<>
+ <p>{t('Verifye imel ou pou debloke egzamen final ak sètifika.','Vérifie ton e-mail pour débloquer l’examen final et le certificat.')}</p>
+ {mail==='pending'&&<p className="text-gold">{t('Imel la pa pati. Ou ka deja etidye. Eseye ankò pita.','Envoi indisponible. Les cours restent ouverts. Réessaie plus tard.')}</p>}
+ <form action={action} className="flex flex-wrap items-end gap-2"><label className="min-w-0 flex-1">{t('Kòd imel','Code e-mail')} · 10 min<input className={input} name="otp" inputMode="numeric" required pattern="[0-9]{6}" autoComplete="one-time-code"/></label><Button disabled={pending}>{t('Verifye','Vérifier')}</Button></form>
+ <form action={action} className="flex flex-wrap gap-2"><input aria-label="Email" className={input} name="email" defaultValue={email} type="email" required/><Button name="resend" variant="outline" disabled={pending}>{t('Voye kòd la','Envoyer le code')}</Button></form></>}
+ <form action={action} className="flex flex-wrap items-center gap-2"><label><input type="checkbox" name="whatsapp" defaultChecked={whatsapp}/> {t('Mwen aksepte kontak sou WhatsApp','J’autorise le contact WhatsApp')}</label><Button name="consent" disabled={pending} variant="outline">{t('Sove','Enregistrer')}</Button></form><p role="status">{msg}</p></section>
 }

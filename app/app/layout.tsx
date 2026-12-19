@@ -1,10 +1,14 @@
+import {currentSession} from '@/lib/cohort/server'
+import {redirect} from 'next/navigation'
 import { AppShell } from '@/components/shell/app-shell'
 import { TooltipProvider } from '@/components/ui/tooltip'
 
-export default function StudentLayout({ children }: { children: React.ReactNode }) {
+export default async function StudentLayout({ children }: { children: React.ReactNode }) {
+  const u=await currentSession()
+  if(!u)redirect('/connexion')
   return (
     <TooltipProvider delayDuration={200}>
-      <AppShell>{children}</AppShell>
+      <AppShell profile={u.student_id??'admin'}>{children}</AppShell>
     </TooltipProvider>
   )
 }

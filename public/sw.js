@@ -1,13 +1,13 @@
 /* Never cache authenticated documents, API responses or RSC payloads. */
-const CACHE='academy-public-assets-v4';
-const ASSETS=['/kaye','/offline.html','/manifest.webmanifest','/icon-192.png','/icon-512.png'];
+const CACHE='academy-public-assets-v5';
+const ASSETS=['/offline.html','/manifest.webmanifest','/icon-192.png','/icon-512.png'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)))});
 self.addEventListener('message',event=>{if(event.data?.type==='SKIP_WAITING')self.skipWaiting()});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE&&(key.startsWith('ta-haiti-')||key.startsWith('academy-public-assets-'))).map(key=>caches.delete(key)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',event=>{
  const req=event.request,url=new URL(req.url);
  if(req.method!=='GET'||url.origin!==self.location.origin)return;
- if(url.pathname==='/kaye'&&req.mode==='navigate'){event.respondWith(caches.open(CACHE).then(async cache=>(await cache.match('/kaye'))||fetch(req)));return}
+ if(url.pathname==='/kaye')return
  if(req.mode==='navigate'){event.respondWith(fetch(req).catch(()=>caches.match('/offline.html')));return}
  if(!url.pathname.startsWith('/_next/static/')&&!ASSETS.includes(url.pathname))return;
  event.respondWith(caches.open(CACHE).then(async cache=>{

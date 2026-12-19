@@ -1,3 +1,4 @@
+import {createHmac} from 'node:crypto'
 import assert from 'node:assert/strict'
 import {createRequire} from 'node:module'
 import {execFileSync} from 'node:child_process'
@@ -13,26 +14,42 @@ const check=(page,text)=>page.getByText(text,{exact:false}).filter({visible:true
 async function viewportCheck(page,label){await page.waitForTimeout(150);const size=await page.evaluate(()=>({w:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,viewport:window.innerWidth}));assert.ok(size.scroll<=page.viewportSize().width+2&&size.w<=page.viewportSize().width+2,label+' overflow: '+JSON.stringify(size));}
 async function alertCheck(page){await page.getByRole('button',{name:'Paramèt alèt'}).click();const dialog=page.getByTestId('alert-settings');await dialog.waitFor({state:'visible'});await page.waitForTimeout(250);const r=await dialog.boundingBox(),v=page.viewportSize();assert.ok(r&&r.x>=-1&&r.y>=-1&&r.x+r.width<=v.width+1&&r.y+r.height<=v.height+1,'Alert dialog outside viewport: '+JSON.stringify({r,v}));await dialog.getByRole('button',{name:'Fèmen',exact:true}).click();await dialog.waitFor({state:'hidden'});}
 async function responsive(page,paths,widths){for(const width of widths){await page.setViewportSize({width,height:width>700?900:800});for(const path of paths){await nav(page,path);await viewportCheck(page,path+' '+width);if(path.includes('tab=editor')){await page.getByText('+ Nouvo kou',{exact:true}).click();await viewportCheck(page,path+' editor expanded '+width)}if(path.includes('tab=overview')||path==='/app/espace-eleve')await alertCheck(page);}}}
-async function login(page,path,code){await nav(page,path);await page.locator('#academy-code').fill(code);await page.getByRole('button',{name:'Konekte',exact:true}).click();await page.locator('#academy-code').waitFor({state:'hidden'})}
+async function login(page,path,code){await nav(page,path);if(path!='/academy-portal')await page.locator('summary').first().click();await page.locator('#academy-code').fill(code);await page.locator('form:has(#academy-code)').getByRole('button',{name:'Konekte',exact:true}).click();await page.locator('#academy-code').waitFor({state:'hidden'})}
 async function submit(page,action,fields,label){const form=page.locator('form').filter({has:page.locator('input[name=action][value="'+action+'"]')}).first();for(const [name,value] of Object.entries(fields)){const el=form.locator('[name="'+name+'"]');if(typeof value==='boolean'){if(value)await el.check()}else if(await el.evaluate(e=>e.tagName==='SELECT'))await el.selectOption(value);else await el.fill(value)}await form.locator('input[name=confirm]').check();await form.getByRole('button',{name:label,exact:true}).click();if(action==='approve'){await page.getByRole('link',{name:'Wè sètifika',exact:true}).first().waitFor({state:'visible'})}else if(action==='revoke'){await page.getByText('Retire',{exact:true}).first().waitFor({state:'visible'})}else await check(page,'Chanjman anrejistre.')}
 try{
  await nav(g,'/academy-portal');await check(g,'Modpas administratè');assert.equal((await g.request.get(base+'/api/lms/notifications')).status(),401)
- await nav(p,'/app/enskripsyon');await p.locator('#student-alias').fill('CI Mango');await p.locator('[name=accept]').check();await p.getByRole('button',{name:'Kreye kont gratis mwen'}).click();await check(p,'Kont ou kreye!');const pin=(await p.locator('section[aria-label="Kont ou kreye"] code').innerText()).replace(/\s/g,'');assert.match(pin,/^\d{12}$/)
- await login(p,'/app/espace-eleve',pin);await check(p,'Sant aprantisaj')
+ for(const path of ['/api/market','/api/change','/api/lms/catalog','/kaye'])assert.equal((await g.request.get(base+path)).status(),401)
+ const pin='082914'
+ async function join(page,last,phone){
+  await nav(page,'/app/enskripsyon')
+  for(const [key,value] of Object.entries({first:'CI',last,phone,email:last.toLowerCase()+'@example.test',pin,repeat:pin}))await page.locator('[name='+key+']').fill(value)
+  await page.locator('[name=accept]').check()
+  await page.locator('[name=whatsapp]').check()
+  await page.getByRole('button',{name:'Kreye kont gratis mwen'}).click()
+  await check(page,'Sant aprantisaj')
+  db("UPDATE academy_private.academy_students SET alias='CI "+last+"' WHERE phone='+509"+phone+"'")
+ }
+ await join(p,'Mango','34000001')
+ await p.getByRole('button',{name:'Dekonekte',exact:true}).first().click()
+ await p.waitForURL(base+'/')
+ await nav(p,'/connexion')
+ await p.locator('[name=phone]').fill('+509 3400 0001')
+ await p.locator('[name=pin]').fill(pin)
+ await p.getByRole('button',{name:'Konekte',exact:true}).click()
+ await check(p,'Sant aprantisaj')
  await nav(p,'/app/market');const mobile=p.getByRole('navigation',{name:'Navigasyon mobil'});await mobile.getByRole('link',{name:'Kou',exact:true}).click();await check(p,'Akademi an');await viewportCheck(p,'mobile Kou');await p.getByRole('link',{name:/NIVO 0/}).first().click();await check(p,'Eksplikasyon');await mobile.getByRole('link',{name:'Quiz',exact:true}).click();await check(p,'Kesyonè');await p.getByRole('button',{name:'Kòmanse',exact:true}).click();await check(p,'Pratik o aza');await viewportCheck(p,'mobile Quiz');
  await p.route('**/api/lms/catalog',route=>route.abort());await nav(p,'/app/market');await mobile.getByRole('link',{name:'Kou',exact:true}).click();await check(p,'Akademi an');await check(p,'Vèsyon lokal disponib');await mobile.getByRole('link',{name:'Quiz',exact:true}).click();await check(p,'Kesyonè');await check(p,'Vèsyon lokal disponib');await p.unroute('**/api/lms/catalog');await nav(p,'/app/espace-eleve');await check(p,'Sant aprantisaj');
  const sid=db("SELECT id FROM academy_private.academy_students WHERE alias='CI Mango'");assert.match(sid,/^[a-f0-9-]{36}$/)
+ const otp=createHmac('sha256',process.env.ACADEMY_PIN_PEPPER).update('member:otp:'+sid+':123456').digest('hex')
+ db("UPDATE academy_private.academy_students SET otp_hash='"+otp+"',otp_sent=now() WHERE id='"+sid+"'")
+ await p.locator('[name=otp]').fill('123456')
+ await p.getByRole('button',{name:'Verifye',exact:true}).click()
+ await check(p,'✓ mango@example.test')
  await login(a,'/academy-portal',process.env.ACADEMY_ADMIN_KEY);await check(a,'Bonjou, Administratè.');await alertCheck(a);await alertCheck(p)
  // Use independent sessions to check message isolation and a shared private response.
  const second=await browser.newContext({viewport:{width:320,height:740}})
  const other=await second.newPage()
- await nav(other,'/app/enskripsyon')
- await other.locator('#student-alias').fill('CI Papay')
- await other.locator('[name=accept]').check()
- await other.getByRole('button',{name:'Kreye kont gratis mwen'}).click()
- await check(other,'Kont ou kreye!')
- const otherCode=(await other.locator('section[aria-label="Kont ou kreye"] code').innerText()).replace(/\s/g,'')
- await login(other,'/app/espace-eleve',otherCode)
+ await join(other,'Papay','34000002')
  for(const [page,name] of [[p,'mango'],[other,'papay']]){
    await nav(page,'/app/mesaj?level=1')
    await page.locator('textarea[name=body]').fill('private example '+name)
@@ -57,7 +74,7 @@ try{
  }
  await second.close()
  await nav(g,'/app/mesaj')
- await g.waitForURL('**/app/espace-eleve')
+ await g.waitForURL('**/connexion')
  await nav(p,'/app/espace-eleve')
  console.log('Private support PASS')
  await nav(a,'/academy-portal?tab=groups');await submit(a,'group-create',{name:'CI Promotion',description:'Synthetic',start:'2026-01-01',end:'2027-12-31'},'Kreye pwomosyon')
@@ -74,15 +91,15 @@ try{
  await nav(a,'/academy-portal?tab=exams');await submit(a,'approve',{note:'Synthetic review confirmed',practical:'90',identity:true},'Valide epi bay sètifika')
  const cert=db("SELECT certificate_id FROM academy_private.lms_exams WHERE student_id='"+sid+"' AND status='approved'");assert.match(cert,/^[a-f0-9-]{36}$/)
  await nav(p,'/app/lms/certificate/'+cert);await check(p,'Sètifika reyisit');await check(p,'CI Mango');await nav(g,'/certificat/'+cert);await check(g,'Sètifika aktif');assert.ok(!(await g.locator('body').innerText()).includes('CI Mango'))
- const denied=await nav(g,'/app/lms/certificate/'+cert);assert.ok([200,404].includes(denied.status()));await check(g,'This page could not be found');assert.equal(await g.locator('#academy-certificate').count(),0);assert.ok(!(await g.locator('body').innerText()).includes('CI Mango'))
+ const denied=await nav(g,'/app/lms/certificate/'+cert);assert.ok([200,404].includes(denied.status()));assert.equal(await g.locator('#academy-certificate').count(),0);assert.ok(!(await g.locator('body').innerText()).includes('CI Mango'))
  await nav(g,'/app/pin-bliye');await g.locator('#recover-alias').fill('CI Mango');await g.locator('[name=accept]').check();await g.getByRole('button',{name:'Voye demann bay administratè'}).click();await check(g,'Demann an anrejistre')
  await nav(a,'/academy-portal?tab=recovery');await a.locator('select[name=id]').selectOption(sid);const recovery=a.locator('form').filter({has:a.locator('input[name=request]')});await recovery.locator('[name=confirm]').check();await recovery.getByRole('button',{name:'Jenere PIN epi fèmen demann'}).click();await check(a,'ansyen PIN ak sesyon yo anile');const newPin=(await a.locator('[role=status] code').first().innerText()).replace(/\s/g,'');assert.match(newPin,/^\d{12}$/);assert.notEqual(newPin,pin)
  assert.equal((await p.request.get(base+'/api/lms/notifications')).status(),401)
  await login(p,'/app/espace-eleve',newPin);await check(p,'Sant aprantisaj');assert.equal(db("SELECT count(*) FROM academy_private.academy_progress WHERE student_id='"+sid+"'"),'8')
  await responsive(a,['overview','students','recovery','learning','editor','groups','calendar','exams','notifications','reports','announcements','settings','audit'].map(tab=>'/academy-portal?tab='+tab),[320,390,768,1280]);await responsive(p,['/app/espace-eleve','/app/lms?tab=overview','/app/lms?tab=calendar','/app/lms?tab=exam','/app/lms?tab=notifications','/app/lms/certificate/'+cert],[320,390,768,1280]);await nav(a,'/academy-portal?tab=exams');await submit(a,'revoke',{note:'Synthetic revocation test'},'Retire sètifika');await nav(g,'/certificat/'+cert);await check(g,'Sètifika retire')
  await nav(p,'/app/academy/0');await p.evaluate(async()=>{await navigator.serviceWorker.ready});await p.waitForFunction(()=>!!navigator.serviceWorker.controller);await student.setOffline(true);await nav(p,'/app/espace-eleve');await check(p,'Akademi an san entènèt');assert.ok(!(await p.locator('body').innerText()).includes('CI Mango'));await student.setOffline(false)
- await student.setOffline(true)
  await nav(p,'/kaye')
+ await student.setOffline(true)
  await p.locator('#levels').waitFor()
  assert.equal(await p.locator('#levels option').count(),8)
  await p.locator('#language').click()

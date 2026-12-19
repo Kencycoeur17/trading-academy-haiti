@@ -1,7 +1,10 @@
+import {currentSession as sessionGuard} from '@/lib/cohort/server'
 import { z } from 'zod'
 const response = z.object({ data: z.object({ currency: z.literal('USD'), rates: z.record(z.string(), z.string()) }) })
 const symbols = ['HTG', 'EUR', 'CAD', 'DOP', 'BTC', 'ETH', 'SOL', 'USDC', 'USDT', 'XRP', 'ADA']
 export async function GET() {
+ if(!await sessionGuard())return new Response('Connexion requise',{status:401,headers:{'Cache-Control':'private,no-store'}})
+
   try {
     const upstream = await fetch('https://api.coinbase.com/v2/exchange-rates?currency=USD', {
       cache: 'no-store',
@@ -17,7 +20,7 @@ export async function GET() {
     if (!Object.keys(rates).length) throw Error()
     return Response.json(
       { rates, at: new Date().toISOString() },
-      { headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=120' } },
+      { headers: { 'Cache-Control': 'private, no-store' } },
     )
   } catch {
     return Response.json({ error: 'unavailable' }, { status: 503, headers: { 'Cache-Control': 'no-store' } })

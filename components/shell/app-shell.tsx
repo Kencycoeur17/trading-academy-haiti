@@ -11,16 +11,16 @@ import { cn } from '@/lib/utils'
 
 const COLLAPSE_KEY = 'ta-sidebar-collapsed'
 
-export function AppShell({ children }: { children: React.ReactNode }) {
+export function AppShell({ children,profile }: {profile:string; children: React.ReactNode }) {
   const { status, persistent } = useStore()
   const [collapsed, setCollapsed] = useState(false)
 
   useEffect(() => {
-    initStore()
+    initStore(profile)
     try {
       setCollapsed(localStorage.getItem(COLLAPSE_KEY) === '1')
     } catch {}
-  }, [])
+  }, [profile])
 
   const toggle = () => {
     setCollapsed((c) => {

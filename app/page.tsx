@@ -173,7 +173,7 @@ export default function HomePage() {
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <Link
-                  href="/app/academy/0"
+                  href="/app/enskripsyon"
                   className="inline-flex items-center gap-3 rounded-xl bg-primary px-5 py-3.5 font-semibold text-primary-foreground"
                 >
                   {t('Kòmanse gratis', 'Commencer gratuitement')}
@@ -185,10 +185,10 @@ export default function HomePage() {
               </div>
               <p className="mt-5 flex items-center gap-2 text-sm text-muted-foreground">
                 <ShieldCheck size={17} />
-                {t('Pa bezwen kont, kat ni depo.', 'Sans compte, carte ni dépôt.')}
+                {t('Kont gratis · San kat ni depo.', 'Compte gratuit · Sans carte ni dépôt.')}
               </p>
             </div>
-            <Experiment />
+            <div className="studio-banner space-y-5"><p className="kicker">Trading Academy · Haïti</p><h2 className="text-3xl font-semibold">{t('8 nivo pou w metrize baz yo','8 niveaux pour maîtriser les bases')}</h2>{[t('Aprann ak leson an kreyòl','Étudier en créole ou en français'),t('Pratike ak 10 000 goud fiktif','Simuler avec 10 000 gourdes fictives'),t('Ranpòte badj ak XP','Gagner des badges et des XP')].map((v,i)=><p key={i} className="border-t border-white/20 pt-4"><b className="mr-4 text-emerald-200">0{i+1}</b>{v}</p>)}<Link href="/connexion" className="block rounded-xl bg-emerald-300 p-4 font-bold text-slate-950">{t('Antre nan espas mwen','Accéder à mon espace')} →</Link></div>
           </div>
         </div>
         <div className="mx-auto max-w-6xl space-y-16 px-4 py-12 sm:px-6">
@@ -256,14 +256,14 @@ export default function HomePage() {
             <div>
               <h2 className="text-2xl font-semibold">{t('Swiv pwogrè w', 'Suis tes progrès')}</h2>
               <Link href="/app" className="mt-2 inline-block underline">
-                {t('Louvri tablo envite a', 'Tableau de bord invité')}
+                {t('Tablo elèv', 'Tableau élève')}
               </Link>
             </div>
             <Link href="/app/enskripsyon" className="rounded-xl bg-emerald-300 px-5 py-3 font-semibold text-slate-950">
               {t('Kreye kont gratis', 'Créer un compte gratuit')}
             </Link>
           </div>
-          <Notebook/>
+          
           <details>
             <summary className="cursor-pointer text-xl font-semibold">{t('Tout zouti yo', 'Tous les outils')}</summary>
             <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">

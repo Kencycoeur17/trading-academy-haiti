@@ -6,6 +6,7 @@ import { guides } from '@/lib/content/french'
 import { levelDistribution } from '@/lib/level-distribution'
 import { GLOSSARY } from '@/lib/content'
 import { GET } from '@/app/api/change/route'
+vi.mock('@/lib/cohort/server',()=>({currentSession:async()=>({role:'student'})}))
 describe('Learning studio', () => {
   it('rotates four distinct prompts at midnight in Haiti', () => {
     const a = dailyPractice(new Date('2026-01-01T04:59:59Z'))

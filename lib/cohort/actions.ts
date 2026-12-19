@@ -30,22 +30,6 @@ export async function signOut() {
   redirect('/')
 }
 
-export async function register(_: FormState,data:FormData):Promise<FormState> {
-  try {
-    if (!registrationConfigured()) return {error:'Enskripsyon yo poko ouvè.'}
-    if (await currentSession()) return {error:'Ou deja konekte. Dekonekte anvan ou kreye yon lòt kont.'}
-    if (data.get('accept')!=='on') return {error:'Konfime règ aprantisaj yo.'}
-    if (String(data.get('website')??'') !== '') return unavailable
-    const result=await registerStudent(String(data.get('alias')??''))
-    if (result.status==='invalid') return {error:'Chwazi yon psedonim ant 2 ak 32 karaktè.'}
-    if (result.status==='limited') return {error:'Nou rive nan limit enskripsyon pou jodi a. Eseye demen.'}
-    if (result.status!=='created') return unavailable
-    revalidatePath('/academy-portal')
-    queuePush({role:'admin'})
-    return {code:result.code}
-  } catch { return unavailable }
-}
-
 export async function invite(_: FormState, data:FormData):Promise<FormState> {
   try {
     if ((await currentSession())?.role !== 'admin') return {error:'Aksè refize.'}
