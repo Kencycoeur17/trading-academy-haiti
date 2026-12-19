@@ -45,6 +45,7 @@ export const NAV: NavItem[] = [
   { href: '/app/resources', label: 'Resous', short: 'Resous', icon: Library, group: 'tools' },
   { href: '/app/lms', label: 'Sant aprantisaj & sètifika', short: 'LMS', icon: GraduationCap, group: 'account' },
   { href: '/app/espace-eleve', label: 'Espas elèv', short: 'Elèv', icon: UserRound, group: 'account' },
+  { href: '/app/mesaj', label: 'Kesyon prive', short: 'Kesyon', icon: UserRound, group: 'account' },
   { href: '/app/settings', label: 'Pwofil ak paramèt', short: 'Paramèt', icon: Settings, group: 'account' },
 ]
 

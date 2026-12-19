@@ -11,9 +11,11 @@ const DOCS: Record<string, Doc> = {
     title: 'Politik konfidansyalite',
     sections: [
       { h: 'Done nou kolekte', p: 'Nan mòd envite, nou pa kolekte okenn done sou sèvè. Pwogrè, jounal, nòt, bidjè ak sesyon Lab ou sove sèlman sou aparèy ou (IndexedDB nan navigatè a).' },
-      { h: 'Market Watch', p: 'Lè ou louvri Market Watch, aplikasyon an mande pri piblik bay CoinGecko atravè sèvè nou. Nou pa voye okenn enfòmasyon pèsonèl bay CoinGecko.' },
+      { h: 'Kesyon prive', p: 'Pou elèv ki konekte, nou anrejistre kesyon, sijè, nivo, dat ak repons yo sou sèvè a ansanm ak idantifyan kont lan. Elèv la ak administrasyon an ka wè echanj la. Yon repons pou plizyè moun pa montre kesyon oswa non lòt elèv yo. Pa janm ekri PIN oswa done prive nan mesaj yo.' },
+      { h: 'Kaye san entènèt', p: 'Kaye a gen leson piblik ak egzèsis. Dènye repons pratik yo ka rete nan navigatè a sou menm aparèy la, menm si plizyè moun sèvi avè l. Kaye a pa gen mesaj oswa sètifika.' },
+      { h: 'Market Watch', p: 'Sèvè a mande pri piblik bay CoinGecko ak Coinbase san idantifyan kont elèv yo.' },
       { h: 'Sa nou pap janm mande', p: 'Nou pap janm mande w kle prive, fraz rekiperasyon (seed phrase), kòd OTP, modpas echanj, ni enfòmasyon bank. Si yon moun mande w sa nan non nou, se yon arnaksyon.' },
-      { h: 'Efase done w', p: 'Ou ka efase tout done lokal ou nan Paramèt → Reyinisyalize tout bagay, oswa ekspòte yo an JSON anvan.' },
+      { h: 'Efase done w', p: 'Pou efase rezilta pratik lokal yo, efase done sit la nan navigatè a. Efase fichye kaye ou telechaje a apa. Sa pa efase mesaj ak dosye ki sou sèvè a.' },
       { h: 'Minè', p: 'Platfòm nan edikatif. Nou pa kolekte laj egzak. Si ou gen mwens pase 18 an, nou rekòmande w aprann ak yon paran oswa yon pwofesè, epi pa janm ouvri yon kont trading reyèl.' },
     ],
   },

@@ -1,4 +1,5 @@
 'use client'
+import {Notebook} from '@/components/studio/learning-plan'
 import Link from 'next/link'
 import { useState } from 'react'
 import { ArrowRight, ArrowUpRight, BookOpen, ChartCandlestick, ShieldCheck, Languages, ListChecks } from 'lucide-react'
@@ -262,6 +263,7 @@ export default function HomePage() {
               {t('Kreye kont gratis', 'Créer un compte gratuit')}
             </Link>
           </div>
+          <Notebook/>
           <details>
             <summary className="cursor-pointer text-xl font-semibold">{t('Tout zouti yo', 'Tous les outils')}</summary>
             <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -299,8 +301,8 @@ export default function HomePage() {
               [
                 t('E si entènèt la koupe?', 'Et en cas de coupure ?'),
                 t(
-                  'Kenbe paj egzèsis la ouvè. Ou bezwen entènèt pou chaje lòt paj, pri mache ak egzamen verifye.',
-                  'Garde la page d’exercice ouverte. Les nouvelles pages, les prix et les examens vérifiés nécessitent une connexion.',
+                  'Telechaje kaye a pou w li 8 leson ak pratike san rezo. Mesaj, pri mache ak egzamen verifye mande entènèt.',
+                  'Télécharge le cahier pour étudier les 8 niveaux sans réseau. Les messages, les cours de marché et les examens vérifiés nécessitent Internet.',
                 ),
               ],
             ].map(([q, a]) => (

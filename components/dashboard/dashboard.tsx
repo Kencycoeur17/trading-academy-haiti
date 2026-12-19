@@ -1,4 +1,5 @@
 'use client'
+import {LearningPlan,Notebook} from '@/components/studio/learning-plan'
 import {useLanguage} from '@/components/studio/language'
 import {Label} from '@/components/studio/language'
 import {StudyPath} from '@/components/studio/path'
@@ -36,7 +37,9 @@ export function Dashboard() {
     <div className="flex flex-col gap-6">
       <PageHeader eyebrow={tr("Tablo bò","Tableau de bord")} title={`${tr('Bonjou','Bonjour')}, ${s.profile.name}`} description={tr("Tout chif ou wè la a soti nan aktivite ou te fè vrèman nan aplikasyon an.","Activité locale sur cet appareil. Les validations officielles sont dans ton espace élève.")} />
 
-      <StudyPath level={resume??-1}/>
+      <LearningPlan done={s.progress.done} threshold={s.settings.passThresholdPct} results={quizzes.filter(a=>a.kind==='level'&&a.level!==undefined&&a.total>0).map(a=>({level:a.level!,last_percent:Math.floor(100*a.score/a.total),last_attempt_at:a.date,attempts:1}))}/>
+      <Notebook/>
+
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 lg:col-span-2">
           <div className="flex items-center justify-between">
@@ -83,6 +86,7 @@ export function Dashboard() {
         </div>
       </div>
 
+      <StudyPath level={resume??-1}/>
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Stat label={tr("Nivo aktyèl","Niveau actuel")} value={doneCount === COURSES.length ? tr('Fini','Terminé') : `${tr('Nivo','Niveau')} ${resume ?? 0}`} />
         <Stat label={tr("Tan aprantisaj","Temps d’étude")} value={`${s.progress.studyMinutes} min`} hint={tr("Tan ou pase sou leson yo","Temps passé en leçon")} />
