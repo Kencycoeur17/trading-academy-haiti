@@ -19,3 +19,12 @@ it('binds PIN to phone, preserving leading zeros',async()=>{
  expect(await credential('a','000000')).toHaveLength(64)
  }finally{vi.unstubAllEnvs()}
 })
+import {signupIssues} from '../lib/cohort/signup'
+it('identifies each invalid field and accepts corrected values',()=>{
+ const f=new FormData()
+ for(const [key,value] of Object.entries({first:'Marie-Claire',last:'D’Alès',phone:'00 509 34.00.00.01',email:'test@example.test',pin:'0041',repeat:'0041',accept:'on'}))f.set(key,value)
+ expect(signupIssues(f)).toEqual([])
+ for(const [key,value] of Object.entries({first:'Marie5',last:' ',phone:'50934',email:'test@',pin:'1234567',repeat:'1234'}))f.set(key,value)
+ f.delete('accept')
+ expect(signupIssues(f)).toEqual(['first','last','email','phone','pin','repeat','accept'])
+})
