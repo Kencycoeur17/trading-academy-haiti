@@ -1,4 +1,6 @@
 'use client'
+import {useLanguage} from '@/components/studio/language'
+
 
 import { useActionState, useState } from 'react'
 import Link from 'next/link'
@@ -9,16 +11,17 @@ import { Input } from '@/components/ui/input'
 export function SignInForm({admin=false}:{admin?:boolean}) {
   const [state,form,pending] = useActionState(admin ? adminSignIn : studentSignIn,{})
   const [legacy,setLegacy] = useState(false)
+  const {fr,t:tr}=useLanguage()
   const numeric = !admin && !legacy
   return <form action={form} className="grid w-full max-w-sm gap-3">
-    <label htmlFor="academy-code" className="text-sm font-medium">{admin ? 'Modpas administratè' : numeric ? 'PIN prive (12 chif)' : 'Kòd aksè prive'}</label>
+    <label htmlFor="academy-code" className="text-sm font-medium">{admin ? tr('Modpas administratè',"Mot de passe administrateur") : numeric ? tr('PIN prive (12 chif)',"PIN privé (12 chiffres)") : tr('Kòd aksè prive',"Code privé")}</label>
     <Input key={String(numeric)} id="academy-code" name="code" type="password" inputMode={numeric ? 'numeric' : 'text'} autoComplete="current-password" spellCheck={false} autoCapitalize="none" required maxLength={numeric ? 16 : 128} placeholder={numeric ? '•••• •••• ••••' : 'Kòd aksè'} />
-    {!admin && <button type="button" className="w-fit text-sm text-muted-foreground underline" onClick={()=>setLegacy(v=>!v)}>{legacy ? 'Itilize PIN mwen' : 'Mwen gen yon ansyen kòd'}</button>}
-    {admin && <p className="text-xs text-muted-foreground">Itilize modpas prive ou mete nan konfigirasyon sèvè a. Pa pataje l.</p>}
-    {numeric && <p className="text-xs text-muted-foreground">Antre PIN akademi an te ba ou a. Pa pataje l ak pèsonn.</p>}
-    {!admin && <Link href="/app/pin-bliye" className="text-sm font-medium underline">Mwen bliye PIN mwen</Link>}
+    {!admin && <button type="button" className="w-fit text-sm text-muted-foreground underline" onClick={()=>setLegacy(v=>!v)}>{legacy ? tr('Itilize PIN mwen',"Utiliser mon PIN") : tr('Mwen gen yon ansyen kòd',"Ancien code")}</button>}
+    {admin && <p className="text-xs text-muted-foreground">{tr("Itilize modpas prive ou mete nan konfigirasyon sèvè a. Pa pataje l.","Saisis le mot de passe privé du serveur sans le partager.")}</p>}
+    {numeric && <p className="text-xs text-muted-foreground">{tr("Antre PIN akademi an te ba ou a. Pa pataje l ak pèsonn.","Utilise le PIN fourni par l’académie. Garde-le secret.")}</p>}
+    {!admin && <Link href="/app/pin-bliye" className="text-sm font-medium underline">{tr("Mwen bliye PIN mwen","PIN oublié")}</Link>}
     {state.error && <p role="alert" className="text-sm">{state.error}</p>}
-    <Button disabled={pending}>{pending ? 'N ap verifye…' : 'Konekte'}</Button>
+    <Button disabled={pending}>{pending ? 'N ap verifye…' : tr('Konekte',"Connexion")}</Button>
   </form>
 }
 

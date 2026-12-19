@@ -1,4 +1,6 @@
 'use client'
+import {useLanguage} from '@/components/studio/language'
+import {Currency} from './currency'
 
 import { useMemo, useState } from 'react'
 import useSWR from 'swr'
@@ -23,6 +25,7 @@ async function fetcher(url: string): Promise<MarketCache> {
 }
 
 export function MarketWatch() {
+  const {fr,t:tr}=useLanguage()
   const s = useAppState()
   const [q, setQ] = useState('')
   const [onlyWatch, setOnlyWatch] = useState(false)
@@ -37,7 +40,7 @@ export function MarketWatch() {
   })
 
   const shown = data ?? s.market
-  const fromCache = !data && !!s.market
+  const fromCache = !!shown && (!data || !!error)
   const stale = shown ? Date.now() - new Date(shown.at).getTime() > STALE_MS : false
 
   const coins = useMemo(() => {
@@ -49,15 +52,15 @@ export function MarketWatch() {
     <div className="flex flex-col gap-5">
       <PageHeader
         eyebrow="Market Watch"
-        title="Obsève mache yo"
-        description="Pri reyèl men ak reta, pou aprann li yon mache. Pa gen okenn siyal acha oswa vant."
+        title={tr("Obsève mache yo","Observer les marchés")}
+        description={tr("Pri reyèl men ak reta, pou aprann li yon mache. Pa gen okenn siyal acha oswa vant.","Cours différés à usage pédagogique. Aucun signal d’achat ou de vente.")}
         actions={
           <Button variant="outline" size="sm" onClick={() => mutate()} disabled={isValidating}>
-            <RefreshCw className={cn('size-4', isValidating && 'animate-spin')} /> Rafrechi
+            <RefreshCw className={cn('size-4', isValidating && 'animate-spin')} /> {tr("Rafrechi","Actualiser")}
           </Button>
         }
       />
-      <Disclaimer>Done sa yo se pou obsèvasyon edikatif sèlman. Pa gen okenn rekòmandasyon, e pa achte okenn aktif sou baz paj sa a.</Disclaimer>
+      <Currency fallback={!!error||!!shown&&!shown.coins.length}/><Disclaimer>{tr("Done sa yo se pou obsèvasyon edikatif sèlman. Pa gen okenn rekòmandasyon, e pa achte okenn aktif sou baz paj sa a.","Données éducatives uniquement. Ces cours ne constituent pas des recommandations.")}</Disclaimer>
 
       <div className="flex flex-col gap-1 rounded-xl border border-border bg-card p-4 text-sm" aria-live="polite">
         {shown ? (
@@ -66,11 +69,11 @@ export function MarketWatch() {
               <span className="text-muted-foreground">Sous:</span> {shown.source}
             </p>
             <p>
-              <span className="text-muted-foreground">Mizajou:</span> {new Date(shown.at).toLocaleString('fr-FR')} · <span className="text-muted-foreground">Tip:</span> Done reyèl ak reta (jiska kèk minit)
+              <span className="text-muted-foreground">{tr("Mizajou","Relevé")}</span> {new Date(shown.at).toLocaleString('fr-FR')} · <span className="text-muted-foreground">Tip:</span> {tr("Done reyèl ak reta (jiska kèk minit)","Données différées")}
             </p>
           </>
         ) : (
-          <p className="text-muted-foreground">Pa gen done ankò.</p>
+          <p className="text-muted-foreground">{tr("Pa gen done ankò.","Aucune donnée reçue.")}</p>
         )}
         {error && (
           <p className="flex items-center gap-2 text-loss">
@@ -87,9 +90,9 @@ export function MarketWatch() {
       </div>
 
       <div className="flex flex-wrap gap-2">
-        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Chèche (BTC, Ethereum...)" aria-label="Chèche yon aktif" className="max-w-xs" />
+        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr("Chèche (BTC, Ethereum...)","Rechercher (BTC, Ethereum…)")} aria-label="Chèche yon aktif" className="max-w-xs" />
         <Button variant={onlyWatch ? 'default' : 'outline'} onClick={() => setOnlyWatch((v) => !v)} aria-pressed={onlyWatch}>
-          <Star className="size-4" /> Lis siveyans ({s.watchlist.length})
+          <Star className="size-4" /> {tr("Lis siveyans","Ma sélection")} ({s.watchlist.length})
         </Button>
       </div>
 
@@ -108,11 +111,11 @@ export function MarketWatch() {
                 <th className="p-3">
                   <span className="sr-only">Siveyans</span>
                 </th>
-                <th className="p-3">Aktif</th>
-                <th className="p-3 text-right">Pri (USD)</th>
+                <th className="p-3">{tr("Aktif","Actif")}</th>
+                <th className="p-3 text-right">{tr("Pri","Prix")} (USD)</th>
                 <th className="p-3 text-right">24h</th>
-                <th className="p-3 text-right">Volim 24h</th>
-                <th className="p-3 text-right">Kapitalizasyon</th>
+                <th className="p-3 text-right">{tr("Volim 24h","Volume 24 h")}</th>
+                <th className="p-3 text-right">{tr("Kapitalizasyon","Capitalisation")}</th>
               </tr>
             </thead>
             <tbody>
@@ -160,7 +163,7 @@ export function MarketWatch() {
           </table>
         </div>
       )}
-      <p className="text-xs leading-relaxed text-muted-foreground">Variasyon 24h la pa di anyen sou sa ki pral rive. Stablecoin yo ka pèdi parite yo ak dola a tou.</p>
+      <p className="text-xs leading-relaxed text-muted-foreground">{tr("Variasyon 24h la pa di anyen sou sa ki pral rive. Stablecoin yo ka pèdi parite yo ak dola a tou.","La variation sur 24 h ne prédit pas la suite. Un stablecoin peut perdre sa parité.")}</p>
     </div>
   )
 }

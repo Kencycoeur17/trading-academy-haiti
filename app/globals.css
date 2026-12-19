@@ -173,3 +173,14 @@
 .academy-console summary,.academy-student summary{overflow-wrap:anywhere;}
 [data-testid=alert-settings] [data-slot=button]{white-space:normal;height:auto;min-height:2.75rem;overflow-wrap:anywhere;}
 @media(max-width:379px){.academy-console :is(section,article) h2,.academy-student :is(section,article) h2{font-size:1.125rem;}.academy-console input[type=date],.academy-console input[type=datetime-local]{font-size:.875rem;padding-inline:.5rem;}}
+
+.studio-banner {
+  background: radial-gradient(ellipse at top right, #12675b, transparent 72%),#0c2535;
+  color:#f5fffc;
+  border:1px solid #23534f;
+  border-radius:1.25rem;
+  padding:clamp(1rem,3vw,1.6rem);
+}
+.kicker {font-weight:650;text-transform:uppercase;letter-spacing:.15em;font-size:.7rem}
+.academy-shell main [data-slot=button] {max-width:100%;white-space:normal;height:auto;min-height:2.5rem}
+button:not(:disabled),select {cursor:pointer}

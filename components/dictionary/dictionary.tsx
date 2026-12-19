@@ -1,4 +1,7 @@
 'use client'
+import {useLanguage} from '@/components/studio/language'
+import Link from 'next/link'
+import {concepts} from '@/lib/content/studio'
 
 import { useMemo, useState } from 'react'
 import { Star } from 'lucide-react'
@@ -11,6 +14,7 @@ import { cn } from '@/lib/utils'
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')
 
 export function Dictionary() {
+  const {fr,t:tr}=useLanguage()
   const s = useAppState()
   const [q, setQ] = useState('')
   const [letter, setLetter] = useState<string | null>(null)
@@ -19,17 +23,18 @@ export function Dictionary() {
   const available = useMemo(() => new Set(GLOSSARY.map((t) => t.en[0].toUpperCase())), [])
 
   const list = useMemo(() => {
-    const t = q.trim().toLowerCase()
+    const clean=(v:string)=>v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();const t=clean(q.trim())
     return GLOSSARY.filter((g) => (cat === 'all' ? true : cat === 'fav' ? s.favorites.includes(g.en) : g.category === cat))
       .filter((g) => !letter || g.en[0].toUpperCase() === letter)
-      .filter((g) => !t || [g.en, g.fr, g.ht, g.definition].join(' ').toLowerCase().includes(t))
+      .filter((g) => !t || clean([g.en,g.fr,g.ht,g.definition,concepts.find(c=>c[0]===g.en)?.[4]].join(' ')).includes(t))
       .sort((a, b) => a.en.localeCompare(b.en))
   }, [q, letter, cat, s.favorites])
 
   return (
     <div className="flex flex-col gap-5">
-      <PageHeader eyebrow="Trading Dictionary" title="Diksyonè trileng" description={`${GLOSSARY.length} tèm an kreyòl, franse ak angle.`} />
-      <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Chèche yon mo nan nenpòt lang..." aria-label="Chèche yon tèm" className="max-w-md" />
+      <PageHeader eyebrow="Trading Dictionary" title={tr("Diksyonè trileng","Dictionnaire trilingue")} description={`${GLOSSARY.length} ${tr('tèm an kreyòl, franse ak angle.','termes en créole, français et anglais.')} `} />
+      <Link href="/app/defi" className="text-sm text-primary underline">{tr('Pratike ak kat memwa yo','Réviser avec les cartes mémoire')} →</Link>
+      <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr("Chèche yon mo nan nenpòt lang...","Chercher un terme dans les trois langues…")} aria-label="Chèche yon tèm" className="max-w-md" />
       <div className="flex flex-wrap gap-1" role="group" aria-label="Filtre pa lèt">
         <button type="button" onClick={() => setLetter(null)} aria-pressed={letter === null} className={cn('size-8 rounded text-xs', letter === null ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
           Tout
@@ -43,12 +48,12 @@ export function Dictionary() {
       <div className="flex flex-wrap gap-2" role="group" aria-label="Filtre pa kategori">
         {(['all', 'fav', ...categories] as const).map((c) => (
           <button key={c} type="button" onClick={() => setCat(c)} aria-pressed={cat === c} className={cn('min-h-8 rounded-full border px-3 text-xs', cat === c ? 'border-primary bg-primary/15' : 'border-border text-muted-foreground')}>
-            {c === 'all' ? 'Tout kategori' : c === 'fav' ? `Favori (${s.favorites.length})` : c}
+            {c === 'all' ? tr('Tout kategori','Toutes les catégories') : c === 'fav' ? `Favori (${s.favorites.length})` : c}
           </button>
         ))}
       </div>
       <p className="text-sm text-muted-foreground" aria-live="polite">
-        {list.length} rezilta
+        {list.length} {tr('rezilta','résultat(s)')}
       </p>
       <ul className="grid gap-3 md:grid-cols-2">
         {list.map((t) => {
@@ -75,7 +80,7 @@ export function Dictionary() {
                   <Star className={cn('size-5', fav ? 'fill-gold text-gold' : 'text-muted-foreground')} />
                 </button>
               </div>
-              <p className="text-sm leading-relaxed">{t.definition}</p>
+              <p className="text-sm leading-relaxed">{fr?(concepts.find(c=>c[0]===t.en)?.[4]??t.definition):t.definition}</p>
               {t.example && <p className="rounded-lg bg-muted p-2 text-sm leading-relaxed">Egzanp: {t.example}</p>}
               <p className="text-xs text-primary">{t.category}</p>
               {t.related && t.related.length > 0 && (
