@@ -10,7 +10,9 @@ import { cn } from '@/lib/utils'
 export type QuizResult = { score: number; total: number; wrong: string[] }
 
 /** Runs a list of questions one by one, revealing the explanation after each answer. */
-export function QuizRunner({ questions, onFinish, thresholdPct = 80, nextStep }: { questions: Question[]; onFinish: (r: QuizResult) => void; thresholdPct?: number; nextStep?: ReactNode }) {
+export function QuizRunner({ questions: suppliedQuestions, onFinish, thresholdPct = 80, nextStep }: { questions: Question[]; onFinish: (r: QuizResult) => void; thresholdPct?: number; nextStep?: ReactNode }) {
+  const [snapshot,setSnapshot]=useState<Question[]|null>(null)
+  const questions=snapshot??suppliedQuestions
   const [i, setI] = useState(0)
   const [picked, setPicked] = useState<number | null>(null)
   const [wrong, setWrong] = useState<string[]>([])
@@ -32,6 +34,7 @@ export function QuizRunner({ questions, onFinish, thresholdPct = 80, nextStep }:
           variant="outline"
           className="w-fit"
           onClick={() => {
+            setSnapshot(null)
             setI(0)
             setPicked(null)
             setWrong([])
@@ -77,7 +80,7 @@ export function QuizRunner({ questions, onFinish, thresholdPct = 80, nextStep }:
               key={k}
               type="button"
               disabled={answered}
-              onClick={() => setPicked(k)}
+              onClick={() => {if(!snapshot)setSnapshot(questions);setPicked(k)}}
               aria-pressed={isPicked}
               className={cn(
                 'flex min-h-12 items-center gap-3 rounded-lg border px-4 py-3 text-left text-sm leading-relaxed transition-colors',

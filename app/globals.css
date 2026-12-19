@@ -155,3 +155,32 @@
     display: none !important;
   }
 }
+
+@media print {
+ body:has(#academy-certificate) * { visibility: hidden !important; }
+ body:has(#academy-certificate) #academy-certificate, body:has(#academy-certificate) #academy-certificate * { visibility: visible !important; }
+ #academy-certificate { position: absolute; top: 0; left: 0; width: 100%; margin: 0; padding: 18mm; border: 3px double #0b5948; color: #111827 !important; background: white !important; box-sizing: border-box; break-inside: avoid; }
+ #academy-certificate * { color: #111827 !important; }
+}
+
+/* Responsive LMS layout: constrain intrinsic widths, not the viewport. */
+.academy-console,.academy-student,.academy-shell main {overflow-wrap:anywhere;}
+.academy-console :is(section,article,details,form,fieldset,legend,label),.academy-student :is(section,article,details,form,fieldset,legend,label),.academy-shell main :is(fieldset,legend){min-width:0;max-width:100%;}
+.academy-console :is(input,select,textarea),.academy-student :is(input,select,textarea){min-width:0;max-width:100%;}
+.academy-console :is(input[type=checkbox],input[type=radio]),.academy-student :is(input[type=checkbox],input[type=radio]){flex-shrink:0;}
+.academy-console [data-slot=button],.academy-student [data-slot=button]{max-width:100%;white-space:normal;overflow-wrap:anywhere;height:auto;min-height:2.25rem;padding-top:.45rem;padding-bottom:.45rem;}
+.academy-console [data-slot=button] svg,.academy-student [data-slot=button] svg{flex-shrink:0;}
+.academy-console summary,.academy-student summary{overflow-wrap:anywhere;}
+[data-testid=alert-settings] [data-slot=button]{white-space:normal;height:auto;min-height:2.75rem;overflow-wrap:anywhere;}
+@media(max-width:379px){.academy-console :is(section,article) h2,.academy-student :is(section,article) h2{font-size:1.125rem;}.academy-console input[type=date],.academy-console input[type=datetime-local]{font-size:.875rem;padding-inline:.5rem;}}
+
+.studio-banner {
+  background: radial-gradient(ellipse at top right, #12675b, transparent 72%),#0c2535;
+  color:#f5fffc;
+  border:1px solid #23534f;
+  border-radius:1.25rem;
+  padding:clamp(1rem,3vw,1.6rem);
+}
+.kicker {font-weight:650;text-transform:uppercase;letter-spacing:.15em;font-size:.7rem}
+.academy-shell main [data-slot=button] {max-width:100%;white-space:normal;height:auto;min-height:2.5rem}
+button:not(:disabled),select {cursor:pointer}
