@@ -26,6 +26,7 @@ export const NAV: NavItem[] = [
   { href: '/app', label: 'Tablo bò', short: 'Lakay', icon: Home, group: 'learn' },
   { href: '/app/academy', label: 'Akademi', short: 'Kou', icon: GraduationCap, group: 'learn' },
   { href: '/app/30-jou', label: 'Defi 30 jou', short: '30 jou', icon: CalendarDays, group: 'learn' },
+  { href: '/app/klasman', label: 'Klasman semèn nan', short: 'Klasman', icon: GraduationCap, group: 'learn' },
   { href: '/app/defi', label: 'Defi pratik', short: 'Defi', icon: ListChecks, group: 'learn' },
   { href: '/app/kou-plus', label: 'Bibliyotèk kou', short: 'Kou+', icon: BookOpen, group: 'learn' },
   { href: '/app/konesans', label: 'Kou konplemantè', short: 'Konesans', icon: BookOpen, group: 'learn' },
