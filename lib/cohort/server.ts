@@ -234,7 +234,7 @@ export async function rotateStudentCode(id: string, requestId?:string) {
       const [student]=await tx`SELECT id FROM academy_private.academy_students WHERE id=${id} AND active AND lower(alias)=lower(${request.alias}) FOR UPDATE`
       if(!student)return null
     }
-    const rows=await tx`UPDATE academy_private.academy_students SET short_pin=false,access_hash=${pinHash(code, process.env.ACADEMY_PIN_PEPPER!)} WHERE id=${id} AND active RETURNING id`
+    const rows=await tx`UPDATE academy_private.academy_students SET reset_hash=null,short_pin=false,access_hash=${pinHash(code, process.env.ACADEMY_PIN_PEPPER!)} WHERE id=${id} AND active RETURNING id`
     if (!rows.length) return null
     await tx`DELETE FROM academy_private.academy_sessions WHERE student_id=${id}`
     await tx`INSERT INTO academy_private.academy_admin_events(id,event,student_id) VALUES(${randomUUID()},'pin_reset',${id})`
@@ -248,7 +248,7 @@ export async function rotateStudentCode(id: string, requestId?:string) {
 
 export async function closeStudent(id: string) {
   return sql().begin(async tx=>{
-    const rows=await tx`UPDATE academy_private.academy_students SET active=false, feature_opt_in=false WHERE id=${id} AND active RETURNING id`
+    const rows=await tx`UPDATE academy_private.academy_students SET reset_hash=null,active=false, feature_opt_in=false WHERE id=${id} AND active RETURNING id`
     if(!rows.length) return false
     await tx`DELETE FROM academy_private.academy_sessions WHERE student_id=${id}`
     await tx`INSERT INTO academy_private.academy_admin_events(id,event,student_id) VALUES(${randomUUID()},'student_closed',${id})`
