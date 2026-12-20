@@ -47,6 +47,7 @@ export default async function StudentSpace({searchParams}:{searchParams:Promise<
       <div><p className="text-sm text-primary"><Text ht="Espas elèv" fr="Espace élève"/></p><h1 className="break-all text-3xl font-semibold"><Text ht="Bonjou," fr="Bonjour,"/> {profile.first_name||user.alias}</h1></div>
       <div className="flex flex-wrap gap-2"><LiveBell role="student" initial={unread}/><form action={signOut}><Button variant="outline"><Text ht="Dekonekte" fr="Déconnexion"/></Button></form></div>
     </header>
+    <Link href="/app/mentor" className="rounded-2xl border border-primary/40 bg-primary/10 p-4 font-semibold text-primary">Trading Mentor · <Text ht="Poze yon kesyon oswa revize" fr="Poser une question ou réviser"/> →</Link>
     <Missions completed={challenge.n} levels={levels} days={days.map(d=>d.day)} today={dailyPractice(new Date()).local} attempted={quiz.length} perfect={quiz.filter(q=>q.best_percent===100).length}/>
     {!profile.phone?<details><summary className="text-primary cursor-pointer">Konplete pwofil mwen · Nom et téléphone</summary><Account register upgrade/></details>:<>
     <VerifyPanel alias={user.alias??''} email={profile.email} verified={!!profile.verified_at} whatsapp={profile.whatsapp} fullname={profile.first_name+' '+profile.last_name} mail={mail}/>
