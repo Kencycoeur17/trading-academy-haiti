@@ -84,6 +84,7 @@ export default async function Portal({searchParams}:{searchParams:Promise<InboxP
       <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-medium uppercase tracking-widest text-primary"><Text ht="Sant jesyon · Administrasyon prive" fr="Gestion · Administration privée"/></p><h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl"><Label value={currentTab.label}/></h1><p className="mt-1 text-sm text-muted-foreground">Trading Academy Haïti · Done pedagojik sou sèvè</p></div><span className="flex items-center gap-2 text-xs text-muted-foreground"><CalendarDays className="size-4"/>{date(new Date().toISOString())}</span></div>
       {(!students||!overview)&&<p role="alert" className="rounded-xl border border-destructive/50 bg-destructive/5 p-3 text-sm">Kèk done pa disponib. Nou pa ranplase yo ak chif envante. Rafrechi paj la.</p>}
       {['editor','groups','calendar','exams','notifications'].includes(tab)&&<LmsAdminPanel tab={tab} students={students??[]}/>}
+      {tab==='editor'&&<p className="rounded-xl border p-4"><Text ht="Trading Mentor sèvi ak tit, objektif, teyori ak egzanp kou siplemantè ou pibliye yo. Achive yon kou pou retire l." fr="Trading Mentor indexe le titre, l’objectif, la théorie et les exemples des cours supplémentaires publiés. Archive un cours pour le retirer."/></p>}
       {tab==='help'&&<HelpPanel admin params={params}/>}
       {tab==='overview'&&<>
       <div className="grid gap-3 sm:grid-cols-3">
