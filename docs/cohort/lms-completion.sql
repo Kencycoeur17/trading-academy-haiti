@@ -47,3 +47,13 @@ ALTER TABLE academy_private.learning_days ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON academy_private.learning_days FROM PUBLIC,anon,authenticated,service_role;
 GRANT SELECT,INSERT ON academy_private.learning_days TO academy_runtime;
 CREATE POLICY runtime_days ON academy_private.learning_days TO academy_runtime USING(true) WITH CHECK(true);
+ALTER TABLE academy_private.academy_students ADD COLUMN reset_hash text, ADD COLUMN reset_sent timestamptz, ADD COLUMN reset_attempts integer NOT NULL DEFAULT 0;
+CREATE TABLE academy_private.challenge_days (
+ student_id uuid REFERENCES academy_private.academy_students(id) ON DELETE CASCADE,
+ step integer NOT NULL CHECK(step BETWEEN 1 AND 30), completed date NOT NULL DEFAULT ((now() AT TIME ZONE 'America/Port-au-Prince')::date),
+ PRIMARY KEY(student_id,step), UNIQUE(student_id,completed)
+);
+ALTER TABLE academy_private.challenge_days ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON academy_private.challenge_days FROM PUBLIC,anon,authenticated,service_role;
+GRANT SELECT,INSERT ON academy_private.challenge_days TO academy_runtime;
+CREATE POLICY challenge_runtime ON academy_private.challenge_days TO academy_runtime USING(true) WITH CHECK(true);
