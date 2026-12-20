@@ -8,7 +8,7 @@ async function load(){
  UNION ALL SELECT student_id,completed FROM academy_private.challenge_days
  UNION ALL SELECT student_id,(last_attempt_at AT TIME ZONE 'America/Port-au-Prince')::date FROM academy_private.academy_quiz_summary
  ), latest AS (SELECT student_id,max(day) AS last_day FROM dates GROUP BY student_id)
- SELECT s.id,s.alias,s.first_name,s.email IS NOT NULL AND s.verified_at IS NULL AS pending,
+ SELECT s.invited_by IS NOT NULL AS invited,s.verified_at IS NOT NULL AND EXISTS(SELECT 1 FROM academy_private.academy_progress WHERE student_id=s.id) AS qualified,s.id,s.alias,s.first_name,s.email IS NOT NULL AND s.verified_at IS NULL AS pending,
  s.whatsapp, (now() AT TIME ZONE 'America/Port-au-Prince')::date-coalesce(last_day,(s.created_at AT TIME ZONE 'America/Port-au-Prince')::date) AS age,
  last_day IS NOT NULL AS started,
  (SELECT count(*)::int FROM academy_private.challenge_days c WHERE c.student_id=s.id) AS steps
@@ -26,7 +26,10 @@ export async function Insights(){
  const {active,courses}=data
  const waiting=active.filter(s=>s.pending)
  const inactive=active.filter(s=>s.age>=7)
+ const invited=active.filter(s=>s.invited)
  const stats=[
+ ['Sou envitasyon','Parrainages',invited.length],
+ ['Envitasyon valide','Parrainages validés',invited.filter(s=>s.qualified).length],
  ['Aktif jodi a','Actifs aujourd’hui',active.filter(s=>s.started&&s.age===0).length],
  ['Imel pou verifye','E-mails à vérifier',waiting.length],
  ['San aktivite ≥ 7 jou','Inactifs ≥ 7 jours',inactive.length],
