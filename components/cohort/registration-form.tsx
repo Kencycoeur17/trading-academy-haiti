@@ -9,7 +9,7 @@ import {SignInForm} from './forms'
 import {Button} from '@/components/ui/button'
 import {Logo} from '@/components/brand/logo'
 const input="mt-1 block w-full rounded-xl border bg-background px-3 py-3 text-base focus:border-primary"
-export function Account({register=false,upgrade=false}:{register?:boolean;upgrade?:boolean}){
+export function Account({register=false,upgrade=false,referral}:{referral?:string;register?:boolean;upgrade?:boolean}){
  const {t}=useLanguage()
  const [msg,action,logging]=useActionState(phoneLogin,'')
  const [saving,start]=useTransition()
@@ -51,6 +51,7 @@ export function Account({register=false,upgrade=false}:{register?:boolean;upgrad
  const current=signupIssues(new FormData(e.currentTarget))
  setErrors(old=>old.filter(k=>current.includes(k)||(k==='duplicate'&&field!=='phone')))
  }:undefined} className="space-y-4 p-5 text-sm [&_input[aria-invalid=true]]:border-red-500">
+ {referral&&<div className="rounded-xl border bg-muted p-3">{referral==='invalid'?t('Lyen sa a pa valab. Ou ka enskri san envitasyon.','Lien invalide. Tu peux continuer sans parrainage.'):<><label className="flex gap-2"><input type="checkbox" name="referral" value={referral} defaultChecked/>{t('Aksepte envitasyon an · 25 XP','Accepter le parrainage · 25 XP')}</label><p className="mt-2 text-xs">{t('Verifye imel ou epi valide yon nivo. Moun ki envite w la ka jwenn 25 XP tou. Li wè kantite moun sèlman.','Vérifie ton e-mail et valide un niveau. Ton parrain peut aussi recevoir 25 XP. Il voit uniquement des compteurs.')}</p></>}</div>}
  {register&&<><div className="grid gap-3 sm:grid-cols-2">{['first','last'].map((k,i)=><label key={k}>{i?t('Siyati','Nom de famille'):t('Prenon','Prénom(s)')}<input required name={k} {...attrs(k)} autoComplete={i?'family-name':'given-name'} maxLength={50} className={input}/>{hint(k)}</label>)}</div>
  <label className="block">{t('Imel','E-mail')}<input name="email" {...attrs("email")} type="email" autoComplete="email" className={input} required maxLength={254}/>{hint("email")}</label></>}
  <label className="block">{t('Telefòn oswa WhatsApp','Téléphone ou WhatsApp')}<input name="phone" {...attrs("phone")} type="tel" autoComplete="tel" placeholder="+509 34 00 00 00" required className={input}/>{hint("phone")}</label>

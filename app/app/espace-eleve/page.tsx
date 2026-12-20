@@ -1,6 +1,7 @@
 import {sql} from '@/lib/cohort/server'
 import {redirect} from 'next/navigation'
 import {dailyPractice} from '@/lib/daily'
+import {myInvitations} from '@/lib/cohort/invite-server'
 import {Missions} from '@/components/cohort/missions'
 import {VerifyPanel,Account} from '@/components/cohort/registration-form'
 import {LearningPlan,Notebook} from '@/components/studio/learning-plan'
@@ -29,6 +30,7 @@ export default async function StudentSpace({searchParams}:{searchParams:Promise<
   if(!user)redirect('/connexion')
   if(!user.student_id||user.role!=='student')redirect('/academy-portal')
   const [profile]=await sql()`SELECT first_name,last_name,email,whatsapp,verified_at,phone,short_pin FROM academy_private.academy_students WHERE id=${user.student_id}`
+  const invites=await myInvitations().catch(()=>null)
   const [challenge]=await sql()`SELECT count(*)::int n FROM academy_private.challenge_days WHERE student_id=${user.student_id}`
   const days=await sql()<{day:string}[]>`SELECT day::text FROM academy_private.learning_days WHERE student_id=${user.student_id}`
   const mail=(await searchParams).mail
@@ -48,7 +50,8 @@ export default async function StudentSpace({searchParams}:{searchParams:Promise<
       <div className="flex flex-wrap gap-2"><LiveBell role="student" initial={unread}/><form action={signOut}><Button variant="outline"><Text ht="Dekonekte" fr="Déconnexion"/></Button></form></div>
     </header>
     <Link href="/app/mentor" className="rounded-2xl border border-primary/40 bg-primary/10 p-4 font-semibold text-primary">Trading Mentor · <Text ht="Poze yon kesyon oswa revize" fr="Poser une question ou réviser"/> →</Link>
-    <Missions completed={challenge.n} levels={levels} days={days.map(d=>d.day)} today={dailyPractice(new Date()).local} attempted={quiz.length} perfect={quiz.filter(q=>q.best_percent===100).length}/>
+    <Link className="flex flex-wrap justify-between gap-2 rounded-xl border bg-card p-4 font-semibold" href="/app/envite"><Text ht="Envite zanmi w" fr="Inviter mes amis"/><span className="text-primary">{invites?invites.xp+' XP':''} →</span></Link>
+    <Missions bonus={invites?.xp??0} completed={challenge.n} levels={levels} days={days.map(d=>d.day)} today={dailyPractice(new Date()).local} attempted={quiz.length} perfect={quiz.filter(q=>q.best_percent===100).length}/>
     {!profile.phone?<details><summary className="text-primary cursor-pointer">Konplete pwofil mwen · Nom et téléphone</summary><Account register upgrade/></details>:<>
     <VerifyPanel alias={user.alias??''} email={profile.email} verified={!!profile.verified_at} whatsapp={profile.whatsapp} fullname={profile.first_name+' '+profile.last_name} mail={mail}/>
     {!profile.short_pin&&<Account register upgrade/>}</>}

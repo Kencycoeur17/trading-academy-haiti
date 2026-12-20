@@ -58,3 +58,8 @@ REVOKE ALL ON academy_private.challenge_days FROM PUBLIC,anon,authenticated,serv
 GRANT SELECT,INSERT ON academy_private.challenge_days TO academy_runtime;
 CREATE POLICY challenge_runtime ON academy_private.challenge_days TO academy_runtime USING(true) WITH CHECK(true);
 ALTER TABLE academy_private.academy_students ADD COLUMN ranking_opt_in boolean NOT NULL DEFAULT false;
+ALTER TABLE academy_private.academy_students
+ ADD COLUMN invite_code uuid NOT NULL DEFAULT gen_random_uuid() UNIQUE,
+ ADD COLUMN invited_by uuid REFERENCES academy_private.academy_students(id) ON DELETE SET NULL,
+ ADD CONSTRAINT different_inviter CHECK (invited_by IS DISTINCT FROM id);
+CREATE INDEX academy_invited_by ON academy_private.academy_students(invited_by) WHERE invited_by IS NOT NULL;

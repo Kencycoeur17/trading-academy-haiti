@@ -2,6 +2,7 @@
 import {randomUUID,randomInt} from 'node:crypto'
 import {redirect} from 'next/navigation'
 import {revalidatePath} from 'next/cache'
+import {inviteCode} from './invite'
 import {signupIssues,type Issue} from './signup'
 import {z} from 'zod'
 import {credential,normalizePhone,digest} from './member'
@@ -46,6 +47,9 @@ export async function enroll(f:FormData):Promise<Issue[]>{
  }
  const rows=await tx`UPDATE academy_private.academy_students SET short_pin=true,verified_at=CASE WHEN email=${mail.data} THEN verified_at END,otp_hash=null,first_name=${first},last_name=${last},phone=${phone},whatsapp=${f.has('whatsapp')},email=${mail.data},access_hash=${hash} WHERE id=${id} AND NOT short_pin AND active RETURNING id`
  if(!rows.length)throw Error('session')
+ const ref=inviteCode(f.get('referral'))
+ if(ref&&!upgrade)await tx`UPDATE academy_private.academy_students child SET invited_by=parent.id FROM academy_private.academy_students parent
+ WHERE child.id=${id} AND child.invited_by IS NULL AND parent.invite_code=${ref} AND parent.active AND parent.verified_at IS NOT NULL AND parent.id<>child.id AND lower(parent.email)<>lower(child.email)`
  })
  }catch(e){
  if(e instanceof Error && (e.message==='limit'||e.message==='session'))return [e.message]
