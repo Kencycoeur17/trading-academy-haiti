@@ -1,3 +1,4 @@
+import {Insights} from '@/components/cohort/insights'
 import {sql} from '@/lib/cohort/server'
 import {HelpPanel,type InboxParams} from '@/components/cohort/help-panel'
 import {queueSize} from '@/lib/cohort/help-server'
@@ -90,6 +91,7 @@ export default async function Portal({searchParams}:{searchParams:Promise<InboxP
         <Link className="rounded-2xl border bg-card p-4" href={href('recovery')}><span className="text-sm"><Text ht="Demann PIN" fr="Demandes de PIN"/></span><strong className="mt-1 block text-2xl">{pending??'—'} →</strong></Link>
         <Link className="rounded-2xl border bg-card p-4" href={href('notifications')}><span className="text-sm"><Text ht="Voye yon mesaj pou klas la" fr="Écrire à la classe"/></span><strong className="mt-1 block text-sm"><Text ht="Elèv, gwoup oswa tout moun" fr="Élève, groupe ou tous"/> →</strong></Link>
       </div>
+       <Insights/>
         {active&&<Focus counts={levelDistribution(active)}/>}
        <section className="relative overflow-hidden rounded-2xl border border-primary/30 bg-gradient-to-br from-primary/15 via-card to-card p-5 sm:p-7"><p className="text-xs font-semibold uppercase tracking-widest text-primary"><Text ht="Akademi · Operasyon" fr="Académie · Activité"/></p><h2 className="mt-2 text-2xl font-semibold"><Text ht="Bonjou, Administratè." fr="Bonjour, administrateur."/></h2><p className="mt-2 max-w-xl text-sm text-muted-foreground"><Text ht="Swiv enskripsyon, aprantisaj ak demann sipò. Tout valè yo soti nan bazdone a; simulation sèlman." fr="Suivez les inscriptions, les progrès et les demandes d’assistance. Les exercices restent fictifs."/></p><div className="mt-4 flex flex-wrap gap-2"><Button asChild><Link href={href('students')}><UserRoundPlus className="size-4"/><Text ht=" Jere elèv" fr=" Gérer les élèves"/></Link></Button><Button asChild variant="outline"><Link href={href('announcements')}><Megaphone className="size-4"/><Text ht=" Pibliye anons" fr=" Publier une annonce"/></Link></Button></div></section>
        <div className="grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-4"><Metric label="Tout elèv" value={students?.length} icon={Users} note="Kont anrejistre"/><Metric label="Kont aktif" value={count} icon={UserRoundPlus} note="Pa kantite moun sou entènèt"/><Metric label="Pwogrè mwayèn" value={completion===undefined?undefined:completion+'%'} icon={GraduationCap} note="8 nivo × elèv aktif"/><Metric label="PIN an atant" value={pending} icon={KeyRound} note="Demann pou trete"/></div>

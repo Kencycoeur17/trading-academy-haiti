@@ -57,3 +57,4 @@ ALTER TABLE academy_private.challenge_days ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON academy_private.challenge_days FROM PUBLIC,anon,authenticated,service_role;
 GRANT SELECT,INSERT ON academy_private.challenge_days TO academy_runtime;
 CREATE POLICY challenge_runtime ON academy_private.challenge_days TO academy_runtime USING(true) WITH CHECK(true);
+ALTER TABLE academy_private.academy_students ADD COLUMN ranking_opt_in boolean NOT NULL DEFAULT false;

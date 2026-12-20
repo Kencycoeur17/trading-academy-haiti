@@ -23,3 +23,13 @@ it('includes round-trip costs and blocks an over-budget plan',()=>{
  const close=marketSellAll(marketBuy(state,1000,costs).lab,costs)
  expect(test.risk).toBeGreaterThan(-close.lab.realized)
 })
+
+import {longestRun,ranked,weeklyPoints} from '../lib/cohort/member-score'
+it('keeps badges across pauses and ignores duplicate dates',()=>{
+ expect(longestRun(['2026-12-31','2027-01-01','2027-01-01','2027-01-02','2027-01-06'])).toBe(3)
+ expect(longestRun([])).toBe(0)
+})
+it('excludes zero scores and shares rank on ties',()=>{
+ expect(weeklyPoints(1,1,8)).toBe(830)
+ expect(ranked([0,10,30,30].map((points,i)=>({name:String(i),points}))).map(v=>v.rank)).toEqual([1,1,3])
+})

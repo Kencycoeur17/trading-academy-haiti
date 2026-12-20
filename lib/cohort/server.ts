@@ -248,7 +248,7 @@ export async function rotateStudentCode(id: string, requestId?:string) {
 
 export async function closeStudent(id: string) {
   return sql().begin(async tx=>{
-    const rows=await tx`UPDATE academy_private.academy_students SET reset_hash=null,active=false, feature_opt_in=false WHERE id=${id} AND active RETURNING id`
+    const rows=await tx`UPDATE academy_private.academy_students SET ranking_opt_in=false,reset_hash=null,active=false, feature_opt_in=false WHERE id=${id} AND active RETURNING id`
     if(!rows.length) return false
     await tx`DELETE FROM academy_private.academy_sessions WHERE student_id=${id}`
     await tx`INSERT INTO academy_private.academy_admin_events(id,event,student_id) VALUES(${randomUUID()},'student_closed',${id})`
