@@ -1,6 +1,10 @@
 'use client'
+import {useLanguage} from '@/components/studio/language'
 
-import { useState } from 'react'
+import {StudyPath} from '@/components/studio/path'
+
+import { useEffect, useRef, useState } from 'react'
+import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -14,39 +18,43 @@ import { ListChecks } from 'lucide-react'
 
 type Mode = 'practice' | 'final' | 'mistakes'
 
-const LABELS: Record<Attempt['kind'], string> = { level: 'Nivo', final: 'Egzamen final', practice: 'Pratik o aza', mistakes: 'Revizyon erè', placement: 'Tès nivo', security: 'Anti-arnaksyon' }
+const LABELS: Record<Attempt['kind'], string> = { level: 'Nivo', final: 'Egzamen pratik', practice: 'Pratik o aza', mistakes: 'Revizyon erè', placement: 'Tès nivo', security: 'Anti-arnaksyon' }
 
-export function QuizHub() {
+export function QuizHub({bank=QUESTION_BANK}:{bank?:Question[]}) {
   const s = useAppState()
+  const {fr,t:tr}=useLanguage()
   const params = useSearchParams()
   const router = useRouter()
   const initial = (params.get('mode') as Mode | null) ?? null
   const [session, setSession] = useState<{ mode: Mode; questions: Question[]; key: string } | null>(null)
 
+  const [count,setCount]=useState(10)
+  const [topic,setTopic]=useState('all')
+  const filtered=bank.filter(q=>topic==='all'||(q.topic??'general')===topic)
   const wrongIds = [...new Set(s.progress.attempts.flatMap((a) => a.wrong))]
-  const mistakes = wrongIds.map(findQuestion).filter((q): q is Question => Boolean(q))
+  const mistakes = wrongIds.map(id=>bank.find(q=>q.id===id)??findQuestion(id)).filter((q): q is Question => Boolean(q))
 
   const start = (mode: Mode) => {
-    const questions = mode === 'final' ? shuffle(FINAL_EXAM) : mode === 'mistakes' ? shuffle(mistakes).slice(0, 15) : shuffle(QUESTION_BANK).slice(0, 10)
+    const questions = mode === 'final' ? shuffle(FINAL_EXAM) : mode === 'mistakes' ? shuffle(mistakes).slice(0, 15) : shuffle(filtered).slice(0,count)
     if (questions.length === 0) return toast('Pa gen erè pou revize. Bravo!')
     setSession({ mode, questions, key: newId() })
     router.replace('/app/quiz')
   }
 
-  if (!session && initial && ['practice', 'final', 'mistakes'].includes(initial)) {
-    queueMicrotask(() => start(initial))
-  }
+  const startedMode=useRef<string|null>(null)
+  useEffect(()=>{if(!initial){startedMode.current=null;return}if(!session&&['practice','final','mistakes'].includes(initial)&&startedMode.current!==initial){startedMode.current=initial;start(initial)}},[initial,session])
 
   const history = [...s.progress.attempts].reverse().slice(0, 15)
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader eyebrow="Trading Quiz" title="Kesyonè" description={`${QUESTION_BANK.length} kesyon nan bank lan. Sèy validasyon: ${s.settings.passThresholdPct}%.`} />
+      <PageHeader eyebrow="Trading Quiz" title={tr("Kesyonè","Quiz")} description={fr?`${bank.length} questions en créole. Les défis pratiques sont bilingues. Seuil de réussite de ${s.settings.passThresholdPct} %.`:`${bank.length} kesyon nan bank lan. Sèy validasyon: ${s.settings.passThresholdPct}%.`} />
 
+      {!session&&<StudyPath/>}
       {session ? (
         <section className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5">
           <div className="flex items-center justify-between">
-            <h2 className="font-medium">{session.mode === 'final' ? 'Egzamen final' : session.mode === 'mistakes' ? 'Revizyon erè' : 'Pratik o aza'}</h2>
+            <h2 className="font-medium">{session.mode === 'final' ? 'Egzamen pratik' : session.mode === 'mistakes' ? 'Revizyon erè' : 'Pratik o aza'}</h2>
             <Button variant="ghost" size="sm" onClick={() => setSession(null)}>
               Kite
             </Button>
@@ -69,20 +77,21 @@ export function QuizHub() {
           />
         </section>
       ) : (
-        <div className="grid gap-4 md:grid-cols-3">
-          <ModeCard title="Pratik o aza" text="10 kesyon chwazi o aza nan tout bank lan." action="Kòmanse" onClick={() => start('practice')} />
-          <ModeCard title="Revizyon erè" text={`${mistakes.length} kesyon ou te rate. Repons kòrèk yo retire yo nan lis la.`} action="Revize" onClick={() => start('mistakes')} disabled={mistakes.length === 0} />
-          <ModeCard title="Egzamen final" text={`${FINAL_EXAM.length} kesyon, youn pa nivo. Obligatwa pou sètifika a.`} action="Pase egzamen an" onClick={() => start('final')} />
+        <div className="grid gap-4 md:grid-cols-3"><div className="grid gap-2 rounded-xl border p-4 sm:grid-cols-2 md:col-span-3"><label className="text-sm">{tr("Sijè","Thème")}<select value={topic} onChange={e=>setTopic(e.target.value)} className="block w-full rounded-lg border bg-background p-2"><option value="all">{tr("Tout sijè","Tous les thèmes")}</option>{Array.from(new Set(bank.map(q=>q.topic??'general'))).map(t=><option key={t} value={t}>{t.startsWith('level-')?'Nivo '+t.slice(6):t}</option>)}</select></label><label className="text-sm">{tr("Kantite kesyon","Nombre de questions")}<select value={count} onChange={e=>setCount(Number(e.target.value))} className="block w-full rounded-lg border bg-background p-2">{[5,10,20,30].map(n=><option key={n} value={n}>{n}</option>)}</select></label></div>
+          <ModeCard title={tr("Pratik o aza","Quiz aléatoire")} text={fr?Math.min(count,filtered.length)+' questions tirées au hasard.':Math.min(count,filtered.length)+" kesyon chwazi o aza nan sijè a."} action={tr("Kòmanse","Commencer")} onClick={() => start('practice')} />
+          <ModeCard title={tr("Revizyon erè","Mes erreurs")} text={fr?`${mistakes.length} questions à revoir.`:`${mistakes.length} kesyon ou te rate. Repons kòrèk yo retire yo nan lis la.`} action={tr("Revize","Réviser")} onClick={() => start('mistakes')} disabled={mistakes.length === 0} />
+          <ModeCard title={tr("Egzamen pratik","Examen blanc")} text={fr?'Une question par niveau. Entraînement local sans certificat.':`${FINAL_EXAM.length} kesyon, youn pa nivo. Egzèsis lokal, pa sètifika.`} action={tr("Pratike","Pratiquer")} onClick={() => start('final')} />
         </div>
       )}
 
+      <section className="rounded-xl border border-primary/30 bg-primary/5 p-4"><h2 className="font-semibold">{tr("Evalyasyon pou sètifika","Évaluation pour le certificat")}</h2><p className="my-2 text-sm text-muted-foreground">{tr("Egzamen ofisyèl akademi an fèt sou kont elèv ou, epi administratè a valide li. Pratik lokal pa bay sètifika.","L’examen de l’académie nécessite un compte élève et une validation administrative. Les exercices locaux ne donnent pas de certificat.")}</p><Button asChild variant="outline"><Link href="/app/lms?tab=exam">{tr("Ale nan egzamen ofisyèl","Accéder à l’examen")}</Link></Button></section>
       <section className="flex flex-col gap-3" aria-labelledby="hist">
         <h2 id="hist" className="font-medium">
-          Istorik rezilta
+          {tr("Istorik rezilta","Historique")}
         </h2>
         {history.length === 0 ? (
-          <EmptyState icon={ListChecks} title="Pa gen rezilta ankò">
-            Fè yon quiz pou wè rezilta w isit la.
+          <EmptyState icon={ListChecks} title={tr("Pa gen rezilta ankò","Aucun résultat")}>
+            {tr("Fè yon quiz pou wè rezilta w isit la.","Passe un quiz pour retrouver tes résultats ici.")}
           </EmptyState>
         ) : (
           <div className="overflow-x-auto rounded-xl border border-border">

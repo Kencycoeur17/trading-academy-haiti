@@ -1,4 +1,6 @@
+import {studioTerms} from './studio'
 import coursesData from './courses.data.json'
+import supplementaryData from './supplementary.data.json'
 import glossaryData from './glossary.data.json'
 import resourcesData from './resources.data.json'
 import { EXTRA_QUESTIONS } from './questions'
@@ -53,7 +55,7 @@ const LEGACY_CATEGORIES: GlossaryCategory[] = [
 
 export const GLOSSARY: Term[] = [
   ...(glossaryData as Omit<Term, 'category'>[]).map((t, i) => ({ ...t, category: LEGACY_CATEGORIES[i] ?? 'Mache' })),
-  ...EXTRA_TERMS,
+  ...EXTRA_TERMS, ...studioTerms,
 ].sort((a, b) => a.en.localeCompare(b.en))
 
 const RESOURCE_KINDS: Record<string, Resource['kind']> = {
@@ -68,7 +70,8 @@ const RESOURCE_KINDS: Record<string, Resource['kind']> = {
 export const RESOURCES: Resource[] = (resourcesData as Omit<Resource, 'kind'>[]).map((r) => ({ ...r, kind: RESOURCE_KINDS[r.name] ?? 'Edikasyon' }))
 
 export const LEVEL_QUESTIONS = COURSES.flatMap((c) => c.questions)
-export const QUESTION_BANK: Question[] = [...LEVEL_QUESTIONS, ...EXTRA_QUESTIONS]
+export const SUPPLEMENTARY = supplementaryData as {id:string;title:string;fr:string;en:string;goal:string;theory:string[];exercise:string;correction:string;questions:Question[]}[]
+export const QUESTION_BANK: Question[] = [...LEVEL_QUESTIONS, ...EXTRA_QUESTIONS, ...SUPPLEMENTARY.flatMap(c=>c.questions)]
 
 export function findQuestion(id: string) {
   return QUESTION_BANK.find((q) => q.id === id)

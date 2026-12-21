@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ht">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Trading Academy Haïti · Kaye / Cahier</title>
+<style>
+*{box-sizing:border-box}body{background:#091724;color:#ecf4fa;font:16px/1.6 system-ui;margin:0 auto;max-width:780px;padding:18px;overflow-wrap:anywhere}header,.bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header{color:#68e7bf;letter-spacing:.04em}h1{font-size:clamp(1.6rem,5vw,2rem);line-height:1.2}h2,summary{color:#6fe9c7;font-size:1.15rem;font-weight:650}
+article,section,details{border:1px solid #30475a;border-radius:18px;padding:16px;margin:16px 0;background:#102538}
+button,select{font:inherit;color:inherit;border:1px solid #4c6677;background:#162f42;border-radius:12px;cursor:pointer;padding:10px 14px;max-width:100%;white-space:normal}
+select{display:block;width:100%}small{color:#c4d4e4}.primary{background:#6fe9c7;color:#092130;font-weight:600}
+.answer{width:100%;margin:5px auto;text-align:left}.right{border-color:#6fe9c7;color:#6fe9c7}.wrong{border-color:#ffa2ac;color:#ffa2ac}summary{cursor:pointer}button:disabled{cursor:default}
+@media print{body,article,section,details,h2,summary,small{color:black;background:white}header,.bar,button,select,#quiz{display:none}}
+</style></head>
+<body>
+<header><b>Trading Academy Haïti</b><button id="language">FR</button></header>
+<p id="info"></p><select id="levels" aria-label="Nivo / Niveau"></select>
+<main><article id="reading"></article><details id="solution"><summary id="toggle"></summary><p id="correct"></p></details><section id="quiz" aria-live="polite"></section></main>
+<footer><p id="saved"></p><small id="note"></small></footer>
+<script>
+const book=/*DATA*/
+const el=id=>document.getElementById(id)
+let lang=0,level=0,index=0,picked=null,order=[],score=0,record={},available=true
+const tr=(a,b)=>lang?b:a
+try{
+ lang=Number(localStorage.getItem('ta-language')==='fr')
+ const previous=JSON.parse(localStorage.getItem('ta-practice-v1')||'{}')
+ if(previous&&typeof previous==='object')record=previous
+}catch{available=false}
+function add(root,tag,text){const node=document.createElement(tag);node.textContent=text;root.append(node);return node}
+function start(){
+ index=0;score=0;picked=null;order=book[level][0].quiz.map(()=>{const list=[0,1,2];for(let n=2;n>0;n--){const k=Math.floor(Math.random()*(n+1));[list[k],list[n]]=[list[n],list[k]]}return list})
+ el('solution').open=false;render()
+}
+function render(){
+ const lesson=book[level][lang]
+ document.documentElement.lang=lang?'fr':'ht'
+ el('language').textContent=lang?'HT':'FR'
+ el('levels').replaceChildren(...book.map((l,i)=>new Option(i+' · '+l[lang].title,i)))
+ el('levels').value=level
+ el('info').textContent=tr('Kaye san entènèt · 8 nivo · Lajan fiktif sèlman','Cahier hors ligne · 8 niveaux · Argent fictif uniquement')
+ const root=el('reading');root.replaceChildren()
+ add(root,'h1',lesson.title);add(root,'strong',lesson.goal)
+ lesson.theory.forEach(t=>add(root,'p',t))
+ add(root,'h2',tr('Egzanp','Exemple'));add(root,'p',lesson.demo)
+ add(root,'h2',tr('Egzèsis sou papye','Exercice sur papier'));add(root,'p',lesson.exercise)
+ el('toggle').textContent=tr('Koreksyon','Correction')
+ el('correct').textContent=lesson.correction
+ show()
+}
+function show(){
+ const root=el('quiz'),list=book[level][lang].quiz,q=list[index]
+ root.replaceChildren()
+ el('note').textContent=tr('Pratik sèlman. Pa gen done kont, egzamen ofisyèl ni mesaj prive nan kaye a. Nòt yo pa ale sou sèvè a.','Entraînement uniquement. Aucun compte, examen officiel ou message privé dans ce cahier. Les scores ne sont pas transmis au serveur.')
+ el('saved').textContent=available?tr('Bon repons sou aparèy sa a','Dernières réponses correctes sur cet appareil')+' · '+list.filter(x=>record[x.id]===true).length+'/6':tr('Rezilta yo disponib pandan sesyon an sèlman.','Résultats limités à cette session.')
+ if(!q){
+ add(root,'h2',tr('Rezilta','Résultat')+' · '+score+'/6')
+ add(root,'button',tr('Rekòmanse','Recommencer')).onclick=start
+ if(level<7)add(root,'button',tr('Pwochen nivo','Niveau suivant')).onclick=()=>{level++;start();scrollTo(0,0)}
+ return
+ }
+ add(root,'h2',tr('Kesyon','Question')+' '+(index+1)+'/6')
+ add(root,'p',q.prompt)
+ for(const k of order[index]){
+ const button=add(root,'button',q.options[k])
+ button.className='answer'
+ button.disabled=picked!==null
+ if(picked!==null)button.classList.add(k===q.answer?'right':k===picked?'wrong':'other')
+ button.onclick=()=>{
+ if(picked!==null)return
+ picked=k
+ if(k===q.answer)score++
+ try{
+ const fresh=JSON.parse(localStorage.getItem('ta-practice-v1')||'{}')
+ record={...fresh,[q.id]:k===q.answer}
+ localStorage.setItem('ta-practice-v1',JSON.stringify(record))
+ }catch{available=false}
+ show()
+ }
+ }
+ if(picked!==null){
+ add(root,'p',(picked===q.answer?'✓ Bravo! ':tr('Bon repons · ','Réponse correcte · ')+q.options[q.answer]+' — ')+q.explanation)
+ const next=add(root,'button',index===5?tr('Rezilta','Résultats'):tr('Kontinye','Continuer'))
+ next.className='primary';next.onclick=()=>{index++;picked=null;show();root.scrollIntoView()}
+ }
+}
+el('levels').onchange=e=>{level=Number(e.target.value);start()}
+el('language').onclick=()=>{lang=1-lang;render()}
+start()
+</script></body></html>

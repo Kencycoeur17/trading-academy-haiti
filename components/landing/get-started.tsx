@@ -28,6 +28,10 @@ export function GetStarted() {
           <Button asChild size="lg" variant="outline">
             <Link href="/app/onboarding">Fè tès nivo a (opsyonèl)</Link>
           </Button>
+          <Button asChild size="lg" variant="outline"><Link href="/app/enskripsyon">Kreye kont gratis</Link></Button>
+          <Button asChild size="lg" variant="ghost">
+            <Link href="/app/espace-eleve">Konekte ak PIN mwen</Link>
+          </Button>
         </div>
       </div>
     </section>
