@@ -57,20 +57,15 @@ export default async function Portal({searchParams}:{searchParams:Promise<InboxP
  if(!ready||session?.role!=='admin')return <main className="grid min-h-dvh place-items-center px-4 py-10"><section className="w-full max-w-md space-y-6 rounded-3xl border bg-card p-6 shadow-xl sm:p-9"><div className="grid size-14 place-items-center rounded-2xl bg-primary/10 text-primary"><ShieldCheck className="size-8"/></div><Switch/><header><p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">Trading Academy Haïti</p><h1 className="mt-2 text-3xl font-semibold tracking-tight"><Text ht="Administrasyon" fr="Administration"/></h1><p className="mt-2 text-sm text-muted-foreground"><Text ht="Antre modpas prive w pou jere akademi an." fr="Accède à la gestion avec ton mot de passe privé."/></p></header>{ready?<SignInForm admin/>:<Empty><Text ht="Pòtal la poko aktive." fr="Portail indisponible."/></Empty>}<div className="flex items-center justify-between border-t pt-4 text-xs text-muted-foreground"><span className="flex items-center gap-1"><LockKeyhole className="size-3"/> Aksè prive</span><Link href="/" className="underline"><Text ht="Retounen sou akèy" fr="Retour à l’accueil"/></Link></div></section></main>
  const params=await searchParams
  const tab=tabs.find(t=>t.id===params.tab)?.id??'overview'
- const [students,overview]=await Promise.all([listStudents().catch(()=>null),adminOverview().catch(()=>null)])
+ const [students,overview,analytics,notices,catalog,waiting,unread]=await Promise.all([listStudents().catch(()=>null),adminOverview(tab).catch(()=>null),tab==='overview'||tab==='reports'?adminAnalytics().catch(()=>null):null,tab==='announcements'?announcements().catch(()=>null):null,tab==='learning'?adminCourses().catch(()=>null):null,tab==='overview'||tab==='help'?queueSize().catch(()=>null):null,inbox(session).then(n=>n.filter(x=>x.unread).length).catch(()=>null)])
  const active=students?.filter(s=>s.active),count=active?.length,validated=active?.reduce((n,s)=>n+s.levels.length,0),completion=count?Math.round((validated??0)/(count*8)*100):count===0?0:undefined
- const analytics=tab==='overview'||tab==='reports'?await adminAnalytics().catch(()=>null):null
- const notices=tab==='announcements'?await announcements().catch(()=>null):null
  const selected=tab==='students'&&params.student?students?.find(s=>s.id===params.student):undefined
  const contact=selected?(await sql()`SELECT first_name,last_name,email,verified_at,phone,whatsapp FROM academy_private.academy_students WHERE id=${selected.id}`)[0]:null
  const quiz=selected?await studentQuizSummary(selected.id).catch(()=>null):null
  const detailed=selected?await studentLmsReport(selected.id).catch(()=>null):null
- const catalog=tab==='learning'?await adminCourses().catch(()=>null):null
  const published=catalog?.filter(c=>c.published&&!c.archived_at)
  const pending=overview?.summary?.pending
- const unread=await inbox().then(n=>n.filter(x=>x.unread).length).catch(()=>null)
  const open=overview?registrationConfigured()&&overview.summary?.registration_open===true:null
- const waiting=tab==='overview'||tab==='help'?await queueSize().catch(()=>null):null
  const currentTab=tabs.find(t=>t.id===tab)!
  return <div className="academy-console min-w-0 min-h-dvh bg-background lg:grid lg:grid-cols-[240px_minmax(0,1fr)]">
    <aside className="min-w-0 border-b bg-sidebar lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:border-b-0 lg:border-r">
