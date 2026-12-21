@@ -1,4 +1,5 @@
 'use client'
+import {usePathname} from 'next/navigation'
 
 import { createContext, useEffect, useState } from 'react'
 import { initStore, useStore } from '@/lib/store/store'
@@ -14,6 +15,7 @@ const COLLAPSE_KEY = 'ta-sidebar-collapsed'
 
 export function AppShell({ children,profile }: {profile:string; children: React.ReactNode }) {
   const { status, persistent } = useStore()
+  const serverDashboard = usePathname() === '/app/espace-eleve'
   const [collapsed, setCollapsed] = useState(false)
 
   useEffect(() => {
@@ -47,7 +49,7 @@ export function AppShell({ children,profile }: {profile:string; children: React.
             </p>
           )}
           <MigrationNotice />
-          {status === 'loading' ? <ShellSkeleton /> : <ProfileContext.Provider key={profile} value={profile}>{children}</ProfileContext.Provider>}
+          {status === 'loading' && !serverDashboard ? <ShellSkeleton /> : <ProfileContext.Provider key={profile} value={profile}>{children}</ProfileContext.Provider>}
         </main>
       </div>
       <MobileNav />
