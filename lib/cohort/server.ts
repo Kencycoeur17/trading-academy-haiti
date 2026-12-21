@@ -1,3 +1,5 @@
+import {cache} from 'react'
+import {readOnceMore} from './read'
 import {credential,digest,normalizePhone} from './member'
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { cookies } from 'next/headers'
@@ -32,12 +34,12 @@ export function sql() {
   if (!configured()) throw new Error('Academy cohort is not configured')
   const url=process.env.ACADEMY_DATABASE_URL!
   const localTest=process.env.CI==='true' && !process.env.VERCEL && process.env.ACADEMY_LOCAL_TEST_DB==='1' && new URL(url).hostname==='127.0.0.1'
-  return (connection ??= postgres(url, { max: 2, prepare: false, ssl: localTest?false:'require', connect_timeout: 5, idle_timeout: 15 }))
+  return (connection ??= postgres(url, { max: 2, prepare: false, ssl: localTest?false:'require', connect_timeout: 5, idle_timeout: 5, queue_timeout: 4, query_timeout: 6, cancel_timeout: 1, max_lifetime: 120 }))
 }
 
 export async function registrationOpen() {
   if (!registrationConfigured()) return false
-  const [row] = await sql()<{registration_open:boolean}[]>`SELECT registration_open FROM academy_private.academy_settings WHERE id=true`
+  const [row] = await readOnceMore(()=>sql()<{registration_open:boolean}[]>`SELECT registration_open FROM academy_private.academy_settings WHERE id=true`)
   return row?.registration_open === true
 }
 export async function setRegistrationOpen(open:boolean) {
@@ -69,15 +71,15 @@ export async function closeRecovery(id:string) {
     return true
   })
 }
-export async function adminOverview() {
+export async function adminOverview(tab="all") {
   const [summary]=await sql()<{pending:number;attempts:number;student_sessions:number;admin_sessions:number;registration_open:boolean}[]>`SELECT
     (SELECT count(*)::int FROM academy_private.academy_recovery_requests WHERE status='pending') AS pending,
     (SELECT COALESCE(sum(attempts),0)::int FROM academy_private.academy_quiz_summary) AS attempts,
     (SELECT count(*)::int FROM academy_private.academy_sessions WHERE role='student' AND expires_at>now()) AS student_sessions,
     (SELECT count(*)::int FROM academy_private.academy_sessions WHERE role='admin' AND expires_at>now()) AS admin_sessions,
     COALESCE((SELECT registration_open FROM academy_private.academy_settings WHERE id=true),false) AS registration_open`
-  const requests=await sql()<{id:string;alias:string;created_at:string}[]>`SELECT id,alias,created_at::text FROM academy_private.academy_recovery_requests WHERE status='pending' ORDER BY created_at DESC LIMIT 100`
-  const events=await sql()<{id:string;event:string;alias:string|null;created_at:string}[]>`SELECT e.id,e.event,s.alias,e.created_at::text FROM academy_private.academy_admin_events e LEFT JOIN academy_private.academy_students s ON s.id=e.student_id ORDER BY e.created_at DESC LIMIT 50`
+  const requests=tab!=='all'&&tab!=='recovery'?[]:await sql()<{id:string;alias:string;created_at:string}[]>`SELECT id,alias,created_at::text FROM academy_private.academy_recovery_requests WHERE status='pending' ORDER BY created_at DESC LIMIT 100`
+  const events=!['all','overview','audit'].includes(tab)?[]:await sql()<{id:string;event:string;alias:string|null;created_at:string}[]>`SELECT e.id,e.event,s.alias,e.created_at::text FROM academy_private.academy_admin_events e LEFT JOIN academy_private.academy_students s ON s.id=e.student_id ORDER BY e.created_at DESC LIMIT 50`
   return {summary,requests,events}
 }
 
@@ -106,13 +108,17 @@ export async function currentSession() {
   if (!configured()) return null
   const token = (await cookies()).get(SESSION)?.value
   if (!token || !validCode(token)) return null
-  const [row] = await sql()<{role: Role; student_id: string | null; alias: string | null; adult_confirmed: boolean | null; feature_opt_in: boolean | null}[]>`
+  return sessionForRequest(token)
+}
+// React scopes memoization to one render. A changed cookie always gets a fresh lookup.
+const sessionForRequest=cache(async (token:string)=>{
+  const [row] = await readOnceMore(()=>sql()<{role: Role; student_id: string | null; alias: string | null; adult_confirmed: boolean | null; feature_opt_in: boolean | null}[]>`
     SELECT s.role, s.student_id, p.alias, p.adult_confirmed, p.feature_opt_in
     FROM academy_private.academy_sessions s LEFT JOIN academy_private.academy_students p ON s.student_id = p.id
     WHERE s.expires_at > now() AND ((s.role='admin' AND s.token_hash=${adminHash(token)}) OR (s.role='student' AND p.active AND s.token_hash=${hash(token)}))
-  `
+  `)
   return row ?? null
-}
+})
 
 export async function pushSessionHash(){
  const s=await currentSession();if(!s)return null

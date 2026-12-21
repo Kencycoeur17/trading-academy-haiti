@@ -92,8 +92,8 @@ export async function practice(course:string,version:number,answers:unknown){con
  return sql().begin(async tx=>{const [r]=await tx<{content:LmsCourse}[]>`SELECT published content FROM academy_private.lms_courses WHERE id=${course} AND version=${version} AND archived_at IS NULL FOR SHARE`;if(!r||!validCourse(r.content))throw Error('course changed');const result=grade(r.content.questions,answers);if(!result)throw Error('answers')
  await tx`INSERT INTO academy_private.lms_practice AS p(student_id,course_id,version,best_percent,last_percent) VALUES(${s.student_id},${course},${version},${result.percent},${result.percent}) ON CONFLICT(student_id,course_id,version) DO UPDATE SET attempts=LEAST(p.attempts,2147483646)+1,best_percent=GREATEST(p.best_percent,EXCLUDED.best_percent),last_percent=EXCLUDED.last_percent,updated_at=now()`;return result})
 }
-export async function inbox(){
- const s=await currentSession();if(!s)return []
+export async function inbox(session?:Awaited<ReturnType<typeof currentSession>>){
+ const s=session??await currentSession();if(!s)return []
  const owner=s.role==='admin'?'admin':s.student_id!;let rows:Omit<Notice,'unread'>[]
  if(s.role==='admin')rows=await sql()<Omit<Notice,'unread'>[]>`SELECT * FROM (
  SELECT 'pin:'||id item,'Demann PIN' title,'Yon elèv mande asistans.' body,created_at::text at,'/academy-portal?tab=recovery' href FROM academy_private.academy_recovery_requests WHERE status='pending'
