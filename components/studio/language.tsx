@@ -36,7 +36,7 @@ export function Switch() {
 export function Text({ ht, fr }: { ht: string; fr: string }) {
   return useLanguage().t(ht, fr)
 }
-const labels: Record<string, string> = {
+export const labels: Record<string, string> = {
   'Nivo valide': 'Niveaux validés',
   Pwogrè: 'Progression',
   Zetwal: 'Étoiles',

@@ -11,7 +11,8 @@ import {Focus} from '@/components/studio/path'
 import {levelDistribution} from '@/lib/level-distribution'
 import {Switch,Label} from '@/components/studio/language'
 import type {Metadata} from 'next'
-import {AdminMobileNav} from '@/components/cohort/admin-mobile-nav'
+import {tabs} from '@/components/cohort/admin-tabs'
+import {AdminNavigation} from '@/components/cohort/admin-mobile-nav'
 import {LiveBell} from '@/components/cohort/live-bell'
 import {LmsAdminPanel} from '@/components/cohort/lms-panels'
 import {inbox,adminCourses,studentLmsReport} from '@/lib/cohort/lms-server'
@@ -31,22 +32,6 @@ import type {AdminStudent} from '@/lib/cohort/admin-reports'
 
 export const metadata:Metadata={title:'Administrasyon',manifest:'/admin.webmanifest',appleWebApp:{capable:true,title:'TA Admin'},robots:{index:false,follow:false,nocache:true}}
 export const dynamic='force-dynamic'
-const tabs=[
- {id:'overview',label:'Tablo bò',icon:LayoutDashboard},
- {id:'help',label:'Kesyon prive',icon:ClipboardList},
- {id:'students',label:'Elèv',icon:Users},
- {id:'recovery',label:'PIN & sipò',icon:KeyRound},
- {id:'learning',label:'Kou & quiz',icon:BookOpen},
- {id:'editor',label:'Editè kou & quiz',icon:FilePenLine},
- {id:'groups',label:'Pwomosyon',icon:Layers},
- {id:'calendar',label:'Kalandriye',icon:CalendarDays},
- {id:'exams',label:'Egzamen & sètifika',icon:Award},
- {id:'notifications',label:'Notifikasyon',icon:Bell},
- {id:'reports',label:'Rapò & analiz',icon:BarChart3},
- {id:'announcements',label:'Anons',icon:Megaphone},
- {id:'settings',label:'Paramèt',icon:Settings},
- {id:'audit',label:'Jounal aksyon',icon:History},
-] as const
 const fmt=new Intl.DateTimeFormat('fr-HT',{dateStyle:'medium',timeStyle:'short',timeZone:'America/Port-au-Prince'})
 const date=(v:string)=>fmt.format(new Date(v))
 const href=(tab:string)=>'/academy-portal?tab='+tab
@@ -70,10 +55,10 @@ export default async function Portal({searchParams}:{searchParams:Promise<InboxP
  const pending=overview?.summary?.pending
  const open=overview?registrationConfigured()&&overview.summary?.registration_open===true:null
  const currentTab=tabs.find(t=>t.id===tab)!
- return <div className="academy-console min-w-0 min-h-dvh bg-background lg:grid lg:grid-cols-[240px_minmax(0,1fr)]">
-   <aside className="min-w-0 border-b bg-sidebar lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:border-b-0 lg:border-r">
-    <div className="flex items-center gap-3 p-4 lg:p-6"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground"><GraduationCap className="size-6"/></span><div className="min-w-0"><p className="truncate text-sm font-semibold">Trading Academy</p><p className="text-xs text-muted-foreground">HAÏTI · ADMIN CONSOLE</p></div></div>
-    <div className="px-3 pb-2"><InstallButton admin/></div><AdminMobileNav current={tab} tabs={tabs.map(({id,label})=>({id,label}))}/><nav aria-label="Modil administrasyon" className="hidden min-w-0 gap-1 px-3 pb-3 lg:flex lg:flex-1 lg:flex-col lg:overflow-y-auto lg:overflow-x-hidden lg:py-3">{tabs.map(({id,label,icon:Icon})=><Link prefetch={false} key={id} href={href(id)} aria-current={tab===id?'page':undefined} className={'flex shrink-0 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium '+(tab===id?'bg-primary/10 text-primary':'text-muted-foreground hover:bg-muted hover:text-foreground')}><Icon className="size-4 shrink-0"/><Label value={label}/>{id==='notifications'&&!!unread&&<span className="ml-auto rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground">{unread}</span>}{id==='recovery'&&!!pending&&<span className="ml-auto rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground">{pending}</span>}</Link>)}</nav>
+ return <div className="academy-console min-w-0 min-h-dvh bg-background lg:grid lg:grid-cols-[268px_minmax(0,1fr)]">
+   <aside className="min-w-0 border-b bg-sidebar lg:sticky lg:top-0 lg:flex lg:h-dvh lg:overflow-y-auto lg:flex-col lg:border-b-0 lg:border-r">
+    <div className="flex items-center gap-3 p-4 lg:p-4"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground"><GraduationCap className="size-6"/></span><div className="min-w-0"><p className="truncate text-sm font-semibold">Trading Academy</p><p className="text-xs text-muted-foreground">HAÏTI · ADMIN CONSOLE</p></div></div>
+    <div className="px-3 pb-2"><InstallButton admin/></div><AdminNavigation current={tab} pending={pending} unread={unread} waiting={waiting}/>
     <div className="hidden space-y-3 border-t p-4 lg:block"><div className="flex items-center gap-2 text-xs text-muted-foreground"><ShieldCheck className="size-4 text-primary"/> Sesyon administratè</div><Button asChild variant="outline" className="w-full justify-start"><Link href="/"><ArrowUpRight className="size-4"/> Sit piblik</Link></Button><form action={adminExit}><Button variant="ghost" className="w-full justify-start"><LogOut className="size-4"/> Dekonekte</Button></form></div>
    </aside>
    <main className="min-w-0">
@@ -81,7 +66,6 @@ export default async function Portal({searchParams}:{searchParams:Promise<InboxP
     <div className="mx-auto max-w-[1440px] space-y-5 p-4 sm:p-6 lg:p-8">
       <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-medium uppercase tracking-widest text-primary"><Text ht="Sant jesyon · Administrasyon prive" fr="Gestion · Administration privée"/></p><h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl"><Label value={currentTab.label}/></h1><p className="mt-1 text-sm text-muted-foreground">Trading Academy Haïti · Done pedagojik sou sèvè</p></div><span className="flex items-center gap-2 text-xs text-muted-foreground"><CalendarDays className="size-4"/>{date(new Date().toISOString())}</span></div>
       <AdminSession now={Date.now()} expires={session.expires_ms}/>
-      {tab==='overview'&&<nav aria-label="Modil" className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:hidden">{tabs.slice(1).map(({id,label,icon:Icon})=><Link prefetch={false} key={id} href={href(id)} className="flex min-h-20 flex-col items-start justify-between gap-2 rounded-xl border bg-card p-3 text-sm font-medium active:bg-primary/10"><Icon className="size-5 text-primary"/><Label value={label}/></Link>)}</nav>}
       {(!students||!overview)&&<p role="alert" className="rounded-xl border border-destructive/50 bg-destructive/5 p-3 text-sm">Kèk done pa disponib. Nou pa ranplase yo ak chif envante. Rafrechi paj la.</p>}
       {['editor','groups','calendar','exams','notifications'].includes(tab)&&<LmsAdminPanel tab={tab} students={students??[]}/>}
       {tab==='editor'&&<p className="rounded-xl border p-4"><Text ht="Trading Mentor sèvi ak tit, objektif, teyori ak egzanp kou siplemantè ou pibliye yo. Achive yon kou pou retire l." fr="Trading Mentor indexe le titre, l’objectif, la théorie et les exemples des cours supplémentaires publiés. Archive un cours pour le retirer."/></p>}
