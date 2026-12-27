@@ -18,6 +18,9 @@ async function login(page,path,code){await nav(page,path);if(path!='/academy-por
 async function submit(page,action,fields,label){const form=page.locator('form').filter({has:page.locator('input[name=action][value="'+action+'"]')}).first();for(const [name,value] of Object.entries(fields)){const el=form.locator('[name="'+name+'"]');if(typeof value==='boolean'){if(value)await el.check()}else if(await el.evaluate(e=>e.tagName==='SELECT'))await el.selectOption(value);else await el.fill(value)}await form.locator('input[name=confirm]').check();await form.getByRole('button',{name:label,exact:true}).click();if(action==='approve'){await page.getByRole('link',{name:'Wè sètifika',exact:true}).first().waitFor({state:'visible'})}else if(action==='revoke'){await page.getByText('Retire',{exact:true}).first().waitFor({state:'visible'})}else await check(page,'Chanjman anrejistre.')}
 try{
  await nav(g,'/academy-portal');await check(g,'Modpas administratè');assert.equal((await g.request.get(base+'/api/lms/notifications')).status(),401)
+ assert.equal(await g.locator('link[rel=manifest]').getAttribute('href'),'/admin.webmanifest')
+ assert.equal((await (await g.request.get(base+'/admin.webmanifest')).json()).start_url,'/academy-portal')
+ await g.locator('#academy-code').fill('Invalid-synthetic-password-123');await g.locator('form:has(#academy-code) button[type=submit],form:has(#academy-code) button:not([type])').first().click();await check(g,'Modpas pa valab')
  for(const path of ['/api/market','/api/change','/api/lms/catalog','/kaye'])assert.equal((await g.request.get(base+path)).status(),401)
  const pin='082914'
  async function join(page,last,phone,path='/app/enskripsyon'){
@@ -212,5 +215,6 @@ try{
  assert.ok(!(await p.locator('body').innerText()).includes('CI Mango'))
  await student.setOffline(false)
  console.log('Offline notebook PASS')
+ await a.setViewportSize({width:360,height:800});await nav(a,'/academy-portal');await a.getByRole('button',{name:'Sòti',exact:true}).click();await check(a,'Modpas administratè');assert.equal((await a.request.get(base+'/api/lms/notifications')).status(),401)
  console.log('E2E PASS: registration, login, promotion, calendar, private notification, eight levels, exam, certificate, privacy, recovery, revocation, offline.')
 }catch(err){console.error('Acceptance check failed at',a.url(),p.url(),g.url());for(const [name,page] of [['admin',a],['student',p],['guest',g]]){console.error(name+' visible alerts:',await page.getByRole('alert').allTextContents().catch(()=>[]));}throw err}finally{await browser.close()}

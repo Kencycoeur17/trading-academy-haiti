@@ -25,6 +25,11 @@ async function signIn(role: 'admin'|'student', data: FormData): Promise<FormStat
 export async function adminSignIn(_: FormState, data: FormData) { return signIn('admin', data) }
 export async function studentSignIn(_: FormState, data: FormData) { return signIn('student', data) }
 
+export async function adminExit(){
+  if((await currentSession())?.role==='admin') await logout()
+  redirect('/academy-portal')
+}
+
 export async function signOut() {
   await logout()
   redirect('/')

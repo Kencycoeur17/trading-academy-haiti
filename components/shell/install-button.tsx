@@ -7,7 +7,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 
 type PromptEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }> }
 
-export function InstallButton() {
+export function InstallButton({admin=false}:{admin?:boolean}={}) {
   const [deferred, setDeferred] = useState<PromptEvent | null>(null)
   const [ios, setIos] = useState(false)
   const [showIos, setShowIos] = useState(false)
@@ -33,10 +33,10 @@ export function InstallButton() {
     }
   }, [])
 
-  if (installed || (!deferred && !ios)) return null
+  if (installed || (!admin && !deferred && !ios)) return null
 
   const install = async () => {
-    if (ios) return setShowIos(true)
+    if (ios || !deferred) return setShowIos(true)
     if (!deferred) return
     await deferred.prompt()
     await deferred.userChoice
@@ -45,16 +45,16 @@ export function InstallButton() {
 
   return (
     <>
-      <Button variant="ghost" size="icon" onClick={install} aria-label="Enstale aplikasyon an">
-        <Download className="size-5" />
+      <Button variant="ghost" size={admin?'sm':'icon'} onClick={install} aria-label="Enstale aplikasyon an">
+        <Download className="size-5" />{admin&&"Enstale TA Admin"}
       </Button>
       <Dialog open={showIos} onOpenChange={setShowIos}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Enstale sou iPhone</DialogTitle>
-            <DialogDescription>Safari pa montre bouton enstalasyon otomatik. Swiv etap sa yo:</DialogDescription>
+            <DialogTitle>Enstale aplikasyon an</DialogTitle>
+            <DialogDescription> {admin?'Administrasyon an mande entènèt.':'Swiv etap sa yo.'}</DialogDescription>
           </DialogHeader>
-          <ol className="flex list-decimal flex-col gap-2 pl-5 text-sm leading-relaxed">
+          {!ios?<p>Nan Chrome, ouvri meni ⋮ epi chwazi “Installer l’application” oswa “Ajouter à l’écran d’accueil” si opsyon an disponib.</p>:<ol className="flex list-decimal flex-col gap-2 pl-5 text-sm leading-relaxed">
             <li>
               Louvri paj la nan <strong>Safari</strong>.
             </li>
@@ -64,8 +64,8 @@ export function InstallButton() {
             <li>
               Chwazi <strong>Sur l’écran d’accueil / Add to Home Screen</strong>.
             </li>
-            <li>Peze Ajoute. Aplikasyon an ap mache menm san entènèt.</li>
-          </ol>
+            <li>Peze Ajoute.</li>
+          </ol>}
         </DialogContent>
       </Dialog>
     </>

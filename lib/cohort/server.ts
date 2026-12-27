@@ -112,8 +112,8 @@ export async function currentSession() {
 }
 // React scopes memoization to one render. A changed cookie always gets a fresh lookup.
 const sessionForRequest=cache(async (token:string)=>{
-  const [row] = await readOnceMore(()=>sql()<{role: Role; student_id: string | null; alias: string | null; adult_confirmed: boolean | null; feature_opt_in: boolean | null}[]>`
-    SELECT s.role, s.student_id, p.alias, p.adult_confirmed, p.feature_opt_in
+  const [row] = await readOnceMore(()=>sql()<{expires_ms:number; role: Role; student_id: string | null; alias: string | null; adult_confirmed: boolean | null; feature_opt_in: boolean | null}[]>`
+    SELECT (extract(epoch from s.expires_at)*1000)::float8 AS expires_ms, s.role, s.student_id, p.alias, p.adult_confirmed, p.feature_opt_in
     FROM academy_private.academy_sessions s LEFT JOIN academy_private.academy_students p ON s.student_id = p.id
     WHERE s.expires_at > now() AND ((s.role='admin' AND s.token_hash=${adminHash(token)}) OR (s.role='student' AND p.active AND s.token_hash=${hash(token)}))
   `)
