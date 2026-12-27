@@ -10,18 +10,20 @@ import { Input } from '@/components/ui/input'
 
 export function SignInForm({admin=false}:{admin?:boolean}) {
   const [state,form,pending] = useActionState(admin ? adminSignIn : studentSignIn,{})
+  const [visible,reveal]=useState(false)
   const [legacy,setLegacy] = useState(false)
   const {fr,t:tr}=useLanguage()
   const numeric = !admin && !legacy
   return <form action={form} className="grid w-full max-w-sm gap-3">
     <label htmlFor="academy-code" className="text-sm font-medium">{admin ? tr('Modpas administratè',"Mot de passe administrateur") : numeric ? tr('PIN prive (12 chif)',"PIN privé (12 chiffres)") : tr('Kòd aksè prive',"Code privé")}</label>
-    <Input key={String(numeric)} id="academy-code" name="code" type="password" inputMode={numeric ? 'numeric' : 'text'} autoComplete="current-password" spellCheck={false} autoCapitalize="none" required maxLength={numeric ? 16 : 128} placeholder={numeric ? '•••• •••• ••••' : 'Kòd aksè'} />
+    <Input key={String(numeric)} id="academy-code" name="code" type={admin&&visible?"text":"password"} inputMode={numeric ? 'numeric' : 'text'} autoComplete="current-password" spellCheck={false} autoCapitalize="none" required maxLength={numeric ? 16 : 128} placeholder={numeric ? '•••• •••• ••••' : admin ? '••••••••••••' : 'Kòd aksè'} />
+    {admin && <button type="button" aria-pressed={visible} onClick={()=>reveal(!visible)} className="justify-self-end py-1 text-sm text-primary">{visible?tr('Kache modpas la','Masquer le mot de passe'):tr('Montre modpas la','Afficher le mot de passe')}</button>}
     {!admin && <button type="button" className="w-fit text-sm text-muted-foreground underline" onClick={()=>setLegacy(v=>!v)}>{legacy ? tr('Itilize PIN mwen',"Utiliser mon PIN") : tr('Mwen gen yon ansyen kòd',"Ancien code")}</button>}
-    {admin && <p className="text-xs text-muted-foreground">{tr("Itilize modpas prive ou mete nan konfigirasyon sèvè a. Pa pataje l.","Saisis le mot de passe privé du serveur sans le partager.")}</p>}
+    {admin && <p className="text-xs text-muted-foreground">{tr("Sesyon an dire 8 èdtan. Dekonekte lè w fini.","Session de 8 heures. Déconnecte-toi après utilisation.")}</p>}
     {numeric && <p className="text-xs text-muted-foreground">{tr("Antre PIN akademi an te ba ou a. Pa pataje l ak pèsonn.","Utilise le PIN fourni par l’académie. Garde-le secret.")}</p>}
     {!admin && <Link href="/app/pin-bliye" className="text-sm font-medium underline">{tr("Mwen bliye PIN mwen","PIN oublié")}</Link>}
-    {state.error && <p role="alert" className="text-sm">{state.error}</p>}
-    <Button disabled={pending}>{pending ? 'N ap verifye…' : tr('Konekte',"Connexion")}</Button>
+    {state.error && <p role="alert" className="text-sm">{admin&&fr?(state.error.startsWith('Modpas pa')?'Mot de passe incorrect ou trop de tentatives. Réessaie dans une minute.':'Service indisponible. Réessaie plus tard.'):state.error}</p>}
+    <Button disabled={pending}>{pending ? tr('N ap verifye…','Vérification…') : tr('Konekte',"Connexion")}</Button>
   </form>
 }
 
