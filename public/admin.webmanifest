@@ -1,0 +1,44 @@
+{
+  "id": "/academy-portal",
+  "name": "Trading Academy Haïti · Administration",
+  "short_name": "TA Admin",
+  "description": "Jere elèv, kou, egzamen ak rapò. Koneksyon entènèt obligatwa.",
+  "lang": "ht",
+  "start_url": "/academy-portal",
+  "scope": "/academy-portal",
+  "display": "standalone",
+  "background_color": "#0b1422",
+  "theme_color": "#101a2a",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Elèv",
+      "url": "/academy-portal?tab=students"
+    },
+    {
+      "name": "Kesyon prive",
+      "url": "/academy-portal?tab=help"
+    },
+    {
+      "name": "Rapò",
+      "url": "/academy-portal?tab=reports"
+    },
+    {
+      "name": "Paramèt",
+      "url": "/academy-portal?tab=settings"
+    }
+  ]
+}

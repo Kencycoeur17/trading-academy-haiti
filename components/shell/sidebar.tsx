@@ -1,4 +1,5 @@
 'use client'
+import {Label,Text} from '@/components/studio/language'
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
@@ -28,7 +29,7 @@ export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle:
       <nav className="flex flex-1 flex-col gap-4 overflow-y-auto py-4">
         {groups.map((g) => (
           <div key={g} className="flex flex-col gap-1 px-2">
-            {!collapsed && <p className="px-3 pb-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">{GROUP_LABELS[g]}</p>}
+            {!collapsed && <p className="px-3 pb-1 text-xs font-medium uppercase tracking-wider text-muted-foreground"><Label value={GROUP_LABELS[g]}/></p>}
             {NAV.filter((n) => n.group === g).map((item) => {
               const active = isActive(pathname, item.href)
               const link = (
@@ -43,13 +44,13 @@ export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle:
                   )}
                 >
                   <item.icon className="size-5 shrink-0" aria-hidden="true" />
-                  {collapsed ? <span className="sr-only">{item.label}</span> : <span className="truncate">{item.label}</span>}
+                  {collapsed ? <span className="sr-only"><Label value={item.label}/></span> : <span className="truncate"><Label value={item.label}/></span>}
                 </Link>
               )
               return collapsed ? (
                 <Tooltip key={item.href}>
                   <TooltipTrigger asChild>{link}</TooltipTrigger>
-                  <TooltipContent side="right">{item.label}</TooltipContent>
+                  <TooltipContent side="right"><Label value={item.label}/></TooltipContent>
                 </Tooltip>
               ) : (
                 link

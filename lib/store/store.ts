@@ -15,7 +15,7 @@ class AcademyDB extends Dexie {
 }
 
 /** Guest profile key. Authenticated profiles will use `user:<id>` so data never mixes between users on one device. */
-const PROFILE_KEY = 'profile:guest'
+let PROFILE_KEY = 'profile:guest'
 
 type Status = 'loading' | 'ready'
 type Snapshot = { status: Status; state: AppState; persistent: boolean; migration: MigrationReport | null }
@@ -49,18 +49,26 @@ function scheduleSave() {
   saveTimer = setTimeout(persist, 250)
 }
 
-export async function initStore() {
+export async function initStore(profile?:string) {
+  const key=profile?'user:'+profile:'profile:guest'
+  if(key!==PROFILE_KEY){
+    if(saveTimer)clearTimeout(saveTimer)
+    PROFILE_KEY=key
+    started=false
+    set({status:'loading',state:defaultState(),migration:null,persistent:true})
+  }
   if (started) return
   started = true
   try {
     db = new AcademyDB()
     const row = await db.kv.get(PROFILE_KEY)
+    if(key!==PROFILE_KEY)return
     const parsed = row ? parsePersisted(row.value) : null
     if (parsed) return set({ status: 'ready', state: parsed })
 
     let legacyRaw: string | null = null
     try {
-      legacyRaw = localStorage.getItem(LEGACY_KEY)
+      if (!profile) legacyRaw = localStorage.getItem(LEGACY_KEY)
     } catch {}
     if (legacyRaw) {
       try {

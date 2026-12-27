@@ -1,4 +1,5 @@
 'use client'
+import {Label,Text} from '@/components/studio/language'
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
@@ -24,11 +25,12 @@ export function MobileNav() {
               <li key={item.href}>
                 <Link
                   href={item.href}
+                  prefetch={false}
                   aria-current={active ? 'page' : undefined}
                   className={cn('flex h-16 flex-col items-center justify-center gap-1 text-xs', active ? 'font-medium text-primary' : 'text-muted-foreground')}
                 >
                   <item.icon className="size-5" aria-hidden="true" />
-                  {item.short}
+                  <Label value={item.short}/>
                 </Link>
               </li>
             )
@@ -41,7 +43,7 @@ export function MobileNav() {
               className={cn('flex h-16 w-full flex-col items-center justify-center gap-1 text-xs', secondaryActive ? 'font-medium text-primary' : 'text-muted-foreground')}
             >
               <LayoutGrid className="size-5" aria-hidden="true" />
-              Plis
+              <Text ht="Plis" fr="Plus"/>
             </button>
           </li>
         </ul>
@@ -55,12 +57,13 @@ export function MobileNav() {
           <div className="flex flex-col gap-4 px-4 pb-6">
             {(Object.keys(GROUP_LABELS) as NavItem['group'][]).map((g) => (
               <div key={g} className="flex flex-col gap-2">
-                <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{GROUP_LABELS[g]}</p>
+                <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground"><Label value={GROUP_LABELS[g]}/></p>
                 <div className="grid grid-cols-3 gap-2">
                   {NAV.filter((n) => n.group === g).map((item) => (
                     <Link
                       key={item.href}
                       href={item.href}
+                  prefetch={false}
                       onClick={() => setOpen(false)}
                       className={cn(
                         'flex min-h-20 flex-col items-center justify-center gap-2 rounded-xl border p-2 text-center text-xs',
@@ -68,7 +71,7 @@ export function MobileNav() {
                       )}
                     >
                       <item.icon className="size-5" aria-hidden="true" />
-                      {item.label}
+                      <Label value={item.label}/>
                     </Link>
                   ))}
                 </div>

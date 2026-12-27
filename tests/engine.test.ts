@@ -143,9 +143,9 @@ describe('v1 migration', () => {
 })
 
 describe('content', () => {
-  it('keeps 8 levels with 3 questions each and unique question ids', () => {
+  it('keeps 8 levels with 8 questions each and unique question ids', () => {
     expect(COURSES).toHaveLength(8)
-    COURSES.forEach((c) => expect(c.questions).toHaveLength(3))
+    COURSES.forEach((c) => expect(c.questions).toHaveLength(8))
     expect(new Set(QUESTION_BANK.map((q) => q.id)).size).toBe(QUESTION_BANK.length)
     QUESTION_BANK.forEach((q) => expect(q.answer).toBeLessThan(q.options.length))
   })

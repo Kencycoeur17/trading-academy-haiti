@@ -27,7 +27,7 @@ export function LandingHeader() {
         <div className="ml-auto flex items-center gap-2">
           <ThemeToggle />
           <Button asChild size="sm">
-            <Link href="/app/academy/0">Kòmanse aprann</Link>
+            <Link href="/app/espace-eleve">Konekte</Link>
           </Button>
         </div>
       </div>

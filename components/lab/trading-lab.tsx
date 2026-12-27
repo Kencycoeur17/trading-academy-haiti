@@ -1,4 +1,5 @@
 'use client'
+import {Coach} from './coach'
 
 import { useMemo, useState } from 'react'
 import { Pause, Play, RotateCcw, SkipForward } from 'lucide-react'
@@ -53,6 +54,17 @@ export function TradingLab() {
       return false
     }
     update((d) => {
+      const exit=r.lab.ledger.at(-1)
+      const entry=r.lab.ledger.at(-2)
+      if(exit?.side==='sell'&&entry?.side==='buy'&&exit.id!==lab.ledger.at(-1)?.id){
+        const plan=d.journal.find(j=>j.id===entry.id)
+        if(plan){
+          plan.exit=exit.price
+          plan.result=exit.pnl
+          plan.discipline=lab.stop>0&&lab.target>0?'Wi':'An pati'
+          plan.lessons+=' · '+exit.reason
+        }
+      }
       d.lab = r.lab
       if (label) logActivity(d, { kind: 'trade', label })
     })
@@ -99,6 +111,7 @@ export function TradingLab() {
     <div className="flex flex-col gap-5">
       <PageHeader eyebrow="Trading Lab Pro" title="Laboratwa trading" description="Tout lòd yo fiktif. Grafik la montre sèlman bougi ki deja pase — pa gen okenn bougi nan lavni." />
       <Disclaimer>Lajan fiktif · Virtual Funds. Pri yo jenere pa yon senaryo pedagojik; yo pa reprezante okenn mache reyèl.</Disclaimer>
+      <Coach lab={lab} costs={costs} pause={()=>setPlaying(false)} />
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Stat label="Valè pòtfèy" value={money(eq)} tone="gold" hint="Lajan fiktif" />

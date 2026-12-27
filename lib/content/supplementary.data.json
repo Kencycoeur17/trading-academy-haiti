@@ -1,0 +1,242 @@
+[
+  {
+    "title": "Ekonomi ak bank santral",
+    "fr": "Macroéconomie",
+    "en": "Macroeconomics",
+    "goal": "Li nouvèl ekonomik ak plis prekosyon.",
+    "theory": [
+      "GDP / PIB mezire valè pwodiksyon ekonomik nan yon peryòd. Li pa mezire tout kalite lavi.",
+      "Enflasyon mezire evolisyon yon panyen pri. Bank santral ka modifye to direktè oswa lòt zouti pou enfliyanse kondisyon monetè; efè yo pa otomatik.",
+      "Gade dat piblikasyon, peryòd done, revizyon ak sous ofisyèl. Pa dedwi yon mouvman pri garanti nan yon sèl nouvèl."
+    ],
+    "exercise": "Yon panyen fiktif pase 2 000 G a 2 200 G. Kalkile ogmantasyon an.",
+    "correction": "200 / 2 000 × 100 = 10%.",
+    "id": "extra-1",
+    "questions": [
+      {
+        "id": "SUP-1-1",
+        "topic": "general",
+        "prompt": "PIB mezire sitou...",
+        "options": [
+          "Pwodiksyon ekonomik",
+          "PIN",
+          "Spread"
+        ],
+        "answer": 0,
+        "explanation": "PIB se yon mezi pwodiksyon."
+      },
+      {
+        "id": "SUP-1-2",
+        "topic": "general",
+        "prompt": "Yon to enterè ki chanje garanti mouvman pri?",
+        "options": [
+          "Wi",
+          "Non",
+          "Sèlman nan Forex"
+        ],
+        "answer": 1,
+        "explanation": "Plizyè faktè antre nan pri."
+      }
+    ]
+  },
+  {
+    "title": "Forex ak echanj lajan",
+    "fr": "Change et Forex",
+    "en": "Foreign exchange",
+    "goal": "Konprann kotasyon ak depans echanj.",
+    "theory": [
+      "USD/HTG se kantite goud pou yon dola. Si li monte, sa vle di plis goud nesesè pou yon dola.",
+      "Biwo echanj ka genyen pri acha diferan ak pri vant; frè ak spread afekte kantite final.",
+      "Forex ak levye ka lakòz gwo pèt. Fòmasyon an itilize sèlman kotasyon imajinè, pa lòd reyèl."
+    ],
+    "exercise": "Achte 20 USD a 146 G/USD epi revann a 143 G/USD, san lòt frè.",
+    "correction": "Depans 2 920 G, resevwa 2 860 G: pèt 60 G.",
+    "id": "extra-2",
+    "questions": [
+      {
+        "id": "SUP-2-1",
+        "topic": "general",
+        "prompt": "USD/HTG 145, 10 USD?",
+        "options": [
+          "145 G",
+          "1 450 G",
+          "10 G"
+        ],
+        "answer": 1,
+        "explanation": "10 × 145 = 1 450."
+      },
+      {
+        "id": "SUP-2-2",
+        "topic": "general",
+        "prompt": "Acha 146, vant 143. Diferans?",
+        "options": [
+          "3 G",
+          "289 G",
+          "0 G"
+        ],
+        "answer": 0,
+        "explanation": "146 − 143 = 3 G pa dola."
+      }
+    ]
+  },
+  {
+    "title": "Aksyon, obligasyon ak ETF",
+    "fr": "Titres financiers",
+    "en": "Financial securities",
+    "goal": "Diferansye kategori enstriman yo.",
+    "theory": [
+      "Yon aksyon reprezante yon pati nan konpayi. Valè ak dividann pa garanti.",
+      "Yon obligasyon reprezante yon dèt emetè a dwe selon kondisyon li. Gen risk kredi, to enterè ak likidite.",
+      "Yon ETF se yon fon ki fè echanj sou mache, souvan li swiv yon endis; konpozisyon, frè ak risk varye. Divèsifikasyon pa elimine pèt."
+    ],
+    "exercise": "Klase twa egzanp: pati yon konpayi; tit dèt; fon ki swiv endis.",
+    "correction": "Aksyon; obligasyon; ETF.",
+    "id": "extra-3",
+    "questions": [
+      {
+        "id": "SUP-3-1",
+        "topic": "general",
+        "prompt": "Yon aksyon reprezante...",
+        "options": [
+          "Yon pati konpayi",
+          "Yon seed phrase",
+          "Yon lajan fiktif"
+        ],
+        "answer": 0,
+        "explanation": "Se yon tit pwopriyete."
+      },
+      {
+        "id": "SUP-3-2",
+        "topic": "general",
+        "prompt": "Obligasyon san risk?",
+        "options": [
+          "Wi",
+          "Non",
+          "Sèlman si yo chè"
+        ],
+        "answer": 1,
+        "explanation": "Risk emetè ak to egziste."
+      }
+    ]
+  },
+  {
+    "title": "Liv lòd ak likidite",
+    "fr": "Microstructure des marchés",
+    "en": "Market microstructure",
+    "goal": "Konprann spread ak egzekisyon.",
+    "theory": [
+      "Liv lòd la montre pri ak kantite lòd ki disponib. Pi bon bid ak ask fòme spread la.",
+      "Yon lòd gwo ka itilize plizyè nivo pri. Pri mwayèn egzekisyon an diferan de premye pri a.",
+      "Done liv lòd chanje rapid. Lòd ka anile, epi kantite ki parèt pa garanti egzekisyon. Egzanp yo fiktif."
+    ],
+    "exercise": "2 inite a 100 G epi 3 a 102 G. Kalkile pri mwayèn pou 5 inite.",
+    "correction": "(2×100 + 3×102)/5 = 101,20 G.",
+    "id": "extra-4",
+    "questions": [
+      {
+        "id": "SUP-4-1",
+        "topic": "general",
+        "prompt": "Bid 98, ask 102. Spread?",
+        "options": [
+          "2",
+          "4",
+          "200"
+        ],
+        "answer": 1,
+        "explanation": "102 − 98 = 4."
+      },
+      {
+        "id": "SUP-4-2",
+        "topic": "general",
+        "prompt": "Lòd ka egzekite nan plizyè pri?",
+        "options": [
+          "Wi",
+          "Non",
+          "Jamè"
+        ],
+        "answer": 0,
+        "explanation": "Kantite ki disponib nan chak nivo limite."
+      }
+    ]
+  },
+  {
+    "title": "Li done ak estatistik",
+    "fr": "Statistiques appliquées",
+    "en": "Data literacy",
+    "goal": "Distenk mwayèn, medyàn, echantiyon ak ensètitid.",
+    "theory": [
+      "Mwayèn se sòm valè divize pa kantite. Medyàn se valè santral lè yo klase. Yon valè ekstrèm ka chanje mwayèn anpil.",
+      "Yon echantiyon piti ka bay yon rezilta ki pa reprezante tout sitiyasyon. Korelasyon pa pwouve koz.",
+      "Yon graf ka twonpe si aks yo koupe oswa peryòd yo chwazi pou fè yon lide parèt pi bon."
+    ],
+    "exercise": "Done 1, 2, 3, 4, 40. Kalkile mwayèn ak medyàn.",
+    "correction": "Mwayèn 10; medyàn 3.",
+    "id": "extra-5",
+    "questions": [
+      {
+        "id": "SUP-5-1",
+        "topic": "general",
+        "prompt": "Medyàn 1,2,100?",
+        "options": [
+          "2",
+          "34,33",
+          "100"
+        ],
+        "answer": 0,
+        "explanation": "2 se valè santral."
+      },
+      {
+        "id": "SUP-5-2",
+        "topic": "general",
+        "prompt": "Korelasyon pwouve koz?",
+        "options": [
+          "Wi",
+          "Non",
+          "Toujou"
+        ],
+        "answer": 1,
+        "explanation": "Lòt faktè ka eksplike relasyon an."
+      }
+    ]
+  },
+  {
+    "title": "Verifye enfòmasyon ak sekirite dijital",
+    "fr": "Culture numérique et sécurité",
+    "en": "Digital literacy",
+    "goal": "Evite fo sous, fo mentor ak vòl kont.",
+    "theory": [
+      "Verifye otè, dat, domèn, dokiman orijinal ak lòt sous endepandan. Yon kont popilè ka fè erè.",
+      "Phishing sèvi ak lyen oswa mesaj ki imite sèvis lejitim. Pa antre modpas nan yon lyen ou pa verifye.",
+      "Pa pataje ekran ki gen PIN, seed phrase, enfòmasyon pèsonèl oswa kòd 2FA. Aprantisaj minè rete prive ak san lajan reyèl."
+    ],
+    "exercise": "Yon mesaj di ou pral double kòb ou nan 24 èdtan si ou voye yon PIN. Site twa siy danje.",
+    "correction": "Pwomès garanti; presyon pou aji vit; demann enfòmasyon sekrè.",
+    "id": "extra-6",
+    "questions": [
+      {
+        "id": "SUP-6-1",
+        "topic": "general",
+        "prompt": "Yon lyen prese w bay modpas. Premye aksyon?",
+        "options": [
+          "Klike",
+          "Verifye sous san klike",
+          "Pataje l"
+        ],
+        "answer": 1,
+        "explanation": "Pa suiv lyen sispèk."
+      },
+      {
+        "id": "SUP-6-2",
+        "topic": "general",
+        "prompt": "Pwomès pwofi garanti se...",
+        "options": [
+          "Siy danje",
+          "Prèv sekirite",
+          "Yon bidjè"
+        ],
+        "answer": 0,
+        "explanation": "Pa gen garanti sou mache."
+      }
+    ]
+  }
+]

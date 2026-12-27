@@ -8,11 +8,14 @@ export function ServiceWorker() {
   useEffect(() => {
     if (!('serviceWorker' in navigator) || process.env.NODE_ENV !== 'production') return
     let reloading = false
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (reloading) return
-      reloading = true
+    let hadController=Boolean(navigator.serviceWorker.controller)
+    const onChange=()=>{
+      if(!hadController){hadController=true;return}
+      if(reloading)return
+      reloading=true
       window.location.reload()
-    })
+    }
+    navigator.serviceWorker.addEventListener('controllerchange',onChange)
     navigator.serviceWorker
       .register('/sw.js', { scope: '/' })
       .then((reg) => {
@@ -31,6 +34,7 @@ export function ServiceWorker() {
         })
       })
       .catch(() => {})
+    return ()=>navigator.serviceWorker.removeEventListener('controllerchange',onChange)
   }, [])
   return null
 }

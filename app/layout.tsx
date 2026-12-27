@@ -1,7 +1,9 @@
+import {Language} from '@/components/studio/language'
 import type { Metadata, Viewport } from 'next'
 import { Geist, Geist_Mono } from 'next/font/google'
 import { ThemeProvider } from '@/components/theme-provider'
 import { Toaster } from '@/components/ui/sonner'
+import {ServiceWorker} from '@/components/shell/service-worker'
 import './globals.css'
 
 const geist = Geist({ subsets: ['latin'], variable: '--font-geist', display: 'swap' })
@@ -14,7 +16,7 @@ export const metadata: Metadata = {
   applicationName: 'Trading Academy Haïti',
   authors: [{ name: 'Braintechken' }],
   manifest: '/manifest.webmanifest',
-  icons: { icon: '/icons/icon.svg', apple: '/icons/icon-192.png' },
+  icons: { icon: '/icon-192.png', apple: '/icon-192.png' },
   appleWebApp: { capable: true, title: 'TA Haïti', statusBarStyle: 'black-translucent' },
   formatDetection: { telephone: false },
 }
@@ -33,8 +35,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="ht" suppressHydrationWarning className={`${geist.variable} ${geistMono.variable} bg-background`}>
       <body className="min-h-dvh font-sans">
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange>
-          {children}
-          <Toaster richColors position="top-center" />
+          <Language>{children}</Language>
+          <Toaster richColors position="top-center" /><ServiceWorker/>
         </ThemeProvider>
       </body>
     </html>

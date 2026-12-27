@@ -1,0 +1,514 @@
+[
+  {
+    "title": "Bidjè avanse ak rezèv ijans",
+    "goal": "Planifye revni varyab, depans ak epay.",
+    "theory": "Lè revni varye, prepare bidjè sou yon estimasyon pridan, pa sou pi bon mwa a. Separe bezwen esansyèl, depans regilye ak depans okazyonèl. Yon rezèv ijans se yon pwoteksyon, pa yon sous kapital pou trading.\n\nEgzanp fiktif: revni 15 000 G; manje ak transpò 8 000 G; lòt depans 3 000 G; rezèv 2 000 G. Rès la se 2 000 G. Si revni tonbe a 11 000 G, revize depans anvan ou ajoute aktivite ki gen risk.\n\nYon bidjè dwe revize apre chak mwa. Kenbe tras depans yo sou papye oswa telefòn; pa konte sou pwofi fiktif pou peye dèt.",
+    "exercise": "Revni 12 000 G, bezwen 8 500 G, dèt 1 000 G ak epay 1 500 G. Kalkile rès la.",
+    "correction": "12 000 − 8 500 − 1 000 − 1 500 = 1 000 G. Rezèv la rete apa.",
+    "questions": [
+      {
+        "prompt": "Revni 12 000 G, depans 10 000 G. Rès?",
+        "options": [
+          "2 000 G",
+          "10 000 G",
+          "22 000 G",
+          "1 000 G"
+        ],
+        "answer": 0,
+        "explanation": "12 000 − 10 000 = 2 000 G."
+      },
+      {
+        "prompt": "Pou revni varyab, baz bidjè ki pi pridan?",
+        "options": [
+          "Pi bon mwa",
+          "Estimasyon pridan",
+          "Pwofi simulation",
+          "Montan dèt"
+        ],
+        "answer": 1,
+        "explanation": "Planifye sou revni ki rezonab epi ajiste si li chanje."
+      },
+      {
+        "prompt": "Rezèv ijans la sèvi sitou pou?",
+        "options": [
+          "Frè exchange",
+          "Achte siyal",
+          "Depans esansyèl enprevizib",
+          "Ogmante risk"
+        ],
+        "answer": 2,
+        "explanation": "Objektif la se pwoteksyon bezwen enpòtan."
+      },
+      {
+        "prompt": "Depans 8 000 G ak revni 10 000 G. Pousantaj depans?",
+        "options": [
+          "20%",
+          "18%",
+          "125%",
+          "80%"
+        ],
+        "answer": 3,
+        "explanation": "8 000/10 000 × 100 = 80%."
+      },
+      {
+        "prompt": "Si revni bese, premye aksyon?",
+        "options": [
+          "Revize depans ak bezwen",
+          "Prete pou trading",
+          "Ogmante ekspozisyon",
+          "Konte sou yon pwofi garanti"
+        ],
+        "answer": 0,
+        "explanation": "Ajiste bidjè ak reyalite, pa pran risk ak lajan bezwen."
+      }
+    ]
+  },
+  {
+    "title": "Enterè, kredi ak enflasyon",
+    "goal": "Konprann pri dèt ak pouvwa acha.",
+    "theory": "Enterè se pri oswa revni ki asosye ak yon kapital. Enterè senp: kapital × to × dire. Enterè konpoze ajoute enterè sou kantite ki deja akimile. To anyèl pa toujou menm ak pri total yon kredi: lòt frè ak kalandriye peman enpòtan.\n\nSi yon dèt fiktif 5 000 G gen 10% enterè senp pou yon ane, enterè a 500 G. Si pri manje monte 12% epi revni monte 5%, pouvwa acha ka diminye. Konpare pri ak kondisyon ekri, pa sèlman montan peman chak mwa.\n\nPa pran kredi pou finanse trading. Egzanp sa yo pa yon òf kredi ni konsèy envestisman.",
+    "exercise": "Kalkile enterè senp sou 8 000 G a 5% pou yon ane.",
+    "correction": "8 000 × 0,05 = 400 G; total 8 400 G si pa gen lòt frè.",
+    "questions": [
+      {
+        "prompt": "5% sou 8 000 G pandan yon ane?",
+        "options": [
+          "40 G",
+          "400 G",
+          "840 G",
+          "4 000 G"
+        ],
+        "answer": 1,
+        "explanation": "8 000 × 0,05 = 400 G."
+      },
+      {
+        "prompt": "Enterè konpoze ajoute enterè sou?",
+        "options": [
+          "Revni mwa sa a",
+          "Frè sèlman",
+          "Kapital ak enterè akimile",
+          "Pri acha sèlman"
+        ],
+        "answer": 2,
+        "explanation": "Baz kalkil la enkli enterè ki deja ajoute."
+      },
+      {
+        "prompt": "Pri monte 10%, revni pa chanje. Pouvwa acha?",
+        "options": [
+          "Toujou double",
+          "Pa chanje",
+          "Monte 10%",
+          "Diminye"
+        ],
+        "answer": 3,
+        "explanation": "Menm revni achte mwens nan panyen ki vin pi chè."
+      },
+      {
+        "prompt": "Pou konpare kredi, verifye?",
+        "options": [
+          "Pri total ak frè",
+          "Koulè kat",
+          "Sèlman peman premye mwa",
+          "Pwofi simulation"
+        ],
+        "answer": 0,
+        "explanation": "Kondisyon ak frè ka chanje pri total."
+      },
+      {
+        "prompt": "Lajan prete pou trading ka?",
+        "options": [
+          "Elimine risk",
+          "Kreye dèt menm si tranzaksyon pèdi",
+          "Garanti pwofi",
+          "Efase frè"
+        ],
+        "answer": 1,
+        "explanation": "Dèt rete yon obligasyon menm si lajan an pèdi."
+      }
+    ]
+  },
+  {
+    "title": "Risk likidite ak slippage",
+    "goal": "Mezire pri egzekisyon nan egzanp fiktif.",
+    "theory": "Likidite depann de kantite moun ak volim ki disponib nan pri diferan. Spread se diferans ant bid ak ask; slippage se diferans ant pri referans ak pri egzekisyon. Lè kantite ki disponib piti, yon lòd ka ranpli nan plizyè nivo.\n\nEgzanp: 3 inite a 100 G ak 2 a 105 G bay pri mwayèn 102 G. Si pri referans 100 G, slippage mwayèn nan egzanp lan se 2 G pa inite. Frè platfòm ka ajoute sou sa.\n\nYon limit order ka pa egzekite. Stop Loss pa garanti pri egzak, espesyalman nan gap. Tout egzèsis rete nan simulation.",
+    "exercise": "Kalkile pri mwayèn 4 inite a 50 G ak 6 a 55 G.",
+    "correction": "(4×50+6×55)/10 = 53 G.",
+    "questions": [
+      {
+        "prompt": "4 inite a 50 G, 6 a 55 G. Pri mwayèn?",
+        "options": [
+          "52 G",
+          "55 G",
+          "53 G",
+          "50 G"
+        ],
+        "answer": 2,
+        "explanation": "530/10 = 53 G."
+      },
+      {
+        "prompt": "Bid 98, ask 101. Spread?",
+        "options": [
+          "199 G",
+          "1 G",
+          "2 G",
+          "3 G"
+        ],
+        "answer": 3,
+        "explanation": "101 − 98 = 3 G."
+      },
+      {
+        "prompt": "Slippage se diferans ant?",
+        "options": [
+          "Pri referans ak egzekisyon",
+          "Revni ak epay",
+          "De modpas",
+          "De timeframe"
+        ],
+        "answer": 0,
+        "explanation": "Pri egzekisyon ka diferan ak pri referans."
+      },
+      {
+        "prompt": "Limit order garanti ranpli?",
+        "options": [
+          "Wi",
+          "Non",
+          "Sèlman sou 1 minit",
+          "Sèlman sou kripto"
+        ],
+        "answer": 1,
+        "explanation": "Pri oswa kantite disponib ka anpeche egzekisyon."
+      },
+      {
+        "prompt": "Likidite fèb ka ogmante?",
+        "options": [
+          "Sètifika",
+          "Kapital otomatik",
+          "Depans egzekisyon",
+          "Garanti pri"
+        ],
+        "answer": 2,
+        "explanation": "Gwo chanjman pri ak spread ka ogmante depans."
+      }
+    ]
+  },
+  {
+    "title": "Chandèl, volim ak kontèks",
+    "goal": "Analize done OHLC san prediksyon garanti.",
+    "theory": "Yon chandèl rezime mouvman yon peryòd: open, high, low, close. Kò a se diferans absoli ant open ak close. Range = high − low. Volim se kantite ki fè echanj selon sous done a.\n\nSi O=120, H=135, L=110, C=125, kò a 5, range a 25, mèch anlè a 10, mèch anba a 10. Yon chandèl monte pa pwouve pwochen chandèl la ap monte.\n\nKonpare estrikti pri, volim ak timeframe. Done ki soti nan yon exchange pa nesesèman reprezante tout mache a. Evite fè yon konklizyon sou yon sèl fòm.",
+    "exercise": "Pou O=90,H=105,L=85,C=100, jwenn kò, range ak mèch.",
+    "correction": "Kò 10; range 20; mèch anlè 5, anba 5.",
+    "questions": [
+      {
+        "prompt": "O=90 C=100. Kò?",
+        "options": [
+          "20",
+          "5",
+          "90",
+          "10"
+        ],
+        "answer": 3,
+        "explanation": "|100 − 90| = 10."
+      },
+      {
+        "prompt": "H=105 L=85. Range?",
+        "options": [
+          "20",
+          "190",
+          "10",
+          "5"
+        ],
+        "answer": 0,
+        "explanation": "105 − 85 = 20."
+      },
+      {
+        "prompt": "O=90 C=100 H=105. Mèch anlè?",
+        "options": [
+          "15",
+          "5",
+          "10",
+          "20"
+        ],
+        "answer": 1,
+        "explanation": "105 − max(90,100) = 5."
+      },
+      {
+        "prompt": "Yon chandèl monte garanti?",
+        "options": [
+          "Yon pwofi",
+          "Yon reversal",
+          "Pa gen direksyon lavni garanti",
+          "Yon stop egzak"
+        ],
+        "answer": 2,
+        "explanation": "Li sèlman dekri done peryòd la."
+      },
+      {
+        "prompt": "Volim yon exchange reprezante?",
+        "options": [
+          "Tout mache mondyal san eksepsyon",
+          "Pri fèmti sèlman",
+          "Kantite PIN",
+          "Aktivite ki mezire nan sous la"
+        ],
+        "answer": 3,
+        "explanation": "Sous ak definisyon volim varye."
+      }
+    ]
+  },
+  {
+    "title": "Sekirite kripto ak verifikasyon sous",
+    "goal": "Rekonèt risk kle, rezo ak fo reklamasyon.",
+    "theory": "Blockchain pa anpeche arnaque. Yon jeton ka pèdi valè, yon stablecoin ka pèdi parite, epi yon sèvis ka sispann fonksyone. Verifye rezo, emetè ak dokiman ofisyèl san fè tranzaksyon reyèl.\n\nPa bay seed phrase, PIN oswa kòd 2FA, menm bay yon moun ki di li se sipò. Yon fo paj ka imite logo yon exchange. Antre sou sit ofisyèl ou konnen olye ou swiv lyen ki soti nan mesaj prese.\n\nKonpare plizyè sous, dat piblikasyon ak prèv. Screenshot pwofi pa prèv yon estrateji serye. Minè ak débutan rete sou simulation.",
+    "exercise": "Yon mesaj mande 2FA epi pwomèt double kòb. Site twa danje.",
+    "correction": "Demann sekrè, pwomès garanti ak presyon pou aji.",
+    "questions": [
+      {
+        "prompt": "Seed phrase ka bay?",
+        "options": [
+          "Kontwòl sou wallet",
+          "Pwofi otomatik",
+          "Garanti stablecoin",
+          "Kredi gratis"
+        ],
+        "answer": 0,
+        "explanation": "Kle rekiperasyon ka otorize aksè byen yo."
+      },
+      {
+        "prompt": "Yon stablecoin ka pèdi?",
+        "options": [
+          "Tout definisyon li",
+          "Parite li",
+          "Non rezo li otomatikman",
+          "Tout frè"
+        ],
+        "answer": 1,
+        "explanation": "Parite se yon objektif, pa yon garanti."
+      },
+      {
+        "prompt": "Yon mesaj mande kòd 2FA. Ki aksyon?",
+        "options": [
+          "Voye li",
+          "Pibliye li",
+          "Refize epi verifye sous",
+          "Antre sou lyen prese a"
+        ],
+        "answer": 2,
+        "explanation": "Pa pataje faktè otantifikasyon."
+      },
+      {
+        "prompt": "Screenshot pwofi ka kache?",
+        "options": [
+          "Sèlman dat",
+          "Sèlman logo",
+          "Non platfòm sèlman",
+          "Pèt ak frè"
+        ],
+        "answer": 3,
+        "explanation": "Rezilta ka selektif oswa modifye."
+      },
+      {
+        "prompt": "Premye verifikasyon yon lyen?",
+        "options": [
+          "Domèn ak sous ofisyèl",
+          "Koulè logo",
+          "Kantite emoji",
+          "Pwomès pwofi"
+        ],
+        "answer": 0,
+        "explanation": "Imitasyon vizyèl pa prèv otantisite."
+      }
+    ]
+  },
+  {
+    "title": "Esperans, echantiyon ak ensètitid",
+    "goal": "Evalye estatistik san konfonn li ak garanti.",
+    "theory": "Esperans estatistik = p × benefis mwayèn − (1−p) × pèt mwayèn − frè. Egzanp fiktif: 40% chans jwenn 200 G, 60% chans pèdi 100 G, frè 10 G. Esperans = 10 G pa egzèsis anba ipotèz sa yo, pa yon pwofi garanti.\n\nYon echantiyon 10 tranzaksyon ka gen rezilta diferan anpil ak mwayèn teyorik. Pi bon nòt oswa pi gwo pwofi nan yon ti seri pa prèv avantaj dirab. Chwazi plizyè senaryo epi konsidere erè mezi.\n\nPa ogmante risk paske dènye rezilta yo pozitif. Evalye disiplin, rezilta nèt ak kondisyon tès yo.",
+    "exercise": "50% chans jwenn 150 G, 50% pèdi 100 G, frè 5 G. Esperans?",
+    "correction": "0,5×150 − 0,5×100 − 5 = 20 G.",
+    "questions": [
+      {
+        "prompt": "7 rezilta pozitif sou 20. Win rate?",
+        "options": [
+          "70%",
+          "35%",
+          "7%",
+          "14%"
+        ],
+        "answer": 1,
+        "explanation": "7/20 × 100 = 35%."
+      },
+      {
+        "prompt": "50% genyen 150, 50% pèdi 100, frè 5. Esperans?",
+        "options": [
+          "25 G",
+          "50 G",
+          "20 G",
+          "−5 G"
+        ],
+        "answer": 2,
+        "explanation": "75 − 50 − 5 = 20 G."
+      },
+      {
+        "prompt": "Yon esperans pozitif garanti chak rezilta?",
+        "options": [
+          "Wi",
+          "Sèlman premye a",
+          "Sèlman si pa gen frè",
+          "Non"
+        ],
+        "answer": 3,
+        "explanation": "Rezilta endividyèl yo rete ensèten."
+      },
+      {
+        "prompt": "Echantiyon piti ka?",
+        "options": [
+          "Bay estimasyon enstab",
+          "Elimine varyans",
+          "Garanti pwofi",
+          "Pwouve koz"
+        ],
+        "answer": 0,
+        "explanation": "Ti kantite obsèvasyon ka bay gwo ensètitid."
+      },
+      {
+        "prompt": "Frè mwayèn dwe?",
+        "options": [
+          "Inyore",
+          "Retire nan esperans nèt",
+          "Ajoute nan pwofi",
+          "Ranplase pèt"
+        ],
+        "answer": 1,
+        "explanation": "Frè diminye rezilta nèt."
+      }
+    ]
+  },
+  {
+    "title": "Backtesting ak kalite done",
+    "goal": "Idantifye biais ak limit yon tès.",
+    "theory": "Backtesting teste règ sou done pase. Look-ahead bias itilize enfòmasyon ki poko disponib nan moman yon desizyon. Overfitting adapte yon règ twòp ak yon seri done; li ka echwe sou nouvo done.\n\nSepare peryòd preparasyon ak peryòd evalyasyon. Enkli frè, spread ak slippage; pa sipoze chak lòd egzekite nan pri ideyal. Teste mache monte, desann ak lateral.\n\nKenbe menm règ pou tout tès, ekri limit ak rezilta negatif. Yon tès pa yon prèv pou itilize lajan reyèl.",
+    "exercise": "Dekri yon tès ki sèvi ak pri fèmti demen pou pran desizyon jodi a.",
+    "correction": "Se look-ahead bias: done demen pa t disponib jodi a.",
+    "questions": [
+      {
+        "prompt": "Look-ahead bias itilize?",
+        "options": [
+          "Frè pase",
+          "Règ fiks",
+          "Done lavni ki pa disponib",
+          "Rezilta ki deja rive"
+        ],
+        "answer": 2,
+        "explanation": "Sa bay yon avantaj ireyalis."
+      },
+      {
+        "prompt": "Overfitting souvan soti nan?",
+        "options": [
+          "Yon rezèv ijans",
+          "Yon sèl bidjè",
+          "Yon règleman ekri",
+          "Twòp ajisteman sou menm done"
+        ],
+        "answer": 3,
+        "explanation": "Règ adapte ak bri olye de yon relasyon solid."
+      },
+      {
+        "prompt": "Pou teste yon règ, pi bon pratik?",
+        "options": [
+          "Separe preparasyon ak evalyasyon",
+          "Chwazi sèlman bon graf",
+          "Retire frè",
+          "Kache pèt"
+        ],
+        "answer": 0,
+        "explanation": "Done separe diminye risk twòp ajisteman."
+      },
+      {
+        "prompt": "Backtesting bezwen enkli?",
+        "options": [
+          "Sèlman pri wo",
+          "Frè ak kondisyon egzekisyon",
+          "Sèlman gayan",
+          "Pwofi garanti"
+        ],
+        "answer": 1,
+        "explanation": "Depans ak egzekisyon chanje rezilta."
+      },
+      {
+        "prompt": "Yon bon tès pase pwouve rezilta lavni?",
+        "options": [
+          "Wi",
+          "Si genyen 100%",
+          "Non",
+          "Si gen yon EMA"
+        ],
+        "answer": 2,
+        "explanation": "Mache ak kondisyon ka chanje."
+      }
+    ]
+  },
+  {
+    "title": "Disiplin ak jounal simulation",
+    "goal": "Kreye yon metòd aprantisaj ki baze sou pwosesis.",
+    "theory": "Jounal simulation dwe note objektif, ipotèz, risk planifye, pri referans, frè, rezilta ak erè. Anplis chif, mande si ou te respekte règ yo. Yon egzèsis pozitif ki kraze règ risk se yon pwosesis fèb.\n\nFOMO, revenge trading ak biais de confirmation ka mennen moun pran desizyon twò vit. Fikse yon kantite egzèsis limite, fè poz lè w fatige epi revize jounal la san prese.\n\nPou gwo evalyasyon an, prepare yon analiz fiktif, kalkil risk, eksplikasyon frè ak yon refleksyon sou erè. Administratè a evalye konesans ak disiplin, pa kantite pwofi.",
+    "exercise": "Ekri 5 eleman nan yon jounal pou yon egzèsis ki pèdi 100 G.",
+    "correction": "Objektif, risk planifye, frè, rezilta nèt ak refleksyon sou respè règ.",
+    "questions": [
+      {
+        "prompt": "Yon jounal dwe note?",
+        "options": [
+          "Sèlman gayan",
+          "Sèlman siyal",
+          "Sèlman pri wo",
+          "Règ, risk, frè ak erè"
+        ],
+        "answer": 3,
+        "explanation": "Objektif la se evalye pwosesis ak rezilta."
+      },
+      {
+        "prompt": "Apre pèt ak fristrasyon, bon aksyon?",
+        "options": [
+          "Pran poz epi revize",
+          "Double risk",
+          "Prete lajan",
+          "Chèche siyal garanti"
+        ],
+        "answer": 0,
+        "explanation": "Poz ede evite revenge trading."
+      },
+      {
+        "prompt": "FOMO se?",
+        "options": [
+          "Yon frè fiks",
+          "Pè rate yon okazyon",
+          "Yon kalite endis",
+          "Yon sètifika"
+        ],
+        "answer": 1,
+        "explanation": "Li ka ankouraje desizyon prese."
+      },
+      {
+        "prompt": "Yon egzèsis genyen men li kraze règ. Evalyasyon?",
+        "options": [
+          "Toujou pafè",
+          "Prèv kapasite reyèl",
+          "Pwosesis la bezwen koreksyon",
+          "Pa bezwen jounal"
+        ],
+        "answer": 2,
+        "explanation": "Disiplin pi enpòtan pase yon sèl rezilta."
+      },
+      {
+        "prompt": "Sètifika akademi an ateste?",
+        "options": [
+          "Garanti pwofi",
+          "Lisans leta",
+          "Dwa pran kredi",
+          "Aprantisaj ak evalyasyon entèn"
+        ],
+        "answer": 3,
+        "explanation": "Li pa yon lisans pwofesyonèl ni garanti finansye."
+      }
+    ]
+  }
+]
